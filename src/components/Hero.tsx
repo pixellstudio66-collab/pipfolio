@@ -38,15 +38,17 @@ export const Hero = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link to="/journal">
+            <Link to="/auth">
               <Button size="lg" variant="premium" className="text-lg px-8 py-6">
-                Start Journaling
+                Get Started
                 <ArrowRight className="ml-2" />
               </Button>
             </Link>
-            <Button size="lg" variant="outline" className="text-lg px-8 py-6">
-              View Demo
-            </Button>
+            <Link to="/auth">
+              <Button size="lg" variant="outline" className="text-lg px-8 py-6">
+                Sign In
+              </Button>
+            </Link>
           </div>
 
           {/* Feature highlights */}

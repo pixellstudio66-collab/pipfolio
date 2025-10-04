@@ -1,52 +1,73 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { toast } from "sonner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { useTrades } from "@/hooks/useTrades";
 
 const NewTrade = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const { trades, createTrade, updateTrade } = useTrades();
+  const isEdit = !!id;
+  const editTrade = trades.find(t => t.id === id);
+
   const [formData, setFormData] = useState({
-    symbol: "",
-    type: "long",
-    entryPrice: "",
-    exitPrice: "",
-    quantity: "",
-    strategy: "",
-    emotion: "",
+    instrument: "",
+    entry_date: new Date().toISOString().split('T')[0],
+    exit_date: "",
+    entry_price: "",
+    exit_price: "",
+    position_size: "",
     notes: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (isEdit && editTrade) {
+      setFormData({
+        instrument: editTrade.instrument,
+        entry_date: editTrade.entry_date,
+        exit_date: editTrade.exit_date || "",
+        entry_price: String(editTrade.entry_price),
+        exit_price: editTrade.exit_price ? String(editTrade.exit_price) : "",
+        position_size: String(editTrade.position_size),
+        notes: editTrade.notes || "",
+      });
+    }
+  }, [isEdit, editTrade]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Calculate P&L
-    const entry = parseFloat(formData.entryPrice);
-    const exit = parseFloat(formData.exitPrice);
-    const qty = parseFloat(formData.quantity);
-    
-    let pnl = 0;
-    if (formData.type === "long") {
-      pnl = (exit - entry) * qty;
-    } else {
-      pnl = (entry - exit) * qty;
-    }
+    const tradeData = {
+      instrument: formData.instrument,
+      entry_date: formData.entry_date,
+      exit_date: formData.exit_date || null,
+      entry_price: parseFloat(formData.entry_price),
+      exit_price: formData.exit_price ? parseFloat(formData.exit_price) : null,
+      position_size: parseFloat(formData.position_size),
+      notes: formData.notes || null,
+    };
 
-    toast.success(`Trade logged! P&L: ${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}`);
-    
-    // Navigate back to journal
-    setTimeout(() => navigate("/journal"), 1000);
+    if (isEdit && id) {
+      updateTrade.mutate(
+        { id, ...tradeData },
+        {
+          onSuccess: () => {
+            navigate("/journal");
+          },
+        }
+      );
+    } else {
+      createTrade.mutate(tradeData, {
+        onSuccess: () => {
+          navigate("/journal");
+        },
+      });
+    }
   };
 
   return (
@@ -64,7 +85,7 @@ const NewTrade = () => {
       {/* Form */}
       <main className="container mx-auto px-4 py-8 max-w-3xl">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2">New Trade Entry</h1>
+          <h1 className="text-4xl font-bold mb-2">{isEdit ? "Edit" : "New"} Trade Entry</h1>
           <p className="text-muted-foreground">Log your trade details and performance</p>
         </div>
 
@@ -76,106 +97,90 @@ const NewTrade = () => {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="symbol">Symbol</Label>
+                  <Label htmlFor="instrument">Instrument *</Label>
                   <Input
-                    id="symbol"
+                    id="instrument"
                     placeholder="e.g., AAPL"
-                    value={formData.symbol}
-                    onChange={(e) => setFormData({ ...formData, symbol: e.target.value.toUpperCase() })}
+                    value={formData.instrument}
+                    onChange={(e) => setFormData({ ...formData, instrument: e.target.value.toUpperCase() })}
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="type">Position Type</Label>
-                  <Select
-                    value={formData.type}
-                    onValueChange={(value) => setFormData({ ...formData, type: value })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="long">Long</SelectItem>
-                      <SelectItem value="short">Short</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="position_size">Position Size *</Label>
+                  <Input
+                    id="position_size"
+                    type="number"
+                    step="0.0001"
+                    placeholder="100"
+                    value={formData.position_size}
+                    onChange={(e) => setFormData({ ...formData, position_size: e.target.value })}
+                    required
+                  />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="entryPrice">Entry Price</Label>
+                  <Label htmlFor="entry_date">Entry Date *</Label>
                   <Input
-                    id="entryPrice"
-                    type="number"
-                    step="0.01"
-                    placeholder="0.00"
-                    value={formData.entryPrice}
-                    onChange={(e) => setFormData({ ...formData, entryPrice: e.target.value })}
+                    id="entry_date"
+                    type="date"
+                    value={formData.entry_date}
+                    onChange={(e) => setFormData({ ...formData, entry_date: e.target.value })}
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="exitPrice">Exit Price</Label>
+                  <Label htmlFor="exit_date">Exit Date</Label>
                   <Input
-                    id="exitPrice"
+                    id="exit_date"
+                    type="date"
+                    value={formData.exit_date}
+                    onChange={(e) => setFormData({ ...formData, exit_date: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="entry_price">Entry Price *</Label>
+                  <Input
+                    id="entry_price"
                     type="number"
-                    step="0.01"
-                    placeholder="0.00"
-                    value={formData.exitPrice}
-                    onChange={(e) => setFormData({ ...formData, exitPrice: e.target.value })}
+                    step="0.0001"
+                    placeholder="150.00"
+                    value={formData.entry_price}
+                    onChange={(e) => setFormData({ ...formData, entry_price: e.target.value })}
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="quantity">Quantity</Label>
+                  <Label htmlFor="exit_price">Exit Price</Label>
                   <Input
-                    id="quantity"
+                    id="exit_price"
                     type="number"
-                    step="1"
-                    placeholder="0"
-                    value={formData.quantity}
-                    onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
-                    required
+                    step="0.0001"
+                    placeholder="155.00"
+                    value={formData.exit_price}
+                    onChange={(e) => setFormData({ ...formData, exit_price: e.target.value })}
                   />
                 </div>
               </div>
             </div>
 
-            {/* Strategy & Psychology */}
+            {/* Notes */}
             <div className="space-y-4 pt-4 border-t border-border">
-              <h2 className="text-xl font-semibold">Strategy & Psychology</h2>
+              <h2 className="text-xl font-semibold">Notes</h2>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="strategy">Strategy</Label>
-                  <Input
-                    id="strategy"
-                    placeholder="e.g., Breakout, Reversal"
-                    value={formData.strategy}
-                    onChange={(e) => setFormData({ ...formData, strategy: e.target.value })}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="emotion">Emotional State</Label>
-                  <Input
-                    id="emotion"
-                    placeholder="e.g., Confident, Anxious"
-                    value={formData.emotion}
-                    onChange={(e) => setFormData({ ...formData, emotion: e.target.value })}
-                  />
-                </div>
-              </div>
-
               <div className="space-y-2">
-                <Label htmlFor="notes">Notes</Label>
+                <Label htmlFor="notes">Trade Notes</Label>
                 <Textarea
                   id="notes"
-                  placeholder="Additional thoughts, lessons learned, market conditions..."
+                  placeholder="Strategy, emotions, market conditions, lessons learned..."
                   rows={4}
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
@@ -185,8 +190,14 @@ const NewTrade = () => {
 
             {/* Submit Button */}
             <div className="pt-4 flex gap-4">
-              <Button type="submit" variant="premium" size="lg" className="flex-1">
-                Log Trade
+              <Button 
+                type="submit" 
+                variant="premium" 
+                size="lg" 
+                className="flex-1"
+                disabled={createTrade.isPending || updateTrade.isPending}
+              >
+                {createTrade.isPending || updateTrade.isPending ? "Saving..." : isEdit ? "Update Trade" : "Add Trade"}
               </Button>
               <Link to="/journal" className="flex-1">
                 <Button type="button" variant="outline" size="lg" className="w-full">

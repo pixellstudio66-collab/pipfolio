@@ -1,56 +1,56 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { TradeCard } from "@/components/TradeCard";
-import { MetricsCard } from "@/components/MetricsCard";
-import { Plus, TrendingUp, Target, Award, DollarSign } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Plus, LogOut, Download, Filter, Pencil, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
-
-// Sample data - will be replaced with real data later
-const sampleTrades = [
-  {
-    id: "1",
-    symbol: "AAPL",
-    type: "long" as const,
-    entryPrice: 175.50,
-    exitPrice: 182.30,
-    quantity: 100,
-    pnl: 680,
-    date: "2025-10-01",
-    strategy: "Breakout",
-    emotion: "Confident"
-  },
-  {
-    id: "2",
-    symbol: "TSLA",
-    type: "short" as const,
-    entryPrice: 245.80,
-    exitPrice: 238.20,
-    quantity: 50,
-    pnl: 380,
-    date: "2025-09-28",
-    strategy: "Reversal",
-    emotion: "Cautious"
-  },
-  {
-    id: "3",
-    symbol: "NVDA",
-    type: "long" as const,
-    entryPrice: 450.20,
-    exitPrice: 445.50,
-    quantity: 75,
-    pnl: -352.50,
-    date: "2025-09-25",
-    strategy: "Momentum",
-    emotion: "Optimistic"
-  }
-];
+import { useAuth } from "@/hooks/useAuth";
+import { useTrades, Trade } from "@/hooks/useTrades";
+import { exportToCSV } from "@/utils/csvExport";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const Journal = () => {
-  const totalPnL = sampleTrades.reduce((sum, trade) => sum + trade.pnl, 0);
-  const winningTrades = sampleTrades.filter(t => t.pnl > 0).length;
-  const winRate = ((winningTrades / sampleTrades.length) * 100).toFixed(1);
-  const bestTrade = Math.max(...sampleTrades.map(t => t.pnl));
-  const avgWin = sampleTrades.filter(t => t.pnl > 0).reduce((sum, t) => sum + t.pnl, 0) / winningTrades;
+  const { signOut } = useAuth();
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [instrumentFilter, setInstrumentFilter] = useState("");
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const { trades, isLoading, deleteTrade } = useTrades({
+    startDate: startDate || undefined,
+    endDate: endDate || undefined,
+    instrument: instrumentFilter || undefined,
+  });
+
+  const handleDelete = () => {
+    if (deleteId) {
+      deleteTrade.mutate(deleteId);
+      setDeleteId(null);
+    }
+  };
+
+  const handleExport = () => {
+    exportToCSV(trades);
+  };
+
+  const calculatePnL = (trade: Trade) => {
+    if (!trade.exit_price) return 0;
+    return (trade.exit_price - trade.entry_price) * trade.position_size;
+  };
+
+  const totalPnL = trades.reduce((sum, trade) => sum + calculatePnL(trade), 0);
+  const closedTrades = trades.filter(t => t.exit_price !== null);
+  const winningTrades = closedTrades.filter(t => calculatePnL(t) > 0).length;
+  const winRate = closedTrades.length > 0 ? ((winningTrades / closedTrades.length) * 100).toFixed(1) : "0.0";
 
   return (
     <div className="min-h-screen bg-background">
@@ -62,61 +62,166 @@ const Journal = () => {
               TradeJournal
             </h1>
           </Link>
-          <Link to="/journal/new">
-            <Button variant="premium">
-              <Plus className="w-4 h-4 mr-2" />
-              New Trade
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={handleExport} disabled={trades.length === 0}>
+              <Download className="w-4 h-4 mr-2" />
+              Export CSV
             </Button>
-          </Link>
+            <Link to="/journal/new">
+              <Button variant="premium">
+                <Plus className="w-4 h-4 mr-2" />
+                New Trade
+              </Button>
+            </Link>
+            <Button variant="outline" onClick={signOut}>
+              <LogOut className="w-4 h-4 mr-2" />
+              Sign Out
+            </Button>
+          </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
-        {/* Metrics Dashboard */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <MetricsCard
-            title="Total P&L"
-            value={`$${totalPnL.toFixed(2)}`}
-            icon={DollarSign}
-            subtitle={totalPnL >= 0 ? "Overall Profit" : "Overall Loss"}
-          />
-          <MetricsCard
-            title="Win Rate"
-            value={`${winRate}%`}
-            icon={Target}
-            subtitle={`${winningTrades}/${sampleTrades.length} trades`}
-          />
-          <MetricsCard
-            title="Best Trade"
-            value={`$${bestTrade.toFixed(2)}`}
-            icon={Award}
-            subtitle="Highest profit"
-          />
-          <MetricsCard
-            title="Avg Win"
-            value={`$${avgWin.toFixed(2)}`}
-            icon={TrendingUp}
-            subtitle="Per winning trade"
-          />
+        {/* Stats Dashboard */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <Card className="p-6 bg-card border-border">
+            <p className="text-sm text-muted-foreground mb-2">Total P&L</p>
+            <p className={`text-3xl font-bold ${totalPnL >= 0 ? 'text-success' : 'text-destructive'}`}>
+              ${totalPnL.toFixed(2)}
+            </p>
+          </Card>
+          <Card className="p-6 bg-card border-border">
+            <p className="text-sm text-muted-foreground mb-2">Win Rate</p>
+            <p className="text-3xl font-bold">{winRate}%</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              {winningTrades}/{closedTrades.length} trades
+            </p>
+          </Card>
+          <Card className="p-6 bg-card border-border">
+            <p className="text-sm text-muted-foreground mb-2">Total Trades</p>
+            <p className="text-3xl font-bold">{trades.length}</p>
+          </Card>
         </div>
 
-        {/* Trade List */}
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-3xl font-bold">Recent Trades</h2>
-            <div className="text-sm text-muted-foreground">
-              {sampleTrades.length} total trades
+        {/* Filters */}
+        <Card className="p-6 mb-6 bg-card border-border">
+          <div className="flex items-center gap-2 mb-4">
+            <Filter className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-semibold">Filters</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="text-sm text-muted-foreground mb-2 block">Start Date</label>
+              <Input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground mb-2 block">End Date</label>
+              <Input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground mb-2 block">Instrument</label>
+              <Input
+                placeholder="e.g., AAPL"
+                value={instrumentFilter}
+                onChange={(e) => setInstrumentFilter(e.target.value)}
+              />
             </div>
           </div>
+        </Card>
 
-          <div className="grid gap-4">
-            {sampleTrades.map((trade) => (
-              <TradeCard key={trade.id} trade={trade} />
-            ))}
+        {/* Trades Table */}
+        {isLoading ? (
+          <div className="text-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+            <p className="mt-4 text-muted-foreground">Loading trades...</p>
           </div>
-        </div>
+        ) : trades.length === 0 ? (
+          <Card className="p-12 text-center bg-card border-border">
+            <p className="text-lg text-muted-foreground mb-4">No trades found</p>
+            <Link to="/journal/new">
+              <Button variant="premium">Add Your First Trade</Button>
+            </Link>
+          </Card>
+        ) : (
+          <Card className="p-6 bg-card border-border overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="text-left p-3 text-sm font-semibold">Date</th>
+                  <th className="text-left p-3 text-sm font-semibold">Instrument</th>
+                  <th className="text-right p-3 text-sm font-semibold">Entry</th>
+                  <th className="text-right p-3 text-sm font-semibold">Exit</th>
+                  <th className="text-right p-3 text-sm font-semibold">Size</th>
+                  <th className="text-right p-3 text-sm font-semibold">P&L</th>
+                  <th className="text-center p-3 text-sm font-semibold">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trades.map((trade) => {
+                  const pnl = calculatePnL(trade);
+                  return (
+                    <tr key={trade.id} className="border-b border-border/50 hover:bg-secondary/20">
+                      <td className="p-3 text-sm">{new Date(trade.entry_date).toLocaleDateString()}</td>
+                      <td className="p-3 font-semibold">{trade.instrument}</td>
+                      <td className="p-3 text-right">${Number(trade.entry_price).toFixed(2)}</td>
+                      <td className="p-3 text-right">
+                        {trade.exit_price ? `$${Number(trade.exit_price).toFixed(2)}` : '-'}
+                      </td>
+                      <td className="p-3 text-right">{Number(trade.position_size).toFixed(2)}</td>
+                      <td className={`p-3 text-right font-semibold ${pnl >= 0 ? 'text-success' : 'text-destructive'}`}>
+                        {trade.exit_price ? `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}` : '-'}
+                      </td>
+                      <td className="p-3">
+                        <div className="flex gap-2 justify-center">
+                          <Link to={`/journal/edit/${trade.id}`}>
+                            <Button variant="ghost" size="sm">
+                              <Pencil className="w-4 h-4" />
+                            </Button>
+                          </Link>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setDeleteId(trade.id)}
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </Card>
+        )}
       </main>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Trade</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this trade? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
