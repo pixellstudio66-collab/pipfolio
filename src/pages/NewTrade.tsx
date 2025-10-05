@@ -23,6 +23,7 @@ const NewTrade = () => {
     exit_price: "",
     position_size: "",
     notes: "",
+    reason: "",
   });
 
   useEffect(() => {
@@ -35,6 +36,7 @@ const NewTrade = () => {
         exit_price: editTrade.exit_price ? String(editTrade.exit_price) : "",
         position_size: String(editTrade.position_size),
         notes: editTrade.notes || "",
+        reason: editTrade.reason || "",
       });
     }
   }, [isEdit, editTrade]);
@@ -50,6 +52,7 @@ const NewTrade = () => {
       exit_price: formData.exit_price ? parseFloat(formData.exit_price) : null,
       position_size: parseFloat(formData.position_size),
       notes: formData.notes || null,
+      reason: formData.reason || null,
     };
 
     if (isEdit && id) {
@@ -172,10 +175,21 @@ const NewTrade = () => {
               </div>
             </div>
 
-            {/* Notes */}
+            {/* Reason & Notes */}
             <div className="space-y-4 pt-4 border-t border-border">
-              <h2 className="text-xl font-semibold">Notes</h2>
+              <h2 className="text-xl font-semibold">Additional Information</h2>
               
+              <div className="space-y-2">
+                <Label htmlFor="reason">Trade Reason</Label>
+                <Textarea
+                  id="reason"
+                  placeholder="Why did you enter this trade? What was your thesis?"
+                  rows={3}
+                  value={formData.reason}
+                  onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
+                />
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="notes">Trade Notes</Label>
                 <Textarea

@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useTrades, Trade } from "@/hooks/useTrades";
 import { exportToCSV } from "@/utils/csvExport";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -138,7 +139,7 @@ const Journal = () => {
           </div>
         </Card>
 
-        {/* Trades Table */}
+        {/* Trades View */}
         {isLoading ? (
           <div className="text-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
@@ -152,56 +153,139 @@ const Journal = () => {
             </Link>
           </Card>
         ) : (
-          <Card className="p-6 bg-card border-border overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left p-3 text-sm font-semibold">Date</th>
-                  <th className="text-left p-3 text-sm font-semibold">Instrument</th>
-                  <th className="text-right p-3 text-sm font-semibold">Entry</th>
-                  <th className="text-right p-3 text-sm font-semibold">Exit</th>
-                  <th className="text-right p-3 text-sm font-semibold">Size</th>
-                  <th className="text-right p-3 text-sm font-semibold">P&L</th>
-                  <th className="text-center p-3 text-sm font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
+          <Tabs defaultValue="table" className="space-y-4">
+            <TabsList>
+              <TabsTrigger value="table">Table View</TabsTrigger>
+              <TabsTrigger value="detailed">Detailed View</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="table">
+              <Card className="p-6 bg-card border-border overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="text-left p-3 text-sm font-semibold">Date</th>
+                      <th className="text-left p-3 text-sm font-semibold">Instrument</th>
+                      <th className="text-right p-3 text-sm font-semibold">Entry</th>
+                      <th className="text-right p-3 text-sm font-semibold">Exit</th>
+                      <th className="text-right p-3 text-sm font-semibold">Size</th>
+                      <th className="text-right p-3 text-sm font-semibold">P&L</th>
+                      <th className="text-center p-3 text-sm font-semibold">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {trades.map((trade) => {
+                      const pnl = calculatePnL(trade);
+                      return (
+                        <tr key={trade.id} className="border-b border-border/50 hover:bg-secondary/20">
+                          <td className="p-3 text-sm">{new Date(trade.entry_date).toLocaleDateString()}</td>
+                          <td className="p-3 font-semibold">{trade.instrument}</td>
+                          <td className="p-3 text-right">${Number(trade.entry_price).toFixed(2)}</td>
+                          <td className="p-3 text-right">
+                            {trade.exit_price ? `$${Number(trade.exit_price).toFixed(2)}` : '-'}
+                          </td>
+                          <td className="p-3 text-right">{Number(trade.position_size).toFixed(2)}</td>
+                          <td className={`p-3 text-right font-semibold ${pnl >= 0 ? 'text-success' : 'text-destructive'}`}>
+                            {trade.exit_price ? `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}` : '-'}
+                          </td>
+                          <td className="p-3">
+                            <div className="flex gap-2 justify-center">
+                              <Link to={`/journal/edit/${trade.id}`}>
+                                <Button variant="ghost" size="sm">
+                                  <Pencil className="w-4 h-4" />
+                                </Button>
+                              </Link>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setDeleteId(trade.id)}
+                              >
+                                <Trash2 className="w-4 h-4 text-destructive" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="detailed">
+              <div className="grid gap-4">
                 {trades.map((trade) => {
                   const pnl = calculatePnL(trade);
                   return (
-                    <tr key={trade.id} className="border-b border-border/50 hover:bg-secondary/20">
-                      <td className="p-3 text-sm">{new Date(trade.entry_date).toLocaleDateString()}</td>
-                      <td className="p-3 font-semibold">{trade.instrument}</td>
-                      <td className="p-3 text-right">${Number(trade.entry_price).toFixed(2)}</td>
-                      <td className="p-3 text-right">
-                        {trade.exit_price ? `$${Number(trade.exit_price).toFixed(2)}` : '-'}
-                      </td>
-                      <td className="p-3 text-right">{Number(trade.position_size).toFixed(2)}</td>
-                      <td className={`p-3 text-right font-semibold ${pnl >= 0 ? 'text-success' : 'text-destructive'}`}>
-                        {trade.exit_price ? `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}` : '-'}
-                      </td>
-                      <td className="p-3">
-                        <div className="flex gap-2 justify-center">
+                    <Card key={trade.id} className="p-6 bg-card border-border">
+                      <div className="flex justify-between items-start mb-4">
+                        <div>
+                          <h3 className="text-2xl font-bold">{trade.instrument}</h3>
+                          <p className="text-sm text-muted-foreground">
+                            {new Date(trade.entry_date).toLocaleDateString()}
+                            {trade.exit_date && ` - ${new Date(trade.exit_date).toLocaleDateString()}`}
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
                           <Link to={`/journal/edit/${trade.id}`}>
-                            <Button variant="ghost" size="sm">
-                              <Pencil className="w-4 h-4" />
+                            <Button variant="outline" size="sm">
+                              <Pencil className="w-4 h-4 mr-2" />
+                              Edit
                             </Button>
                           </Link>
                           <Button
-                            variant="ghost"
+                            variant="outline"
                             size="sm"
                             onClick={() => setDeleteId(trade.id)}
                           >
-                            <Trash2 className="w-4 h-4 text-destructive" />
+                            <Trash2 className="w-4 h-4 mr-2 text-destructive" />
+                            Delete
                           </Button>
                         </div>
-                      </td>
-                    </tr>
+                      </div>
+
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                        <div>
+                          <p className="text-sm text-muted-foreground">Entry Price</p>
+                          <p className="text-lg font-semibold">${Number(trade.entry_price).toFixed(2)}</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">Exit Price</p>
+                          <p className="text-lg font-semibold">
+                            {trade.exit_price ? `$${Number(trade.exit_price).toFixed(2)}` : '-'}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">Position Size</p>
+                          <p className="text-lg font-semibold">{Number(trade.position_size).toFixed(2)}</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">P&L</p>
+                          <p className={`text-lg font-semibold ${pnl >= 0 ? 'text-success' : 'text-destructive'}`}>
+                            {trade.exit_price ? `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}` : '-'}
+                          </p>
+                        </div>
+                      </div>
+
+                      {trade.reason && (
+                        <div className="mb-4">
+                          <p className="text-sm text-muted-foreground mb-1">Trade Reason</p>
+                          <p className="text-sm bg-secondary/20 p-3 rounded-md">{trade.reason}</p>
+                        </div>
+                      )}
+
+                      {trade.notes && (
+                        <div>
+                          <p className="text-sm text-muted-foreground mb-1">Notes</p>
+                          <p className="text-sm bg-secondary/20 p-3 rounded-md">{trade.notes}</p>
+                        </div>
+                      )}
+                    </Card>
                   );
                 })}
-              </tbody>
-            </table>
-          </Card>
+              </div>
+            </TabsContent>
+          </Tabs>
         )}
       </main>
 

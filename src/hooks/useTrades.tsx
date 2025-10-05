@@ -12,6 +12,7 @@ export interface Trade {
   exit_price: number | null;
   position_size: number;
   notes: string | null;
+  reason: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -24,6 +25,7 @@ export interface TradeInput {
   exit_price?: number | null;
   position_size: number;
   notes?: string | null;
+  reason?: string | null;
 }
 
 export const useTrades = (filters?: { startDate?: string; endDate?: string; instrument?: string }) => {
