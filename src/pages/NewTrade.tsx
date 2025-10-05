@@ -4,9 +4,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useTrades } from "@/hooks/useTrades";
+import { INSTRUMENTS, INSTRUMENT_LABELS, type InstrumentCategory } from "@/data/instruments";
 
 const NewTrade = () => {
   const navigate = useNavigate();
@@ -101,13 +111,27 @@ const NewTrade = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="instrument">Instrument *</Label>
-                  <Input
-                    id="instrument"
-                    placeholder="e.g., AAPL"
+                  <Select
                     value={formData.instrument}
-                    onChange={(e) => setFormData({ ...formData, instrument: e.target.value.toUpperCase() })}
+                    onValueChange={(value) => setFormData({ ...formData, instrument: value })}
                     required
-                  />
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select trading instrument" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(INSTRUMENTS).map(([category, instruments]) => (
+                        <SelectGroup key={category}>
+                          <SelectLabel>{INSTRUMENT_LABELS[category as InstrumentCategory]}</SelectLabel>
+                          {instruments.map((instrument) => (
+                            <SelectItem key={instrument} value={instrument}>
+                              {instrument}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="space-y-2">
