@@ -5,18 +5,23 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check, ChevronsUpDown } from "lucide-react";
 import { useTrades } from "@/hooks/useTrades";
 import { INSTRUMENTS, INSTRUMENT_LABELS, type InstrumentCategory } from "@/data/instruments";
+import { cn } from "@/lib/utils";
 
 const NewTrade = () => {
   const navigate = useNavigate();
@@ -25,6 +30,7 @@ const NewTrade = () => {
   const isEdit = !!id;
   const editTrade = trades.find(t => t.id === id);
 
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     instrument: "",
     entry_date: new Date().toISOString().split('T')[0],
@@ -111,27 +117,49 @@ const NewTrade = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="instrument">Instrument *</Label>
-                  <Select
-                    value={formData.instrument}
-                    onValueChange={(value) => setFormData({ ...formData, instrument: value })}
-                    required
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select trading instrument" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(INSTRUMENTS).map(([category, instruments]) => (
-                        <SelectGroup key={category}>
-                          <SelectLabel>{INSTRUMENT_LABELS[category as InstrumentCategory]}</SelectLabel>
-                          {instruments.map((instrument) => (
-                            <SelectItem key={instrument} value={instrument}>
-                              {instrument}
-                            </SelectItem>
+                  <Popover open={open} onOpenChange={setOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={open}
+                        className="w-full justify-between"
+                      >
+                        {formData.instrument || "Select trading instrument..."}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-full p-0" align="start">
+                      <Command>
+                        <CommandInput placeholder="Search instrument..." />
+                        <CommandList>
+                          <CommandEmpty>No instrument found.</CommandEmpty>
+                          {Object.entries(INSTRUMENTS).map(([category, instruments]) => (
+                            <CommandGroup key={category} heading={INSTRUMENT_LABELS[category as InstrumentCategory]}>
+                              {instruments.map((instrument) => (
+                                <CommandItem
+                                  key={instrument}
+                                  value={instrument}
+                                  onSelect={(currentValue) => {
+                                    setFormData({ ...formData, instrument: currentValue });
+                                    setOpen(false);
+                                  }}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      formData.instrument === instrument ? "opacity-100" : "opacity-0"
+                                    )}
+                                  />
+                                  {instrument}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
                           ))}
-                        </SelectGroup>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                 </div>
 
                 <div className="space-y-2">
