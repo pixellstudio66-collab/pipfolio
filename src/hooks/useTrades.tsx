@@ -7,10 +7,23 @@ export interface Trade {
   user_id: string;
   entry_date: string;
   exit_date: string | null;
+  entry_time: string | null;
+  exit_time: string | null;
   instrument: string;
+  position_type: 'long' | 'short' | null;
   entry_price: number;
   exit_price: number | null;
+  stop_loss: number | null;
+  target: number | null;
   position_size: number;
+  fees: number;
+  strategy_tag: string | null;
+  session_tag: 'asia' | 'london' | 'ny' | 'other' | null;
+  market_condition: 'trending' | 'range' | 'news' | 'volatile' | 'calm' | null;
+  emotion_tag: 'fear' | 'greed' | 'discipline' | 'revenge' | 'fomo' | 'calm' | 'confident' | null;
+  trade_grade: 'A+' | 'A' | 'B' | 'C' | 'D' | 'F' | null;
+  screenshot_before: string | null;
+  screenshot_after: string | null;
   notes: string | null;
   reason: string | null;
   created_at: string;
@@ -20,10 +33,23 @@ export interface Trade {
 export interface TradeInput {
   entry_date: string;
   exit_date?: string | null;
+  entry_time?: string | null;
+  exit_time?: string | null;
   instrument: string;
+  position_type?: 'long' | 'short' | null;
   entry_price: number;
   exit_price?: number | null;
+  stop_loss?: number | null;
+  target?: number | null;
   position_size: number;
+  fees?: number;
+  strategy_tag?: string | null;
+  session_tag?: 'asia' | 'london' | 'ny' | 'other' | null;
+  market_condition?: 'trending' | 'range' | 'news' | 'volatile' | 'calm' | null;
+  emotion_tag?: 'fear' | 'greed' | 'discipline' | 'revenge' | 'fomo' | 'calm' | 'confident' | null;
+  trade_grade?: 'A+' | 'A' | 'B' | 'C' | 'D' | 'F' | null;
+  screenshot_before?: string | null;
+  screenshot_after?: string | null;
   notes?: string | null;
   reason?: string | null;
 }

@@ -35,44 +35,104 @@ export type Database = {
       trades: {
         Row: {
           created_at: string
+          emotion_tag: string | null
           entry_date: string
           entry_price: number
+          entry_time: string | null
           exit_date: string | null
           exit_price: number | null
+          exit_time: string | null
+          fees: number | null
           id: string
           instrument: string
+          market_condition: string | null
           notes: string | null
           position_size: number
+          position_type: string | null
           reason: string | null
+          screenshot_after: string | null
+          screenshot_before: string | null
+          session_tag: string | null
+          stop_loss: number | null
+          strategy_tag: string | null
+          target: number | null
+          trade_grade: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
+          emotion_tag?: string | null
           entry_date: string
           entry_price: number
+          entry_time?: string | null
           exit_date?: string | null
           exit_price?: number | null
+          exit_time?: string | null
+          fees?: number | null
           id?: string
           instrument: string
+          market_condition?: string | null
           notes?: string | null
           position_size: number
+          position_type?: string | null
           reason?: string | null
+          screenshot_after?: string | null
+          screenshot_before?: string | null
+          session_tag?: string | null
+          stop_loss?: number | null
+          strategy_tag?: string | null
+          target?: number | null
+          trade_grade?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          emotion_tag?: string | null
           entry_date?: string
           entry_price?: number
+          entry_time?: string | null
           exit_date?: string | null
           exit_price?: number | null
+          exit_time?: string | null
+          fees?: number | null
           id?: string
           instrument?: string
+          market_condition?: string | null
           notes?: string | null
           position_size?: number
+          position_type?: string | null
           reason?: string | null
+          screenshot_after?: string | null
+          screenshot_before?: string | null
+          session_tag?: string | null
+          stop_loss?: number | null
+          strategy_tag?: string | null
+          target?: number | null
+          trade_grade?: string | null
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
         Relationships: []
@@ -82,10 +142,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -212,6 +278,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

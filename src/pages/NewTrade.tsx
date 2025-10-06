@@ -17,9 +17,17 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronsUpDown } from "lucide-react";
+import { ArrowLeft, Check, ChevronsUpDown, Upload, Star } from "lucide-react";
 import { useTrades } from "@/hooks/useTrades";
+import { supabase } from "@/integrations/supabase/client";
 import { INSTRUMENTS, INSTRUMENT_LABELS, type InstrumentCategory } from "@/data/instruments";
 import { cn } from "@/lib/utils";
 
@@ -31,13 +39,27 @@ const NewTrade = () => {
   const editTrade = trades.find(t => t.id === id);
 
   const [open, setOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [formData, setFormData] = useState({
     instrument: "",
+    position_type: "",
     entry_date: new Date().toISOString().split('T')[0],
+    entry_time: "",
     exit_date: "",
+    exit_time: "",
     entry_price: "",
     exit_price: "",
+    stop_loss: "",
+    target: "",
     position_size: "",
+    fees: "0",
+    strategy_tag: "",
+    session_tag: "",
+    market_condition: "",
+    emotion_tag: "",
+    trade_grade: "",
+    screenshot_before: "",
+    screenshot_after: "",
     notes: "",
     reason: "",
   });
@@ -46,27 +68,84 @@ const NewTrade = () => {
     if (isEdit && editTrade) {
       setFormData({
         instrument: editTrade.instrument,
+        position_type: editTrade.position_type || "",
         entry_date: editTrade.entry_date,
+        entry_time: editTrade.entry_time || "",
         exit_date: editTrade.exit_date || "",
+        exit_time: editTrade.exit_time || "",
         entry_price: String(editTrade.entry_price),
         exit_price: editTrade.exit_price ? String(editTrade.exit_price) : "",
+        stop_loss: editTrade.stop_loss ? String(editTrade.stop_loss) : "",
+        target: editTrade.target ? String(editTrade.target) : "",
         position_size: String(editTrade.position_size),
+        fees: String(editTrade.fees || 0),
+        strategy_tag: editTrade.strategy_tag || "",
+        session_tag: editTrade.session_tag || "",
+        market_condition: editTrade.market_condition || "",
+        emotion_tag: editTrade.emotion_tag || "",
+        trade_grade: editTrade.trade_grade || "",
+        screenshot_before: editTrade.screenshot_before || "",
+        screenshot_after: editTrade.screenshot_after || "",
         notes: editTrade.notes || "",
         reason: editTrade.reason || "",
       });
     }
   }, [isEdit, editTrade]);
 
+  const handleFileUpload = async (file: File, type: 'before' | 'after') => {
+    setUploading(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${user.id}/${Date.now()}_${type}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('trade-screenshots')
+        .upload(fileName, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('trade-screenshots')
+        .getPublicUrl(fileName);
+
+      if (type === 'before') {
+        setFormData({ ...formData, screenshot_before: fileName });
+      } else {
+        setFormData({ ...formData, screenshot_after: fileName });
+      }
+    } catch (error: any) {
+      console.error('Upload error:', error);
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     const tradeData = {
       instrument: formData.instrument,
+      position_type: (formData.position_type as 'long' | 'short') || null,
       entry_date: formData.entry_date,
+      entry_time: formData.entry_time || null,
       exit_date: formData.exit_date || null,
+      exit_time: formData.exit_time || null,
       entry_price: parseFloat(formData.entry_price),
       exit_price: formData.exit_price ? parseFloat(formData.exit_price) : null,
+      stop_loss: formData.stop_loss ? parseFloat(formData.stop_loss) : null,
+      target: formData.target ? parseFloat(formData.target) : null,
       position_size: parseFloat(formData.position_size),
+      fees: parseFloat(formData.fees) || 0,
+      strategy_tag: formData.strategy_tag || null,
+      session_tag: (formData.session_tag as any) || null,
+      market_condition: (formData.market_condition as any) || null,
+      emotion_tag: (formData.emotion_tag as any) || null,
+      trade_grade: (formData.trade_grade as any) || null,
+      screenshot_before: formData.screenshot_before || null,
+      screenshot_after: formData.screenshot_after || null,
       notes: formData.notes || null,
       reason: formData.reason || null,
     };
@@ -114,7 +193,7 @@ const NewTrade = () => {
             <div className="space-y-4">
               <h2 className="text-xl font-semibold">Trade Details</h2>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="instrument">Instrument *</Label>
                   <Popover open={open} onOpenChange={setOpen}>
@@ -125,7 +204,7 @@ const NewTrade = () => {
                         aria-expanded={open}
                         className="w-full justify-between"
                       >
-                        {formData.instrument || "Select trading instrument..."}
+                        {formData.instrument || "Select instrument..."}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </PopoverTrigger>
@@ -163,6 +242,19 @@ const NewTrade = () => {
                 </div>
 
                 <div className="space-y-2">
+                  <Label htmlFor="position_type">Position Type *</Label>
+                  <Select value={formData.position_type} onValueChange={(value) => setFormData({ ...formData, position_type: value })}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="long">Long</SelectItem>
+                      <SelectItem value="short">Short</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
                   <Label htmlFor="position_size">Position Size *</Label>
                   <Input
                     id="position_size"
@@ -189,6 +281,18 @@ const NewTrade = () => {
                 </div>
 
                 <div className="space-y-2">
+                  <Label htmlFor="entry_time">Entry Time</Label>
+                  <Input
+                    id="entry_time"
+                    type="time"
+                    value={formData.entry_time}
+                    onChange={(e) => setFormData({ ...formData, entry_time: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
                   <Label htmlFor="exit_date">Exit Date</Label>
                   <Input
                     id="exit_date"
@@ -197,9 +301,19 @@ const NewTrade = () => {
                     onChange={(e) => setFormData({ ...formData, exit_date: e.target.value })}
                   />
                 </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="exit_time">Exit Time</Label>
+                  <Input
+                    id="exit_time"
+                    type="time"
+                    value={formData.exit_time}
+                    onChange={(e) => setFormData({ ...formData, exit_time: e.target.value })}
+                  />
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="entry_price">Entry Price *</Label>
                   <Input
@@ -214,6 +328,30 @@ const NewTrade = () => {
                 </div>
 
                 <div className="space-y-2">
+                  <Label htmlFor="stop_loss">Stop Loss</Label>
+                  <Input
+                    id="stop_loss"
+                    type="number"
+                    step="0.0001"
+                    placeholder="145.00"
+                    value={formData.stop_loss}
+                    onChange={(e) => setFormData({ ...formData, stop_loss: e.target.value })}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="target">Target</Label>
+                  <Input
+                    id="target"
+                    type="number"
+                    step="0.0001"
+                    placeholder="160.00"
+                    value={formData.target}
+                    onChange={(e) => setFormData({ ...formData, target: e.target.value })}
+                  />
+                </div>
+
+                <div className="space-y-2">
                   <Label htmlFor="exit_price">Exit Price</Label>
                   <Input
                     id="exit_price"
@@ -223,6 +361,154 @@ const NewTrade = () => {
                     value={formData.exit_price}
                     onChange={(e) => setFormData({ ...formData, exit_price: e.target.value })}
                   />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="fees">Fees/Commissions</Label>
+                <Input
+                  id="fees"
+                  type="number"
+                  step="0.01"
+                  placeholder="0.00"
+                  value={formData.fees}
+                  onChange={(e) => setFormData({ ...formData, fees: e.target.value })}
+                />
+              </div>
+            </div>
+
+            {/* Trade Context */}
+            <div className="space-y-4 pt-4 border-t border-border">
+              <h2 className="text-xl font-semibold">Trade Context</h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="strategy_tag">Strategy/Setup</Label>
+                  <Input
+                    id="strategy_tag"
+                    placeholder="e.g., Breakout, Reversal, Trend Following"
+                    value={formData.strategy_tag}
+                    onChange={(e) => setFormData({ ...formData, strategy_tag: e.target.value })}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="session_tag">Trading Session</Label>
+                  <Select value={formData.session_tag} onValueChange={(value) => setFormData({ ...formData, session_tag: value })}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select session" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="asia">Asia</SelectItem>
+                      <SelectItem value="london">London</SelectItem>
+                      <SelectItem value="ny">New York</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="market_condition">Market Condition</Label>
+                  <Select value={formData.market_condition} onValueChange={(value) => setFormData({ ...formData, market_condition: value })}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select condition" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="trending">Trending</SelectItem>
+                      <SelectItem value="range">Range-bound</SelectItem>
+                      <SelectItem value="news">News Event</SelectItem>
+                      <SelectItem value="volatile">Volatile</SelectItem>
+                      <SelectItem value="calm">Calm</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="emotion_tag">Emotion During Trade</Label>
+                  <Select value={formData.emotion_tag} onValueChange={(value) => setFormData({ ...formData, emotion_tag: value })}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select emotion" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="fear">Fear</SelectItem>
+                      <SelectItem value="greed">Greed</SelectItem>
+                      <SelectItem value="discipline">Discipline</SelectItem>
+                      <SelectItem value="revenge">Revenge</SelectItem>
+                      <SelectItem value="fomo">FOMO</SelectItem>
+                      <SelectItem value="calm">Calm</SelectItem>
+                      <SelectItem value="confident">Confident</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="trade_grade">Trade Grade</Label>
+                <Select value={formData.trade_grade} onValueChange={(value) => setFormData({ ...formData, trade_grade: value })}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Grade this trade" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="A+">A+ (Perfect Execution)</SelectItem>
+                    <SelectItem value="A">A (Great Trade)</SelectItem>
+                    <SelectItem value="B">B (Good Trade)</SelectItem>
+                    <SelectItem value="C">C (Average Trade)</SelectItem>
+                    <SelectItem value="D">D (Poor Trade)</SelectItem>
+                    <SelectItem value="F">F (Failed Process)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Screenshots */}
+            <div className="space-y-4 pt-4 border-t border-border">
+              <h2 className="text-xl font-semibold">Trade Screenshots</h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Before (Entry)</Label>
+                  <div className="border-2 border-dashed border-border rounded-lg p-4 text-center">
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleFileUpload(file, 'before');
+                      }}
+                      className="hidden"
+                      id="screenshot_before"
+                    />
+                    <label htmlFor="screenshot_before" className="cursor-pointer">
+                      <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
+                      <p className="text-sm text-muted-foreground">
+                        {formData.screenshot_before ? 'Image uploaded' : 'Click to upload'}
+                      </p>
+                    </label>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>After (Exit)</Label>
+                  <div className="border-2 border-dashed border-border rounded-lg p-4 text-center">
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleFileUpload(file, 'after');
+                      }}
+                      className="hidden"
+                      id="screenshot_after"
+                    />
+                    <label htmlFor="screenshot_after" className="cursor-pointer">
+                      <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
+                      <p className="text-sm text-muted-foreground">
+                        {formData.screenshot_after ? 'Image uploaded' : 'Click to upload'}
+                      </p>
+                    </label>
+                  </div>
                 </div>
               </div>
             </div>

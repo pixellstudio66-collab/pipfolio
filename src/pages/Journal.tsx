@@ -57,27 +57,23 @@ const Journal = () => {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/">
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              TradeJournal
-            </h1>
-          </Link>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={handleExport} disabled={trades.length === 0}>
-              <Download className="w-4 h-4 mr-2" />
-              Export CSV
-            </Button>
-            <Link to="/journal/new">
-              <Button variant="premium">
-                <Plus className="w-4 h-4 mr-2" />
-                New Trade
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-8">
+              <h1 className="text-2xl font-bold">Trade Pro</h1>
+              <nav className="hidden md:flex gap-6">
+                <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link>
+                <Link to="/journal" className="text-primary font-medium">Journal</Link>
+                <Link to="/journal/new" className="text-muted-foreground hover:text-foreground transition-colors">New Trade</Link>
+              </nav>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={handleExport} disabled={trades.length === 0}>
+                <Download className="w-4 h-4 mr-2" />
+                Export CSV
               </Button>
-            </Link>
-            <Button variant="outline" onClick={signOut}>
-              <LogOut className="w-4 h-4 mr-2" />
-              Sign Out
-            </Button>
+              <Button variant="outline" onClick={signOut}>Sign Out</Button>
+            </div>
           </div>
         </div>
       </header>
