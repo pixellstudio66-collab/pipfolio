@@ -2,12 +2,14 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Plus, LogOut, Download, Filter, Pencil, Trash2 } from "lucide-react";
+import { Plus, LogOut, Download, Filter, Pencil, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useTrades, Trade } from "@/hooks/useTrades";
 import { exportToCSV } from "@/utils/csvExport";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay } from "date-fns";
+import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,6 +27,7 @@ const Journal = () => {
   const [endDate, setEndDate] = useState("");
   const [instrumentFilter, setInstrumentFilter] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [currentMonth, setCurrentMonth] = useState(new Date());
 
   const { trades, isLoading, deleteTrade } = useTrades({
     startDate: startDate || undefined,
@@ -53,6 +56,39 @@ const Journal = () => {
   const winningTrades = closedTrades.filter(t => calculatePnL(t) > 0).length;
   const winRate = closedTrades.length > 0 ? ((winningTrades / closedTrades.length) * 100).toFixed(1) : "0.0";
 
+  // Calendar functions
+  const monthStart = startOfMonth(currentMonth);
+  const monthEnd = endOfMonth(currentMonth);
+  const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd });
+
+  const previousMonth = () => {
+    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1));
+  };
+
+  const nextMonth = () => {
+    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1));
+  };
+
+  const getDayData = (day: Date) => {
+    const dayTrades = trades.filter(trade => 
+      isSameDay(new Date(trade.entry_date), day)
+    );
+    
+    const totalPnL = dayTrades.reduce((sum, trade) => {
+      if (trade.exit_price) {
+        const metrics = calculateTradeMetrics(trade);
+        return sum + metrics.pnlNet;
+      }
+      return sum;
+    }, 0);
+
+    return {
+      trades: dayTrades.length,
+      pnl: totalPnL,
+      isProfitable: totalPnL > 0,
+    };
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -65,6 +101,7 @@ const Journal = () => {
                 <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link>
                 <Link to="/journal" className="text-primary font-medium">Journal</Link>
                 <Link to="/journal/new" className="text-muted-foreground hover:text-foreground transition-colors">New Trade</Link>
+                <Link to="/calendar" className="text-muted-foreground hover:text-foreground transition-colors">Calendar</Link>
               </nav>
             </div>
             <div className="flex gap-2">
@@ -153,6 +190,7 @@ const Journal = () => {
             <TabsList>
               <TabsTrigger value="table">Table View</TabsTrigger>
               <TabsTrigger value="detailed">Detailed View</TabsTrigger>
+              <TabsTrigger value="calendar">Calendar View</TabsTrigger>
             </TabsList>
 
             <TabsContent value="table">
@@ -280,6 +318,70 @@ const Journal = () => {
                   );
                 })}
               </div>
+            </TabsContent>
+
+            <TabsContent value="calendar">
+              <Card className="p-6 bg-card border-border">
+                <div className="flex items-center justify-between mb-6">
+                  <Button variant="outline" size="icon" onClick={previousMonth}>
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <h2 className="text-2xl font-semibold">
+                    {format(currentMonth, "MMMM yyyy")}
+                  </h2>
+                  <Button variant="outline" size="icon" onClick={nextMonth}>
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-7 gap-2">
+                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => (
+                    <div key={day} className="text-center font-semibold py-2 text-muted-foreground">
+                      {day}
+                    </div>
+                  ))}
+
+                  {Array.from({ length: monthStart.getDay() }).map((_, i) => (
+                    <div key={`empty-${i}`} className="aspect-square" />
+                  ))}
+
+                  {daysInMonth.map(day => {
+                    const dayData = getDayData(day);
+                    const isToday = isSameDay(day, new Date());
+
+                    return (
+                      <div
+                        key={day.toISOString()}
+                        className={`aspect-square border rounded-lg p-2 transition-colors ${
+                          !isSameMonth(day, currentMonth)
+                            ? "opacity-50"
+                            : dayData.trades > 0
+                            ? dayData.isProfitable
+                              ? "bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800"
+                              : "bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-800"
+                            : isToday
+                            ? "border-primary border-2"
+                            : "hover:bg-muted"
+                        }`}
+                      >
+                        <div className="text-sm font-medium mb-1">
+                          {format(day, "d")}
+                        </div>
+                        {dayData.trades > 0 && (
+                          <div className="text-xs space-y-1">
+                            <div className={`font-medium ${dayData.isProfitable ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+                              ${dayData.pnl.toFixed(2)}
+                            </div>
+                            <div className="text-muted-foreground">
+                              {dayData.trades} trade{dayData.trades > 1 ? "s" : ""}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
             </TabsContent>
           </Tabs>
         )}
