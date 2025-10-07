@@ -10,7 +10,9 @@ import {
   BarChart3,
   Target,
   Award,
-  ArrowRight
+  ArrowRight,
+  Calendar,
+  BookOpen
 } from "lucide-react";
 import { calculatePortfolioMetrics, calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { EquityCurveChart } from "@/components/charts/EquityCurveChart";
@@ -60,8 +62,10 @@ const Dashboard = () => {
               <h1 className="text-2xl font-bold">Trade Pro</h1>
               <nav className="hidden md:flex gap-6">
                 <Link to="/dashboard" className="text-primary font-medium">Dashboard</Link>
-                <Link to="/journal" className="text-muted-foreground hover:text-foreground transition-colors">Journal</Link>
-                <Link to="/journal/new" className="text-muted-foreground hover:text-foreground transition-colors">New Trade</Link>
+                <Link to="/journal" className="text-muted-foreground hover:text-foreground transition-colors">Trades</Link>
+                <Link to="/calendar" className="text-muted-foreground hover:text-foreground transition-colors">Calendar</Link>
+                <Link to="/goals" className="text-muted-foreground hover:text-foreground transition-colors">Goals</Link>
+                <Link to="/notes" className="text-muted-foreground hover:text-foreground transition-colors">Notes</Link>
               </nav>
             </div>
             <Button variant="outline" onClick={signOut}>Sign Out</Button>
