@@ -8,6 +8,47 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 200 72% 69%;
+    --primary-foreground: 210 51% 25%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 40 52% 58%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 200 72% 69%;
+
+    --radius: 0.75rem;
+
+    --gradient-premium: linear-gradient(135deg, hsl(200 72% 69% / 0.1), hsl(40 52% 58% / 0.1));
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(210 40% 98%));
+    --shadow-glow: 0 0 40px hsl(200 72% 69% / 0.15);
+    --shadow-premium: 0 20px 50px -10px hsl(210 51% 85% / 0.6);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dark {
     --background: 210 51% 25%;
     --foreground: 40 75% 96%;
 
@@ -39,13 +80,10 @@ All colors MUST be HSL.
     --input: 209 48% 35%;
     --ring: 200 72% 69%;
 
-    --radius: 0.75rem;
-
     --gradient-premium: linear-gradient(135deg, hsl(200 72% 69% / 0.2), hsl(40 52% 58% / 0.2));
     --gradient-card: linear-gradient(180deg, hsl(210 51% 28%), hsl(210 51% 25%));
     --shadow-glow: 0 0 40px hsl(200 72% 69% / 0.2);
     --shadow-premium: 0 20px 50px -10px hsl(210 51% 15% / 0.6);
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 

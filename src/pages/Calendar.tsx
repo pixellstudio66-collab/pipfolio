@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { useTrades } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { Link } from "react-router-dom";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function Calendar() {
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -51,9 +52,12 @@ export default function Calendar() {
             <h1 className="text-3xl font-bold mb-2">Trading Calendar</h1>
             <p className="text-muted-foreground">Daily performance overview</p>
           </div>
-          <Link to="/dashboard">
-            <Button variant="outline">Back to Dashboard</Button>
-          </Link>
+          <div className="flex gap-2">
+            <ThemeToggle />
+            <Link to="/dashboard">
+              <Button variant="outline">Back to Dashboard</Button>
+            </Link>
+          </div>
         </div>
 
         <Card className="p-6">

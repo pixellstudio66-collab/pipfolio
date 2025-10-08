@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function Notes() {
   const { entries, isLoading, createEntry, deleteEntry } = useJournalEntries();
@@ -40,6 +41,7 @@ export default function Notes() {
             <p className="text-muted-foreground">Daily reflections and psychology notes</p>
           </div>
           <div className="flex gap-2">
+            <ThemeToggle />
             <Link to="/dashboard">
               <Button variant="outline">Back to Dashboard</Button>
             </Link>

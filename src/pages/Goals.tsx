@@ -11,6 +11,7 @@ import { useGoals } from "@/hooks/useGoals";
 import { useTrades } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { Link } from "react-router-dom";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function Goals() {
   const { goals, isLoading, createGoal, deleteGoal } = useGoals();
@@ -92,6 +93,7 @@ export default function Goals() {
             <p className="text-muted-foreground">Track your trading objectives</p>
           </div>
           <div className="flex gap-2">
+            <ThemeToggle />
             <Link to="/dashboard">
               <Button variant="outline">Back to Dashboard</Button>
             </Link>

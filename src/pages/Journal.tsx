@@ -10,6 +10,7 @@ import { exportToCSV } from "@/utils/csvExport";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay } from "date-fns";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -109,6 +110,7 @@ const Journal = () => {
                 <Download className="w-4 h-4 mr-2" />
                 Export CSV
               </Button>
+              <ThemeToggle />
               <Button variant="outline" onClick={signOut}>Sign Out</Button>
             </div>
           </div>

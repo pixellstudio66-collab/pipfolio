@@ -19,6 +19,7 @@ import { EquityCurveChart } from "@/components/charts/EquityCurveChart";
 import { PerformanceBreakdown } from "@/components/charts/PerformanceBreakdown";
 import { SessionHeatmap } from "@/components/charts/SessionHeatmap";
 import { WinLossDistribution } from "@/components/charts/WinLossDistribution";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const Dashboard = () => {
   const { signOut } = useAuth();
@@ -68,7 +69,10 @@ const Dashboard = () => {
                 <Link to="/notes" className="text-muted-foreground hover:text-foreground transition-colors">Notes</Link>
               </nav>
             </div>
-            <Button variant="outline" onClick={signOut}>Sign Out</Button>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <Button variant="outline" onClick={signOut}>Sign Out</Button>
+            </div>
           </div>
         </div>
       </header>
