@@ -87,6 +87,84 @@ All colors MUST be HSL.
     --shadow-glow: 0 0 40px hsl(0 0% 0% / 0.5);
     --shadow-premium: 0 20px 50px -10px hsl(0 0% 0% / 0.8);
   }
+
+  .theme-trading {
+    /* Trading theme - Original blue/teal professional */
+    --background: 210 51% 25%;
+    --foreground: 40 75% 96%;
+
+    --card: 210 51% 28%;
+    --card-foreground: 40 75% 96%;
+
+    --popover: 210 51% 28%;
+    --popover-foreground: 40 75% 96%;
+
+    --primary: 200 72% 69%;
+    --primary-foreground: 210 51% 25%;
+
+    --secondary: 209 48% 44%;
+    --secondary-foreground: 40 75% 96%;
+
+    --muted: 209 48% 38%;
+    --muted-foreground: 45 41% 74%;
+
+    --accent: 40 52% 58%;
+    --accent-foreground: 210 51% 25%;
+
+    --success: 142 76% 46%;
+    --success-foreground: 210 51% 25%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 40 75% 96%;
+
+    --border: 209 48% 35%;
+    --input: 209 48% 35%;
+    --ring: 200 72% 69%;
+
+    --gradient-premium: linear-gradient(135deg, hsl(200 72% 69% / 0.2), hsl(40 52% 58% / 0.2));
+    --gradient-card: linear-gradient(180deg, hsl(210 51% 28%), hsl(210 51% 25%));
+    --shadow-glow: 0 0 40px hsl(200 72% 69% / 0.2);
+    --shadow-premium: 0 20px 50px -10px hsl(210 51% 15% / 0.6);
+  }
+
+  .theme-ocean {
+    /* Ocean theme - Deep blue professional */
+    --background: 220 45% 15%;
+    --foreground: 210 40% 98%;
+
+    --card: 220 45% 18%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 220 45% 18%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 195 85% 55%;
+    --primary-foreground: 220 45% 15%;
+
+    --secondary: 220 35% 30%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 220 35% 25%;
+    --muted-foreground: 210 30% 70%;
+
+    --accent: 180 75% 50%;
+    --accent-foreground: 220 45% 15%;
+
+    --success: 142 76% 46%;
+    --success-foreground: 220 45% 15%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 220 35% 28%;
+    --input: 220 35% 28%;
+    --ring: 195 85% 55%;
+
+    --gradient-premium: linear-gradient(135deg, hsl(195 85% 55% / 0.2), hsl(180 75% 50% / 0.2));
+    --gradient-card: linear-gradient(180deg, hsl(220 45% 18%), hsl(220 45% 15%));
+    --shadow-glow: 0 0 40px hsl(195 85% 55% / 0.3);
+    --shadow-premium: 0 20px 50px -10px hsl(220 45% 10% / 0.7);
+  }
 }
 
 @layer base {
