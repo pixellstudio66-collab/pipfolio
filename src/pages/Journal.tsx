@@ -104,6 +104,9 @@ const Journal = () => {
                 <Link to="/journal" className="text-primary font-medium">Journal</Link>
                 <Link to="/journal/new" className="text-muted-foreground hover:text-foreground transition-colors">New Trade</Link>
                 <Link to="/calendar" className="text-muted-foreground hover:text-foreground transition-colors">Calendar</Link>
+                <Link to="/goals" className="text-muted-foreground hover:text-foreground transition-colors">Goals</Link>
+                <Link to="/notes" className="text-muted-foreground hover:text-foreground transition-colors">Notes</Link>
+                <Link to="/cars" className="text-muted-foreground hover:text-foreground transition-colors">Cars</Link>
               </nav>
             </div>
             <div className="flex gap-2">

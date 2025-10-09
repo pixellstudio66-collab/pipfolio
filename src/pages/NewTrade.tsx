@@ -174,10 +174,19 @@ const NewTrade = () => {
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4">
-          <Link to="/journal" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            Back to Journal
-          </Link>
+          <div className="flex items-center justify-between">
+            <Link to="/journal" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+              <ArrowLeft className="w-4 h-4" />
+              Back to Journal
+            </Link>
+            <div className="flex gap-2">
+              <Link to="/dashboard"><Button variant="ghost" size="sm">Dashboard</Button></Link>
+              <Link to="/calendar"><Button variant="ghost" size="sm">Calendar</Button></Link>
+              <Link to="/goals"><Button variant="ghost" size="sm">Goals</Button></Link>
+              <Link to="/notes"><Button variant="ghost" size="sm">Notes</Button></Link>
+              <Link to="/cars"><Button variant="ghost" size="sm">Cars</Button></Link>
+            </div>
+          </div>
         </div>
       </header>
 

@@ -69,6 +69,7 @@ const Dashboard = () => {
                 <Link to="/calendar" className="text-muted-foreground hover:text-foreground transition-colors">Calendar</Link>
                 <Link to="/goals" className="text-muted-foreground hover:text-foreground transition-colors">Goals</Link>
                 <Link to="/notes" className="text-muted-foreground hover:text-foreground transition-colors">Notes</Link>
+                <Link to="/cars" className="text-muted-foreground hover:text-foreground transition-colors">Cars</Link>
               </nav>
             </div>
             <div className="flex items-center gap-2">

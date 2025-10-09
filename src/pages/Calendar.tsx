@@ -58,7 +58,19 @@ export default function Calendar() {
           <div className="flex gap-2">
             <ThemeToggle />
             <Link to="/dashboard">
-              <Button variant="outline">Back to Dashboard</Button>
+              <Button variant="outline">Dashboard</Button>
+            </Link>
+            <Link to="/journal">
+              <Button variant="outline">Journal</Button>
+            </Link>
+            <Link to="/goals">
+              <Button variant="outline">Goals</Button>
+            </Link>
+            <Link to="/notes">
+              <Button variant="outline">Notes</Button>
+            </Link>
+            <Link to="/cars">
+              <Button variant="outline">Cars</Button>
             </Link>
           </div>
         </div>
