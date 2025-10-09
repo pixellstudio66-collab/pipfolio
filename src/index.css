@@ -165,6 +165,45 @@ All colors MUST be HSL.
     --shadow-glow: 0 0 40px hsl(195 85% 55% / 0.3);
     --shadow-premium: 0 20px 50px -10px hsl(220 45% 10% / 0.7);
   }
+
+  .theme-purple {
+    /* Purple Gradient theme - Vibrant purple to dark */
+    --background: 270 50% 12%;
+    --foreground: 280 30% 98%;
+
+    --card: 270 45% 15%;
+    --card-foreground: 280 30% 98%;
+
+    --popover: 270 45% 15%;
+    --popover-foreground: 280 30% 98%;
+
+    --primary: 280 85% 65%;
+    --primary-foreground: 270 50% 12%;
+
+    --secondary: 270 40% 25%;
+    --secondary-foreground: 280 30% 98%;
+
+    --muted: 270 35% 20%;
+    --muted-foreground: 280 20% 75%;
+
+    --accent: 290 80% 60%;
+    --accent-foreground: 270 50% 12%;
+
+    --success: 142 76% 46%;
+    --success-foreground: 270 50% 12%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 280 30% 98%;
+
+    --border: 270 35% 25%;
+    --input: 270 35% 25%;
+    --ring: 280 85% 65%;
+
+    --gradient-premium: linear-gradient(135deg, hsl(280 85% 65% / 0.25), hsl(290 80% 60% / 0.25));
+    --gradient-card: linear-gradient(180deg, hsl(270 45% 15%), hsl(270 50% 12%));
+    --shadow-glow: 0 0 40px hsl(280 85% 65% / 0.35);
+    --shadow-premium: 0 20px 50px -10px hsl(270 50% 8% / 0.8);
+  }
 }
 
 @layer base {

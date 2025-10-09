@@ -32,6 +32,9 @@ export function ThemeToggle() {
         <DropdownMenuItem onClick={() => setTheme("theme-ocean")}>
           Ocean (Deep Blue)
         </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("theme-purple")}>
+          Purple Gradient
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
