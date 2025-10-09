@@ -2,10 +2,15 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, TrendingUp, BarChart3, Target } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroImage from "@/assets/hero-trading.jpg";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const Hero = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Theme Toggle */}
+      <div className="absolute top-4 right-4 z-50">
+        <ThemeToggle />
+      </div>
       {/* Background with gradient overlay */}
       <div className="absolute inset-0">
         <img 
