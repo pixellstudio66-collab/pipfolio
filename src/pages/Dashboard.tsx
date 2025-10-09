@@ -19,6 +19,7 @@ import { EquityCurveChart } from "@/components/charts/EquityCurveChart";
 import { PerformanceBreakdown } from "@/components/charts/PerformanceBreakdown";
 import { SessionHeatmap } from "@/components/charts/SessionHeatmap";
 import { WinLossDistribution } from "@/components/charts/WinLossDistribution";
+import { MotivationalQuote } from "@/components/MotivationalQuote";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const Dashboard = () => {
@@ -79,8 +80,9 @@ const Dashboard = () => {
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
+        <MotivationalQuote />
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 mt-6">
           <Card className="p-6 bg-gradient-premium border-border">
             <div className="flex items-center justify-between">
               <div>

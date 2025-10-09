@@ -12,6 +12,7 @@ import { useTrades } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { MotivationalQuote } from "@/components/MotivationalQuote";
 
 export default function Goals() {
   const { goals, isLoading, createGoal, deleteGoal } = useGoals();
@@ -87,7 +88,9 @@ export default function Goals() {
   return (
     <div className="min-h-screen bg-background p-6">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-6 flex items-center justify-between">
+        <MotivationalQuote />
+        
+        <div className="mb-6 flex items-center justify-between mt-6">
           <div>
             <h1 className="text-3xl font-bold mb-2">Goals & Targets</h1>
             <p className="text-muted-foreground">Track your trading objectives</p>

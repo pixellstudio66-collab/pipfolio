@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay } from "date-fns";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { MotivationalQuote } from "@/components/MotivationalQuote";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -119,8 +120,10 @@ const Journal = () => {
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
+        <MotivationalQuote />
+        
         {/* Stats Dashboard */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 mt-6">
           <Card className="p-6 bg-card border-border">
             <p className="text-sm text-muted-foreground mb-2">Total P&L</p>
             <p className={`text-3xl font-bold ${totalPnL >= 0 ? 'text-success' : 'text-destructive'}`}>

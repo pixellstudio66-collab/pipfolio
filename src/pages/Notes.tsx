@@ -13,6 +13,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { MotivationalQuote } from "@/components/MotivationalQuote";
 
 export default function Notes() {
   const { entries, isLoading, createEntry, deleteEntry } = useJournalEntries();
@@ -35,7 +36,9 @@ export default function Notes() {
   return (
     <div className="min-h-screen bg-background p-6">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-6 flex items-center justify-between">
+        <MotivationalQuote />
+        
+        <div className="mb-6 flex items-center justify-between mt-6">
           <div>
             <h1 className="text-3xl font-bold mb-2">Trading Journal</h1>
             <p className="text-muted-foreground">Daily reflections and psychology notes</p>

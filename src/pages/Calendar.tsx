@@ -7,6 +7,7 @@ import { useTrades } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { MotivationalQuote } from "@/components/MotivationalQuote";
 
 export default function Calendar() {
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -47,7 +48,9 @@ export default function Calendar() {
   return (
     <div className="min-h-screen bg-background p-6">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-6 flex items-center justify-between">
+        <MotivationalQuote />
+        
+        <div className="mb-6 flex items-center justify-between mt-6">
           <div>
             <h1 className="text-3xl font-bold mb-2">Trading Calendar</h1>
             <p className="text-muted-foreground">Daily performance overview</p>

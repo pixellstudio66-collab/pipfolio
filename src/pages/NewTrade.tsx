@@ -30,6 +30,7 @@ import { useTrades } from "@/hooks/useTrades";
 import { supabase } from "@/integrations/supabase/client";
 import { INSTRUMENTS, INSTRUMENT_LABELS, type InstrumentCategory } from "@/data/instruments";
 import { cn } from "@/lib/utils";
+import { MotivationalQuote } from "@/components/MotivationalQuote";
 
 const NewTrade = () => {
   const navigate = useNavigate();
@@ -182,7 +183,9 @@ const NewTrade = () => {
 
       {/* Form */}
       <main className="container mx-auto px-4 py-8 max-w-3xl">
-        <div className="mb-8">
+        <MotivationalQuote />
+        
+        <div className="mb-8 mt-6">
           <h1 className="text-4xl font-bold mb-2">{isEdit ? "Edit" : "New"} Trade Entry</h1>
           <p className="text-muted-foreground">Log your trade details and performance</p>
         </div>
