@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ShaderSelector } from "@/components/ShaderSelector";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
 import bmwM4 from "@/assets/cars/bmw-m4.jpg";
 import ferrariSF90 from "@/assets/cars/ferrari-sf90.jpg";
@@ -86,6 +87,7 @@ const Cars = () => {
               </nav>
             </div>
             <div className="flex items-center gap-2">
+              <ShaderSelector />
               <ThemeToggle />
               <Button variant="outline" onClick={signOut}>Sign Out</Button>
             </div>

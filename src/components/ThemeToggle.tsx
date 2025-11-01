@@ -50,12 +50,6 @@ export function ThemeToggle() {
         <DropdownMenuItem onClick={() => setTheme("theme-gradient-blue")}>
           🌀 Deep Blue Gradient
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("theme-dot-shader")}>
-          ✨ Dot Shader (Interactive)
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("theme-warp-shader")}>
-          🎭 Warp Shader (Fluid)
-        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

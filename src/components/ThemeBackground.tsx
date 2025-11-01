@@ -18,22 +18,33 @@ const themeVideos: Record<string, string> = {
   "theme-gradient-blue": "/themes/deep-blue.mp4",
 };
 
-const shaderThemes = ["theme-dot-shader", "theme-warp-shader"];
-
 export function ThemeBackground() {
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [selectedShader, setSelectedShader] = useState<string>("none");
 
   useEffect(() => {
     setMounted(true);
+    const saved = localStorage.getItem("selected-shader");
+    if (saved) {
+      setSelectedShader(saved);
+    }
+
+    const handleShaderChange = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      setSelectedShader(customEvent.detail);
+    };
+
+    window.addEventListener("shader-change", handleShaderChange);
+    return () => window.removeEventListener("shader-change", handleShaderChange);
   }, []);
 
-  if (!mounted || !theme) {
+  if (!mounted) {
     return null;
   }
 
-  // Shader backgrounds
-  if (theme === "theme-dot-shader") {
+  // Shader backgrounds (always render on top if selected)
+  if (selectedShader === "dot-shader") {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
@@ -43,7 +54,7 @@ export function ThemeBackground() {
     );
   }
 
-  if (theme === "theme-warp-shader") {
+  if (selectedShader === "warp-shader") {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
@@ -53,8 +64,8 @@ export function ThemeBackground() {
     );
   }
 
-  // Video backgrounds
-  if (themeVideos[theme]) {
+  // Video backgrounds (only if no shader is selected)
+  if (theme && themeVideos[theme]) {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <video

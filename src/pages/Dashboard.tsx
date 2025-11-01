@@ -22,6 +22,7 @@ import { WinLossDistribution } from "@/components/charts/WinLossDistribution";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
 import { MotivationalCarGallery } from "@/components/MotivationalCarGallery";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ShaderSelector } from "@/components/ShaderSelector";
 
 const Dashboard = () => {
   const { signOut } = useAuth();
@@ -73,6 +74,7 @@ const Dashboard = () => {
               </nav>
             </div>
             <div className="flex items-center gap-2">
+              <ShaderSelector />
               <ThemeToggle />
               <Button variant="outline" onClick={signOut}>Sign Out</Button>
             </div>

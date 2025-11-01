@@ -13,6 +13,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ShaderSelector } from "@/components/ShaderSelector";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
 
 export default function Notes() {
@@ -44,6 +45,7 @@ export default function Notes() {
             <p className="text-muted-foreground">Daily reflections and psychology notes</p>
           </div>
           <div className="flex gap-2">
+            <ShaderSelector />
             <ThemeToggle />
             <Link to="/dashboard">
               <Button variant="outline">Dashboard</Button>

@@ -7,6 +7,7 @@ import { useTrades } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ShaderSelector } from "@/components/ShaderSelector";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
 
 export default function Calendar() {
@@ -56,6 +57,7 @@ export default function Calendar() {
             <p className="text-muted-foreground">Daily performance overview</p>
           </div>
           <div className="flex gap-2">
+            <ShaderSelector />
             <ThemeToggle />
             <Link to="/dashboard">
               <Button variant="outline">Dashboard</Button>
