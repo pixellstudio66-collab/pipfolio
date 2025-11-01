@@ -1,5 +1,13 @@
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense, lazy } from "react";
+
+const DotScreenShader = lazy(() => 
+  import("@/components/ui/dot-shader-background").then(mod => ({ default: mod.DotScreenShader }))
+);
+
+const WarpShader = lazy(() => 
+  import("@/components/ui/warp-shader").then(mod => ({ default: mod.WarpShader }))
+);
 
 const themeVideos: Record<string, string> = {
   "theme-starfall": "/themes/fuji-starfall.mov",
@@ -10,6 +18,8 @@ const themeVideos: Record<string, string> = {
   "theme-gradient-blue": "/themes/deep-blue.mp4",
 };
 
+const shaderThemes = ["theme-dot-shader", "theme-warp-shader"];
+
 export function ThemeBackground() {
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -18,27 +28,53 @@ export function ThemeBackground() {
     setMounted(true);
   }, []);
 
-  if (!mounted || !theme || !themeVideos[theme]) {
+  if (!mounted || !theme) {
     return null;
   }
 
-  return (
-    <div className="fixed inset-0 -z-10 overflow-hidden">
-      <video
-        key={theme}
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover opacity-30"
-        style={{ 
-          filter: "blur(0px)",
-          transform: "scale(1.1)"
-        }}
-      >
-        <source src={themeVideos[theme]} type="video/mp4" />
-      </video>
-      <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background/95" />
-    </div>
-  );
+  // Shader backgrounds
+  if (theme === "theme-dot-shader") {
+    return (
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
+          <DotScreenShader />
+        </Suspense>
+      </div>
+    );
+  }
+
+  if (theme === "theme-warp-shader") {
+    return (
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
+          <WarpShader />
+        </Suspense>
+      </div>
+    );
+  }
+
+  // Video backgrounds
+  if (themeVideos[theme]) {
+    return (
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <video
+          key={theme}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover opacity-30"
+          style={{ 
+            filter: "blur(0px)",
+            transform: "scale(1.1)"
+          }}
+        >
+          <source src={themeVideos[theme]} type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background/95" />
+      </div>
+    );
+  }
+
+  return null;
 }

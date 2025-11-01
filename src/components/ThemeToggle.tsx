@@ -19,7 +19,7 @@ export function ThemeToggle() {
           <span className="sr-only">Toggle theme</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-56 max-h-[500px] overflow-y-auto">
         <DropdownMenuItem onClick={() => setTheme("light")}>
           ☀️ Light (Coral)
         </DropdownMenuItem>
@@ -49,6 +49,12 @@ export function ThemeToggle() {
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("theme-gradient-blue")}>
           🌀 Deep Blue Gradient
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("theme-dot-shader")}>
+          ✨ Dot Shader (Interactive)
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("theme-warp-shader")}>
+          🎭 Warp Shader (Fluid)
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
