@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { ThemeBackground } from "@/components/ThemeBackground";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
@@ -22,6 +23,7 @@ const App = () => (
   <ThemeProvider attribute="class" defaultTheme="theme-trading" enableSystem={false}>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <ThemeBackground />
         <Toaster />
         <Sonner />
         <BrowserRouter>

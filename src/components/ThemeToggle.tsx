@@ -19,21 +19,36 @@ export function ThemeToggle() {
           <span className="sr-only">Toggle theme</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuItem onClick={() => setTheme("light")}>
-          Light (Coral)
+          ☀️ Light (Coral)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("dark")}>
-          Dark (Minimal)
+          🌙 Dark (Minimal)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("theme-trading")}>
-          Trading (Blue)
+          📈 Trading (Blue)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("theme-ocean")}>
-          Ocean (Deep Blue)
+          🌊 Ocean (Deep Blue)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("theme-purple")}>
-          Purple Gradient
+          💜 Purple Gradient
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("theme-starfall")}>
+          ⭐ Starfall (Cosmic)
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("theme-forest")}>
+          🌲 Purple Forest
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("theme-cosmic")}>
+          🌌 Cosmic Flow
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("theme-abstract")}>
+          🎨 Abstract Waves
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("theme-gradient-blue")}>
+          🌀 Deep Blue Gradient
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
