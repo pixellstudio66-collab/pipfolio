@@ -35,7 +35,7 @@ export default function Notes() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-6">
+    <div className="min-h-screen bg-background/80 p-6">
       <div className="max-w-7xl mx-auto">
         <MotivationalQuote />
         

@@ -73,7 +73,7 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative">
+    <div className="min-h-screen bg-background/80 flex items-center justify-center p-4 relative">
       <div className="absolute top-4 right-4 z-50 flex gap-2">
         <ShaderSelector />
         <ThemeToggle />
