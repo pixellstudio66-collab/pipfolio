@@ -3,22 +3,24 @@ import { ArrowRight, TrendingUp, BarChart3, Target } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroImage from "@/assets/hero-trading.jpg";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ShaderSelector } from "@/components/ShaderSelector";
 
 export const Hero = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Theme Toggle */}
-      <div className="absolute top-4 right-4 z-50">
+      {/* Theme Toggle and Shader Selector */}
+      <div className="absolute top-4 right-4 z-50 flex gap-2">
+        <ShaderSelector />
         <ThemeToggle />
       </div>
       {/* Background with gradient overlay */}
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 z-0">
         <img 
           src={heroImage} 
           alt="Trading Dashboard" 
-          className="w-full h-full object-cover opacity-30"
+          className="w-full h-full object-cover opacity-20"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background/95"></div>
       </div>
 
       {/* Content */}
