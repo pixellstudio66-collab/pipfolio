@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_insights: {
+        Row: {
+          content: string
+          created_at: string
+          end_date: string | null
+          id: string
+          insight_type: string
+          metadata: Json | null
+          start_date: string | null
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          insight_type: string
+          metadata?: Json | null
+          start_date?: string | null
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          insight_type?: string
+          metadata?: Json | null
+          start_date?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       goals: {
         Row: {
           created_at: string
@@ -98,6 +131,39 @@ export type Database = {
         }
         Relationships: []
       }
+      risk_settings: {
+        Row: {
+          account_balance: number
+          created_at: string
+          daily_loss_limit_percent: number
+          id: string
+          max_position_size_percent: number
+          max_risk_per_trade_percent: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_balance?: number
+          created_at?: string
+          daily_loss_limit_percent?: number
+          id?: string
+          max_position_size_percent?: number
+          max_risk_per_trade_percent?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_balance?: number
+          created_at?: string
+          daily_loss_limit_percent?: number
+          id?: string
+          max_position_size_percent?: number
+          max_risk_per_trade_percent?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       trades: {
         Row: {
           created_at: string
@@ -111,7 +177,9 @@ export type Database = {
           fees: number | null
           id: string
           instrument: string
+          lessons_learned: string | null
           market_condition: string | null
+          mistake_tags: string[] | null
           notes: string | null
           position_size: number
           position_type: string | null
@@ -119,10 +187,12 @@ export type Database = {
           screenshot_after: string | null
           screenshot_before: string | null
           session_tag: string | null
+          setup_description: string | null
           stop_loss: number | null
           strategy_tag: string | null
           target: number | null
           trade_grade: string | null
+          trade_quality_rating: number | null
           updated_at: string
           user_id: string
         }
@@ -138,7 +208,9 @@ export type Database = {
           fees?: number | null
           id?: string
           instrument: string
+          lessons_learned?: string | null
           market_condition?: string | null
+          mistake_tags?: string[] | null
           notes?: string | null
           position_size: number
           position_type?: string | null
@@ -146,10 +218,12 @@ export type Database = {
           screenshot_after?: string | null
           screenshot_before?: string | null
           session_tag?: string | null
+          setup_description?: string | null
           stop_loss?: number | null
           strategy_tag?: string | null
           target?: number | null
           trade_grade?: string | null
+          trade_quality_rating?: number | null
           updated_at?: string
           user_id: string
         }
@@ -165,7 +239,9 @@ export type Database = {
           fees?: number | null
           id?: string
           instrument?: string
+          lessons_learned?: string | null
           market_condition?: string | null
+          mistake_tags?: string[] | null
           notes?: string | null
           position_size?: number
           position_type?: string | null
@@ -173,10 +249,12 @@ export type Database = {
           screenshot_after?: string | null
           screenshot_before?: string | null
           session_tag?: string | null
+          setup_description?: string | null
           stop_loss?: number | null
           strategy_tag?: string | null
           target?: number | null
           trade_grade?: string | null
+          trade_quality_rating?: number | null
           updated_at?: string
           user_id?: string
         }

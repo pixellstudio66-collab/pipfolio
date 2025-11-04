@@ -63,6 +63,10 @@ const NewTrade = () => {
     screenshot_after: "",
     notes: "",
     reason: "",
+    mistake_tags: [] as string[],
+    trade_quality_rating: 0,
+    setup_description: "",
+    lessons_learned: "",
   });
 
   useEffect(() => {
@@ -89,6 +93,10 @@ const NewTrade = () => {
         screenshot_after: editTrade.screenshot_after || "",
         notes: editTrade.notes || "",
         reason: editTrade.reason || "",
+        mistake_tags: (editTrade as any).mistake_tags || [],
+        trade_quality_rating: (editTrade as any).trade_quality_rating || 0,
+        setup_description: (editTrade as any).setup_description || "",
+        lessons_learned: (editTrade as any).lessons_learned || "",
       });
     }
   }, [isEdit, editTrade]);
@@ -548,6 +556,83 @@ const NewTrade = () => {
                   rows={4}
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                />
+              </div>
+            </div>
+
+            {/* Trade Review & Learning */}
+            <div className="space-y-4 pt-4 border-t border-border">
+              <h2 className="text-xl font-semibold">Trade Review & Learning</h2>
+              
+              <div className="space-y-2">
+                <Label>Trade Quality Rating</Label>
+                <div className="flex gap-2">
+                  {[1, 2, 3, 4, 5].map((rating) => (
+                    <button
+                      key={rating}
+                      type="button"
+                      onClick={() => setFormData({ ...formData, trade_quality_rating: rating })}
+                      className={cn(
+                        "p-2 transition-colors",
+                        formData.trade_quality_rating >= rating
+                          ? "text-yellow-500"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      <Star className="h-6 w-6" fill={formData.trade_quality_rating >= rating ? "currentColor" : "none"} />
+                    </button>
+                  ))}
+                  <span className="ml-2 text-sm text-muted-foreground self-center">
+                    {formData.trade_quality_rating === 0 ? "Rate this trade" : `${formData.trade_quality_rating} stars`}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Mistake Tags (if any)</Label>
+                <div className="flex flex-wrap gap-2">
+                  {["FOMO", "Early Exit", "Late Entry", "Overtrading", "Revenge Trade", "Poor Risk Management", "Ignored Stop Loss", "Overleveraged"].map((mistake) => (
+                    <button
+                      key={mistake}
+                      type="button"
+                      onClick={() => {
+                        const tags = formData.mistake_tags.includes(mistake)
+                          ? formData.mistake_tags.filter((t) => t !== mistake)
+                          : [...formData.mistake_tags, mistake];
+                        setFormData({ ...formData, mistake_tags: tags });
+                      }}
+                      className={cn(
+                        "px-3 py-1 rounded-full text-sm border transition-colors",
+                        formData.mistake_tags.includes(mistake)
+                          ? "bg-destructive/20 border-destructive text-destructive"
+                          : "border-border hover:bg-muted"
+                      )}
+                    >
+                      {mistake}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="setup_description">Setup Description</Label>
+                <Textarea
+                  id="setup_description"
+                  placeholder="Describe the trade setup in detail (chart pattern, indicators, confluence, etc.)"
+                  rows={3}
+                  value={formData.setup_description}
+                  onChange={(e) => setFormData({ ...formData, setup_description: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="lessons_learned">Lessons Learned</Label>
+                <Textarea
+                  id="lessons_learned"
+                  placeholder="What did you learn from this trade? What would you do differently?"
+                  rows={3}
+                  value={formData.lessons_learned}
+                  onChange={(e) => setFormData({ ...formData, lessons_learned: e.target.value })}
                 />
               </div>
             </div>

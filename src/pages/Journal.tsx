@@ -13,6 +13,7 @@ import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
+import { CSVImport } from "@/components/CSVImport";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -106,6 +107,8 @@ const Journal = () => {
                 <Link to="/journal/new" className="text-muted-foreground hover:text-foreground transition-colors">New Trade</Link>
                 <Link to="/calendar" className="text-muted-foreground hover:text-foreground transition-colors">Calendar</Link>
                 <Link to="/goals" className="text-muted-foreground hover:text-foreground transition-colors">Goals</Link>
+                <Link to="/risk" className="text-muted-foreground hover:text-foreground transition-colors">Risk</Link>
+                <Link to="/ai-insights" className="text-muted-foreground hover:text-foreground transition-colors">AI Insights</Link>
                 <Link to="/notes" className="text-muted-foreground hover:text-foreground transition-colors">Notes</Link>
                 <Link to="/cars" className="text-muted-foreground hover:text-foreground transition-colors">Cars</Link>
               </nav>
@@ -146,6 +149,11 @@ const Journal = () => {
             <p className="text-sm text-muted-foreground mb-2">Total Trades</p>
             <p className="text-3xl font-bold">{trades.length}</p>
           </Card>
+        </div>
+
+        {/* CSV Import */}
+        <div className="mb-6">
+          <CSVImport />
         </div>
 
         {/* Filters */}

@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeBackground } from "@/components/ThemeBackground";
+import { DailyLossAlert } from "@/components/DailyLossAlert";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
@@ -15,6 +16,8 @@ import Calendar from "./pages/Calendar";
 import Goals from "./pages/Goals";
 import Notes from "./pages/Notes";
 import Cars from "./pages/Cars";
+import RiskManagement from "./pages/RiskManagement";
+import AIInsights from "./pages/AIInsights";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +27,7 @@ const App = () => (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <ThemeBackground />
+        <DailyLossAlert />
         <Toaster />
         <Sonner />
         <BrowserRouter>
@@ -38,6 +42,8 @@ const App = () => (
             <Route path="/goals" element={<ProtectedRoute><Goals /></ProtectedRoute>} />
             <Route path="/notes" element={<ProtectedRoute><Notes /></ProtectedRoute>} />
             <Route path="/cars" element={<ProtectedRoute><Cars /></ProtectedRoute>} />
+            <Route path="/risk" element={<ProtectedRoute><RiskManagement /></ProtectedRoute>} />
+            <Route path="/ai-insights" element={<ProtectedRoute><AIInsights /></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
