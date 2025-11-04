@@ -125,11 +125,16 @@ export default function Calendar() {
                   </div>
                   {dayData.trades > 0 && (
                     <div className="text-xs space-y-1">
-                      <div className="font-medium">
-                        ${dayData.pnl.toFixed(2)}
+                      <div className={`font-bold ${
+                        dayData.pnl > 0 ? 'text-success' : dayData.pnl < 0 ? 'text-destructive' : 'text-muted-foreground'
+                      }`}>
+                        {dayData.pnl > 0 ? '✅' : dayData.pnl < 0 ? '❌' : '➖'} ${dayData.pnl.toFixed(2)}
                       </div>
                       <div className="text-muted-foreground">
                         {dayData.trades} trade{dayData.trades > 1 ? "s" : ""}
+                      </div>
+                      <div className="text-[10px] font-semibold">
+                        {dayData.pnl > 0 ? 'PROFIT' : dayData.pnl < 0 ? 'LOSS' : 'B/E'}
                       </div>
                     </div>
                   )}

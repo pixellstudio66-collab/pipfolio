@@ -397,6 +397,61 @@ const NewTrade = () => {
               </div>
             </div>
 
+            {/* Trade P&L Summary */}
+            {formData.exit_price && (
+              <div className="space-y-4 pt-4 border-t border-border">
+                <h2 className="text-xl font-semibold">Trade Result</h2>
+                <Card className={`p-6 ${
+                  parseFloat(formData.exit_price) > parseFloat(formData.entry_price) 
+                    ? 'bg-success/10 border-success/50' 
+                    : parseFloat(formData.exit_price) < parseFloat(formData.entry_price)
+                    ? 'bg-destructive/10 border-destructive/50'
+                    : 'bg-muted border-border'
+                }`}>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Status</p>
+                      <p className="text-lg font-bold">
+                        {parseFloat(formData.exit_price) > parseFloat(formData.entry_price) 
+                          ? '✅ Profit' 
+                          : parseFloat(formData.exit_price) < parseFloat(formData.entry_price)
+                          ? '❌ Loss'
+                          : '➖ Breakeven'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Gross P&L</p>
+                      <p className={`text-lg font-bold ${
+                        (parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) > 0
+                          ? 'text-success'
+                          : (parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) < 0
+                          ? 'text-destructive'
+                          : ''
+                      }`}>
+                        ${((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size)).toFixed(2)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Fees</p>
+                      <p className="text-lg font-bold text-destructive">-${parseFloat(formData.fees || '0').toFixed(2)}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Net P&L</p>
+                      <p className={`text-lg font-bold ${
+                        ((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) - parseFloat(formData.fees || '0')) > 0
+                          ? 'text-success'
+                          : ((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) - parseFloat(formData.fees || '0')) < 0
+                          ? 'text-destructive'
+                          : ''
+                      }`}>
+                        ${((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) - parseFloat(formData.fees || '0')).toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+            )}
+
             {/* Trade Context */}
             <div className="space-y-4 pt-4 border-t border-border">
               <h2 className="text-xl font-semibold">Trade Context</h2>
