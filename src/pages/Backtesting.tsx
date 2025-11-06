@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useBacktests } from "@/hooks/useBacktests";
 import { useBacktestTrades } from "@/hooks/useBacktestTrades";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { BacktestForm } from "@/components/BacktestForm";
 import { BacktestTable } from "@/components/BacktestTable";
 import { BacktestAnalytics } from "@/components/BacktestAnalytics";
+import { EquityCurveChart } from "@/components/charts/EquityCurveChart";
+import { WinLossDistribution } from "@/components/charts/WinLossDistribution";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { ShaderSelector } from "@/components/ShaderSelector";
+import { ThemeBackground } from "@/components/ThemeBackground";
 import { Plus, Trash2, FileText } from "lucide-react";
+import { format } from "date-fns";
 
 const Backtesting = () => {
   const { backtests, createBacktest, deleteBacktest } = useBacktests();
@@ -36,21 +42,64 @@ const Backtesting = () => {
 
   const selectedBacktest = backtests?.find(b => b.id === selectedBacktestId);
 
+  // Calculate equity curve data
+  const equityCurveData = useMemo(() => {
+    if (!trades || trades.length === 0) return [];
+    
+    const sortedTrades = [...trades]
+      .filter(t => t.exit_price && t.pnl !== null)
+      .sort((a, b) => new Date(a.trade_date).getTime() - new Date(b.trade_date).getTime());
+    
+    let runningBalance = 0;
+    return sortedTrades.map(trade => {
+      runningBalance += trade.pnl || 0;
+      return {
+        date: format(new Date(trade.trade_date), 'MMM dd'),
+        balance: runningBalance,
+        pnl: trade.pnl || 0,
+      };
+    });
+  }, [trades]);
+
+  // Convert backtest trades to format compatible with WinLossDistribution
+  const tradesForCharts = useMemo(() => {
+    if (!trades) return [];
+    return trades.map(trade => ({
+      ...trade,
+      id: trade.id,
+      user_id: trade.user_id,
+      entry_date: trade.trade_date,
+      exit_date: trade.trade_date,
+      exit_time: null,
+      entry_time: null,
+      instrument: trade.symbol,
+      position_type: trade.direction,
+      fees: 0,
+      created_at: trade.created_at,
+      updated_at: trade.updated_at,
+    }));
+  }, [trades]);
+
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <>
+      <ThemeBackground />
+      <div className="container mx-auto p-6 space-y-6 relative z-10">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-4xl font-bold mb-2">Backtesting Lab</h1>
           <p className="text-muted-foreground">Test and analyze your trading strategies with historical data</p>
         </div>
         
-        <Dialog open={newSessionOpen} onOpenChange={setNewSessionOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="w-4 h-4 mr-2" />
-              New Session
-            </Button>
-          </DialogTrigger>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <ShaderSelector />
+          <Dialog open={newSessionOpen} onOpenChange={setNewSessionOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="w-4 h-4 mr-2" />
+                New Session
+              </Button>
+            </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Create Backtest Session</DialogTitle>
@@ -86,7 +135,8 @@ const Backtesting = () => {
               </Button>
             </div>
           </DialogContent>
-        </Dialog>
+          </Dialog>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -166,7 +216,16 @@ const Backtesting = () => {
                 </Card>
               )}
 
-              {trades && trades.length > 0 && <BacktestAnalytics trades={trades} />}
+              {trades && trades.length > 0 && (
+                <>
+                  <BacktestAnalytics trades={trades} />
+                  
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {equityCurveData.length > 0 && <EquityCurveChart data={equityCurveData} />}
+                    {tradesForCharts.length > 0 && <WinLossDistribution trades={tradesForCharts as any} />}
+                  </div>
+                </>
+              )}
 
               <div>
                 <h3 className="text-xl font-semibold mb-4">Add Backtest Trade</h3>
@@ -188,6 +247,7 @@ const Backtesting = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

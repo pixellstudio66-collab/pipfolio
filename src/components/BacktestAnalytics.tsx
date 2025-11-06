@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { BacktestTrade } from "@/hooks/useBacktestTrades";
-import { TrendingUp, TrendingDown, Target, DollarSign } from "lucide-react";
+import { TrendingUp, TrendingDown, Target, DollarSign, Minus } from "lucide-react";
 
 interface BacktestAnalyticsProps {
   trades: BacktestTrade[];
@@ -10,7 +10,7 @@ export const BacktestAnalytics = ({ trades }: BacktestAnalyticsProps) => {
   const metrics = calculateMetrics(trades);
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-4">
       <Card className="p-4">
         <div className="flex items-center gap-2 mb-2">
           <Target className="w-4 h-4 text-muted-foreground" />
@@ -60,6 +60,14 @@ export const BacktestAnalytics = ({ trades }: BacktestAnalyticsProps) => {
         </div>
         <p className="text-2xl font-bold text-destructive">${metrics.avgLoss.toFixed(2)}</p>
       </Card>
+
+      <Card className="p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Minus className="w-4 h-4 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">Breakeven</p>
+        </div>
+        <p className="text-2xl font-bold">{metrics.breakevenCount}</p>
+      </Card>
     </div>
   );
 };
@@ -85,6 +93,8 @@ function calculateMetrics(trades: BacktestTrade[]) {
     ? rrValues.reduce((sum, rr) => sum + rr, 0) / rrValues.length 
     : 0;
 
+  const breakevenTrades = completedTrades.filter(t => t.result === 'breakeven');
+
   return {
     totalTrades: completedTrades.length,
     winRate: winRate.toFixed(1),
@@ -92,5 +102,6 @@ function calculateMetrics(trades: BacktestTrade[]) {
     avgRR,
     avgWin,
     avgLoss,
+    breakevenCount: breakevenTrades.length,
   };
 }
