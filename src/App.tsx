@@ -18,6 +18,7 @@ import Notes from "./pages/Notes";
 import Cars from "./pages/Cars";
 import RiskManagement from "./pages/RiskManagement";
 import AIInsights from "./pages/AIInsights";
+import Backtesting from "./pages/Backtesting";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -44,6 +45,7 @@ const App = () => (
             <Route path="/cars" element={<ProtectedRoute><Cars /></ProtectedRoute>} />
             <Route path="/risk" element={<ProtectedRoute><RiskManagement /></ProtectedRoute>} />
             <Route path="/ai-insights" element={<ProtectedRoute><AIInsights /></ProtectedRoute>} />
+            <Route path="/backtesting" element={<ProtectedRoute><Backtesting /></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

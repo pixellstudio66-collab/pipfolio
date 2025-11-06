@@ -47,6 +47,119 @@ export type Database = {
         }
         Relationships: []
       }
+      backtest_trades: {
+        Row: {
+          backtest_id: string
+          created_at: string
+          direction: string
+          entry_price: number
+          exit_price: number | null
+          id: string
+          notes: string | null
+          pnl: number | null
+          position_size: number
+          result: string | null
+          risk_percent: number | null
+          rr_ratio: number | null
+          screenshot_url: string | null
+          setup_type: string | null
+          stop_loss: number | null
+          symbol: string
+          take_profit: number | null
+          trade_date: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          backtest_id: string
+          created_at?: string
+          direction: string
+          entry_price: number
+          exit_price?: number | null
+          id?: string
+          notes?: string | null
+          pnl?: number | null
+          position_size: number
+          result?: string | null
+          risk_percent?: number | null
+          rr_ratio?: number | null
+          screenshot_url?: string | null
+          setup_type?: string | null
+          stop_loss?: number | null
+          symbol: string
+          take_profit?: number | null
+          trade_date: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          backtest_id?: string
+          created_at?: string
+          direction?: string
+          entry_price?: number
+          exit_price?: number | null
+          id?: string
+          notes?: string | null
+          pnl?: number | null
+          position_size?: number
+          result?: string | null
+          risk_percent?: number | null
+          rr_ratio?: number | null
+          screenshot_url?: string | null
+          setup_type?: string | null
+          stop_loss?: number | null
+          symbol?: string
+          take_profit?: number | null
+          trade_date?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "backtest_trades_backtest_id_fkey"
+            columns: ["backtest_id"]
+            isOneToOne: false
+            referencedRelation: "backtests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      backtests: {
+        Row: {
+          created_at: string
+          end_date: string | null
+          id: string
+          name: string
+          notes: string | null
+          start_date: string | null
+          strategy_name: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          start_date?: string | null
+          strategy_name?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          start_date?: string | null
+          strategy_name?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       goals: {
         Row: {
           created_at: string
