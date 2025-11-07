@@ -8,6 +8,7 @@ export interface BacktestTrade {
   user_id: string;
   trade_date: string;
   symbol: string;
+  symbol_category: string | null;
   setup_type: string | null;
   direction: string;
   entry_price: number;
@@ -29,6 +30,7 @@ export interface BacktestTradeInput {
   backtest_id: string;
   trade_date: string;
   symbol: string;
+  symbol_category?: string;
   setup_type?: string;
   direction: 'buy' | 'sell';
   entry_price: number;

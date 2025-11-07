@@ -79,6 +79,21 @@ export const BacktestForm = ({ onSubmit, backtestId, initialData }: BacktestForm
               required
             />
           </div>
+
+          <div>
+            <Label htmlFor="symbol_category">Category</Label>
+            <Select value={formData.symbol_category || ''} onValueChange={(value) => setFormData({ ...formData, symbol_category: value })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="forex">💱 Forex</SelectItem>
+                <SelectItem value="crypto">₿ Crypto</SelectItem>
+                <SelectItem value="indices">📊 Indices</SelectItem>
+                <SelectItem value="commodity">🛢️ Commodity</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div className="grid grid-cols-3 gap-4">

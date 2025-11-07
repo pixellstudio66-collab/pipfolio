@@ -65,6 +65,7 @@ export type Database = {
           setup_type: string | null
           stop_loss: number | null
           symbol: string
+          symbol_category: string | null
           take_profit: number | null
           trade_date: string
           updated_at: string
@@ -87,6 +88,7 @@ export type Database = {
           setup_type?: string | null
           stop_loss?: number | null
           symbol: string
+          symbol_category?: string | null
           take_profit?: number | null
           trade_date: string
           updated_at?: string
@@ -109,6 +111,7 @@ export type Database = {
           setup_type?: string | null
           stop_loss?: number | null
           symbol?: string
+          symbol_category?: string | null
           take_profit?: number | null
           trade_date?: string
           updated_at?: string

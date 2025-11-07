@@ -13,6 +13,7 @@ import { BacktestAnalytics } from "@/components/BacktestAnalytics";
 import { EquityCurveChart } from "@/components/charts/EquityCurveChart";
 import { WinLossDistribution } from "@/components/charts/WinLossDistribution";
 import { PerformanceBreakdown } from "@/components/charts/PerformanceBreakdown";
+import { PerformanceHeatmap } from "@/components/charts/PerformanceHeatmap";
 import { InstrumentsSection } from "@/components/InstrumentsSection";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
@@ -228,6 +229,8 @@ const Backtesting = () => {
                   </div>
 
                   {tradesForCharts.length > 0 && <PerformanceBreakdown trades={tradesForCharts as any} />}
+                  
+                  {trades && trades.length > 0 && <PerformanceHeatmap trades={trades} />}
                   
                   <InstrumentsSection trades={trades} />
                 </>
