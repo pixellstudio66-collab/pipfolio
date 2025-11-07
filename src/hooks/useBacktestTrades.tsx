@@ -37,6 +37,7 @@ export interface BacktestTradeInput {
   exit_price?: number;
   position_size: number;
   risk_percent?: number;
+  result?: 'win' | 'loss' | 'breakeven';
   notes?: string;
   screenshot_url?: string;
 }
@@ -171,7 +172,11 @@ function calculateMetrics(trade: Partial<BacktestTradeInput>): any {
       : trade.entry_price - trade.exit_price;
     
     calculated.pnl = priceDiff * trade.position_size;
-    calculated.result = calculated.pnl > 0 ? 'win' : calculated.pnl < 0 ? 'loss' : 'breakeven';
+    
+    // Only auto-calculate result if not manually provided
+    if (!trade.result) {
+      calculated.result = calculated.pnl > 0 ? 'win' : calculated.pnl < 0 ? 'loss' : 'breakeven';
+    }
   }
 
   if (trade.stop_loss && trade.take_profit && trade.entry_price) {

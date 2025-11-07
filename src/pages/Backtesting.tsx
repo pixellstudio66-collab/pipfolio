@@ -12,6 +12,8 @@ import { BacktestTable } from "@/components/BacktestTable";
 import { BacktestAnalytics } from "@/components/BacktestAnalytics";
 import { EquityCurveChart } from "@/components/charts/EquityCurveChart";
 import { WinLossDistribution } from "@/components/charts/WinLossDistribution";
+import { PerformanceBreakdown } from "@/components/charts/PerformanceBreakdown";
+import { InstrumentsSection } from "@/components/InstrumentsSection";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
 import { ThemeBackground } from "@/components/ThemeBackground";
@@ -224,6 +226,10 @@ const Backtesting = () => {
                     {equityCurveData.length > 0 && <EquityCurveChart data={equityCurveData} />}
                     {tradesForCharts.length > 0 && <WinLossDistribution trades={tradesForCharts as any} />}
                   </div>
+
+                  {tradesForCharts.length > 0 && <PerformanceBreakdown trades={tradesForCharts as any} />}
+                  
+                  <InstrumentsSection trades={trades} />
                 </>
               )}
 

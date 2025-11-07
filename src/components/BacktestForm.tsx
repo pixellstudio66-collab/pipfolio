@@ -81,7 +81,7 @@ export const BacktestForm = ({ onSubmit, backtestId, initialData }: BacktestForm
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-3 gap-4">
           <div>
             <Label htmlFor="setup_type">Setup Type</Label>
             <Select value={formData.setup_type || ''} onValueChange={(value) => setFormData({ ...formData, setup_type: value })}>
@@ -107,6 +107,20 @@ export const BacktestForm = ({ onSubmit, backtestId, initialData }: BacktestForm
               <SelectContent>
                 <SelectItem value="buy">Buy / Long</SelectItem>
                 <SelectItem value="sell">Sell / Short</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label htmlFor="result">Result</Label>
+            <Select value={formData.result || ''} onValueChange={(value: 'win' | 'loss' | 'breakeven') => setFormData({ ...formData, result: value })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Auto-detect" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="win">✅ Win</SelectItem>
+                <SelectItem value="loss">❌ Loss</SelectItem>
+                <SelectItem value="breakeven">➖ Breakeven</SelectItem>
               </SelectContent>
             </Select>
           </div>
