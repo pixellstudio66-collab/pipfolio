@@ -12,7 +12,9 @@ import {
   Award,
   ArrowRight,
   Calendar,
-  BookOpen
+  BookOpen,
+  ExternalLink,
+  Trophy
 } from "lucide-react";
 import { calculatePortfolioMetrics, calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { EquityCurveChart } from "@/components/charts/EquityCurveChart";
@@ -93,6 +95,31 @@ const Dashboard = () => {
         <div className="my-8">
           <MotivationalCarGallery />
         </div>
+
+        {/* 20 Pips Challenge */}
+        <Card className="p-8 mb-8 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 border-primary/20 relative overflow-hidden">
+          <div className="absolute inset-0 bg-grid-white/5 [mask-image:radial-gradient(white,transparent_85%)]" />
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-primary/20 rounded-full">
+                <Trophy className="w-8 h-8 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold text-foreground mb-1">20 Pips Challenge</h3>
+                <p className="text-muted-foreground">Take your trading to the next level with our exclusive challenge</p>
+              </div>
+            </div>
+            <a 
+              href="https://millionairetrader.lovable.app/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+            >
+              <Button variant="premium" size="lg" className="gap-2">
+                Enter Challenge <ExternalLink className="w-4 h-4" />
+              </Button>
+            </a>
+          </div>
+        </Card>
         
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 mt-6">
