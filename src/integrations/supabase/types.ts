@@ -280,6 +280,51 @@ export type Database = {
         }
         Relationships: []
       }
+      strategies: {
+        Row: {
+          category: string | null
+          content: string | null
+          created_at: string
+          file_url: string | null
+          id: string
+          is_favorite: boolean | null
+          tags: string[] | null
+          thumbnail_url: string | null
+          title: string
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          content?: string | null
+          created_at?: string
+          file_url?: string | null
+          id?: string
+          is_favorite?: boolean | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          title: string
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          content?: string | null
+          created_at?: string
+          file_url?: string | null
+          id?: string
+          is_favorite?: boolean | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          title?: string
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       trades: {
         Row: {
           created_at: string
