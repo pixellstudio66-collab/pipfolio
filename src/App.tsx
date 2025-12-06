@@ -20,6 +20,7 @@ import RiskManagement from "./pages/RiskManagement";
 import AIInsights from "./pages/AIInsights";
 import Backtesting from "./pages/Backtesting";
 import StrategyVault from "./pages/StrategyVault";
+import TradingGallery from "./pages/TradingGallery";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -48,6 +49,7 @@ const App = () => (
             <Route path="/ai-insights" element={<ProtectedRoute><AIInsights /></ProtectedRoute>} />
             <Route path="/backtesting" element={<ProtectedRoute><Backtesting /></ProtectedRoute>} />
             <Route path="/strategy-vault" element={<ProtectedRoute><StrategyVault /></ProtectedRoute>} />
+            <Route path="/gallery" element={<ProtectedRoute><TradingGallery /></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

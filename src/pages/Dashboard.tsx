@@ -75,6 +75,7 @@ const Dashboard = () => {
                 <Link to="/ai-insights" className="text-muted-foreground hover:text-foreground transition-colors">AI Insights</Link>
                 <Link to="/backtesting" className="text-muted-foreground hover:text-foreground transition-colors">Backtesting</Link>
                 <Link to="/strategy-vault" className="text-muted-foreground hover:text-foreground transition-colors">Strategy Vault</Link>
+                <Link to="/gallery" className="text-muted-foreground hover:text-foreground transition-colors">Gallery</Link>
                 <Link to="/notes" className="text-muted-foreground hover:text-foreground transition-colors">Notes</Link>
                 <Link to="/cars" className="text-muted-foreground hover:text-foreground transition-colors">Cars</Link>
               </nav>
