@@ -11,9 +11,16 @@ import {
 import { useState, useEffect } from "react";
 
 const shaders = [
-  { id: "none", label: "🚫 No Shader", icon: "🚫" },
+  { id: "none", label: "🚫 No Effect", icon: "🚫" },
   { id: "dot-shader", label: "✨ Dot Shader (Interactive)", icon: "✨" },
   { id: "warp-shader", label: "🎭 Warp Shader (Fluid)", icon: "🎭" },
+];
+
+const heroBackgrounds = [
+  { id: "hero-mystic", label: "🌸 Mystic Forest", icon: "🌸" },
+  { id: "hero-horizon", label: "🌅 Golden Horizon", icon: "🌅" },
+  { id: "hero-meadow", label: "🌷 Pink Meadow", icon: "🌷" },
+  { id: "hero-moonlit", label: "🌙 Moonlit Jungle", icon: "🌙" },
 ];
 
 export function ShaderSelector() {
@@ -32,14 +39,15 @@ export function ShaderSelector() {
     window.dispatchEvent(new CustomEvent("shader-change", { detail: shaderId }));
   };
 
-  const currentShader = shaders.find(s => s.id === selectedShader) || shaders[0];
+  const allOptions = [...shaders, ...heroBackgrounds];
+  const currentOption = allOptions.find(s => s.id === selectedShader) || shaders[0];
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="icon">
           <Sparkles className="h-[1.2rem] w-[1.2rem]" />
-          <span className="sr-only">Select shader</span>
+          <span className="sr-only">Select background</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
@@ -52,6 +60,18 @@ export function ShaderSelector() {
             className={selectedShader === shader.id ? "bg-accent" : ""}
           >
             {shader.label}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>Hero Backgrounds</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {heroBackgrounds.map((bg) => (
+          <DropdownMenuItem
+            key={bg.id}
+            onClick={() => handleShaderChange(bg.id)}
+            className={selectedShader === bg.id ? "bg-accent" : ""}
+          >
+            {bg.label}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
