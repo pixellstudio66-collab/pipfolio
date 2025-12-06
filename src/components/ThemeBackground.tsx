@@ -18,6 +18,13 @@ const themeVideos: Record<string, string> = {
   "theme-gradient-blue": "/themes/deep-blue.mp4",
 };
 
+const heroImages: Record<string, string> = {
+  "hero-mystic": "/themes/mystic-forest.jpg",
+  "hero-horizon": "/themes/golden-horizon.jpg",
+  "hero-meadow": "/themes/pink-meadow.jpg",
+  "hero-moonlit": "/themes/moonlit-jungle.jpg",
+};
+
 export function ThemeBackground() {
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -60,6 +67,24 @@ export function ThemeBackground() {
         <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
           <WarpShader />
         </Suspense>
+      </div>
+    );
+  }
+
+  // Hero image backgrounds
+  if (selectedShader && heroImages[selectedShader]) {
+    return (
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <img
+          key={selectedShader}
+          src={heroImages[selectedShader]}
+          alt="Background"
+          className="absolute inset-0 w-full h-full object-cover opacity-40 transition-opacity duration-1000"
+          style={{ 
+            transform: "scale(1.02)"
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/70 to-background/95" />
       </div>
     );
   }
