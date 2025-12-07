@@ -23,6 +23,12 @@ const heroImages: Record<string, string> = {
   "hero-horizon": "/themes/golden-horizon.jpg",
   "hero-meadow": "/themes/pink-meadow.jpg",
   "hero-moonlit": "/themes/moonlit-jungle.jpg",
+  "hero-tropical": "/themes/tropical-paradise.jpg",
+  "hero-storm": "/themes/storm-valley.jpg",
+  "hero-twilight": "/themes/twilight-forest.jpg",
+  "hero-hills": "/themes/moonlit-hills.jpg",
+  "hero-rainbow": "/themes/rainbow-temple.jpg",
+  "hero-journey": "/themes/golden-journey.jpg",
 };
 
 export function ThemeBackground() {

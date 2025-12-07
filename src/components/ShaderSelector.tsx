@@ -21,6 +21,12 @@ const heroBackgrounds = [
   { id: "hero-horizon", label: "🌅 Golden Horizon", icon: "🌅" },
   { id: "hero-meadow", label: "🌷 Pink Meadow", icon: "🌷" },
   { id: "hero-moonlit", label: "🌙 Moonlit Jungle", icon: "🌙" },
+  { id: "hero-tropical", label: "🏝️ Tropical Paradise", icon: "🏝️" },
+  { id: "hero-storm", label: "⛈️ Storm Valley", icon: "⛈️" },
+  { id: "hero-twilight", label: "🌌 Twilight Forest", icon: "🌌" },
+  { id: "hero-hills", label: "🌕 Moonlit Hills", icon: "🌕" },
+  { id: "hero-rainbow", label: "🌈 Rainbow Temple", icon: "🌈" },
+  { id: "hero-journey", label: "🌄 Golden Journey", icon: "🌄" },
 ];
 
 export function ShaderSelector() {
