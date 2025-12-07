@@ -477,39 +477,6 @@ All colors MUST be HSL.
     --shadow-glow: 0 0 45px hsl(160 100% 65% / 0.3);
     --shadow-premium: 0 20px 50px -10px hsl(200 60% 5% / 0.85);
   }
-
-
-  /* Hero themes - Glass morphism effect */
-  .hero-theme {
-    --card: 0 0% 100% / 0.1;
-    --card-foreground: 0 0% 100%;
-    --popover: 0 0% 100% / 0.15;
-    --popover-foreground: 0 0% 100%;
-    --background: 0 0% 0% / 0;
-    --foreground: 0 0% 100%;
-    --muted: 0 0% 100% / 0.1;
-    --muted-foreground: 0 0% 85%;
-    --border: 0 0% 100% / 0.2;
-    --input: 0 0% 100% / 0.15;
-    --primary: 260 85% 65%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 100% / 0.15;
-    --secondary-foreground: 0 0% 100%;
-    --accent: 320 80% 60%;
-    --accent-foreground: 0 0% 100%;
-    --ring: 260 85% 65%;
-    --gradient-premium: linear-gradient(135deg, hsl(260 85% 65% / 0.3), hsl(320 80% 60% / 0.3));
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100% / 0.08), hsl(0 0% 100% / 0.04));
-    --shadow-glow: 0 0 40px hsl(260 85% 65% / 0.4);
-    --shadow-premium: 0 20px 50px -10px hsl(0 0% 0% / 0.5);
-  }
-
-  .hero-theme .glass-card {
-    background: hsl(0 0% 100% / 0.1) !important;
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid hsl(0 0% 100% / 0.2) !important;
-  }
 }
 
 @layer base {
@@ -522,38 +489,162 @@ All colors MUST be HSL.
   }
 }
 
+/* Glass morphism styles - applied when hero theme is active */
+/* These override existing themes to add transparency */
 @layer components {
-  /* Glass effect for cards in hero theme */
-  .hero-theme [data-slot="card"],
-  .hero-theme .card,
-  .hero-theme [class*="bg-card"] {
-    background: hsl(0 0% 100% / 0.1) !important;
+  .hero-theme {
+    /* Override background to be transparent so hero image shows */
+    --background: 0 0% 0% / 0;
+  }
+
+  /* Glass effect for all card-like elements */
+  .hero-theme .bg-card,
+  .hero-theme [class*="bg-card"],
+  .hero-theme .card {
+    background: hsl(0 0% 100% / 0.08) !important;
     backdrop-filter: blur(16px) saturate(180%);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border-color: hsl(0 0% 100% / 0.2) !important;
+    border: 1px solid hsl(0 0% 100% / 0.15) !important;
+    box-shadow: 0 8px 32px hsl(0 0% 0% / 0.2);
   }
 
-  .hero-theme header {
-    background: hsl(0 0% 0% / 0.3) !important;
+  /* Header glass effect */
+  .hero-theme header,
+  .hero-theme .sticky {
+    background: hsl(0 0% 0% / 0.25) !important;
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-color: hsl(0 0% 100% / 0.1) !important;
   }
 
+  /* Background elements become transparent */
   .hero-theme .bg-background {
     background: transparent !important;
   }
 
-  .hero-theme .bg-card {
+  .hero-theme .bg-background\/80 {
+    background: hsl(0 0% 0% / 0.2) !important;
+  }
+
+  /* Muted backgrounds */
+  .hero-theme .bg-muted,
+  .hero-theme .bg-muted\/50 {
     background: hsl(0 0% 100% / 0.08) !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
-  .hero-theme .bg-muted {
+  /* Popover and dropdown glass */
+  .hero-theme [data-radix-popper-content-wrapper] > div,
+  .hero-theme .popover-content,
+  .hero-theme [role="dialog"],
+  .hero-theme [role="menu"] {
+    background: hsl(0 0% 10% / 0.85) !important;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid hsl(0 0% 100% / 0.15) !important;
+  }
+
+  /* Borders become subtle white */
+  .hero-theme .border-border,
+  .hero-theme .border {
+    border-color: hsl(0 0% 100% / 0.12) !important;
+  }
+
+  /* Text colors for readability */
+  .hero-theme .text-foreground {
+    color: hsl(0 0% 98%) !important;
+  }
+
+  .hero-theme .text-muted-foreground {
+    color: hsl(0 0% 75%) !important;
+  }
+
+  /* Input fields glass effect */
+  .hero-theme input,
+  .hero-theme textarea,
+  .hero-theme select,
+  .hero-theme .input {
+    background: hsl(0 0% 100% / 0.08) !important;
+    border-color: hsl(0 0% 100% / 0.2) !important;
+    color: hsl(0 0% 98%) !important;
+  }
+
+  .hero-theme input::placeholder,
+  .hero-theme textarea::placeholder {
+    color: hsl(0 0% 60%) !important;
+  }
+
+  /* Button adjustments */
+  .hero-theme .bg-secondary {
+    background: hsl(0 0% 100% / 0.12) !important;
+  }
+
+  .hero-theme button[data-state="open"],
+  .hero-theme .btn-outline {
     background: hsl(0 0% 100% / 0.1) !important;
+    border-color: hsl(0 0% 100% / 0.2) !important;
   }
 
-  .hero-theme .border-border {
-    border-color: hsl(0 0% 100% / 0.15) !important;
+  /* Chart and data visualization areas */
+  .hero-theme .recharts-wrapper,
+  .hero-theme .recharts-surface {
+    background: transparent !important;
+  }
+
+  /* Separator */
+  .hero-theme .bg-border {
+    background: hsl(0 0% 100% / 0.15) !important;
+  }
+
+  /* Badge glass effect */
+  .hero-theme .badge,
+  .hero-theme [class*="badge"] {
+    background: hsl(0 0% 100% / 0.15) !important;
+    border-color: hsl(0 0% 100% / 0.2) !important;
+  }
+
+  /* Table glass effect */
+  .hero-theme table,
+  .hero-theme thead,
+  .hero-theme tbody {
+    background: transparent !important;
+  }
+
+  .hero-theme th,
+  .hero-theme td {
+    border-color: hsl(0 0% 100% / 0.1) !important;
+  }
+
+  .hero-theme tr:hover {
+    background: hsl(0 0% 100% / 0.05) !important;
+  }
+
+  /* Tabs glass effect */
+  .hero-theme [role="tablist"] {
+    background: hsl(0 0% 100% / 0.08) !important;
+  }
+
+  .hero-theme [role="tab"][data-state="active"] {
+    background: hsl(0 0% 100% / 0.15) !important;
+  }
+
+  /* Scrollbar styling for glass theme */
+  .hero-theme ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .hero-theme ::-webkit-scrollbar-track {
+    background: hsl(0 0% 100% / 0.05);
+  }
+
+  .hero-theme ::-webkit-scrollbar-thumb {
+    background: hsl(0 0% 100% / 0.2);
+    border-radius: 4px;
+  }
+
+  .hero-theme ::-webkit-scrollbar-thumb:hover {
+    background: hsl(0 0% 100% / 0.3);
   }
 }
