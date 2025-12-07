@@ -1,5 +1,6 @@
 import { useTheme } from "next-themes";
 import { useEffect, useState, Suspense, lazy } from "react";
+import { ParticleEffect } from "@/components/ui/particle-effect";
 
 const DotScreenShader = lazy(() => 
   import("@/components/ui/dot-shader-background").then(mod => ({ default: mod.DotScreenShader }))
@@ -35,6 +36,7 @@ export function ThemeBackground() {
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [selectedShader, setSelectedShader] = useState<string>("none");
+  const [particlesEnabled, setParticlesEnabled] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -42,14 +44,28 @@ export function ThemeBackground() {
     if (saved) {
       setSelectedShader(saved);
     }
+    const savedParticles = localStorage.getItem("particles-enabled");
+    if (savedParticles) {
+      setParticlesEnabled(savedParticles === "true");
+    }
 
     const handleShaderChange = (e: Event) => {
       const customEvent = e as CustomEvent;
       setSelectedShader(customEvent.detail);
     };
 
+    const handleParticlesChange = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      setParticlesEnabled(customEvent.detail);
+      localStorage.setItem("particles-enabled", String(customEvent.detail));
+    };
+
     window.addEventListener("shader-change", handleShaderChange);
-    return () => window.removeEventListener("shader-change", handleShaderChange);
+    window.addEventListener("particles-change", handleParticlesChange);
+    return () => {
+      window.removeEventListener("shader-change", handleShaderChange);
+      window.removeEventListener("particles-change", handleParticlesChange);
+    };
   }, []);
 
   // Apply hero-theme class when hero background is selected
@@ -90,6 +106,9 @@ export function ThemeBackground() {
     );
   }
 
+  // Check if hero theme is active for particles
+  const isHeroTheme = selectedShader?.startsWith("hero-");
+
   // Hero image backgrounds
   if (selectedShader && heroImages[selectedShader]) {
     return (
@@ -104,6 +123,7 @@ export function ThemeBackground() {
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/40 to-background/70" />
+        {particlesEnabled && <ParticleEffect />}
       </div>
     );
   }

@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles, Stars } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -8,6 +8,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { Switch } from "@/components/ui/switch";
 import { useState, useEffect } from "react";
 
 const shaders = [
@@ -31,11 +32,16 @@ const heroBackgrounds = [
 
 export function ShaderSelector() {
   const [selectedShader, setSelectedShader] = useState("none");
+  const [particlesEnabled, setParticlesEnabled] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("selected-shader");
     if (saved) {
       setSelectedShader(saved);
+    }
+    const savedParticles = localStorage.getItem("particles-enabled");
+    if (savedParticles) {
+      setParticlesEnabled(savedParticles === "true");
     }
   }, []);
 
@@ -45,8 +51,13 @@ export function ShaderSelector() {
     window.dispatchEvent(new CustomEvent("shader-change", { detail: shaderId }));
   };
 
-  const allOptions = [...shaders, ...heroBackgrounds];
-  const currentOption = allOptions.find(s => s.id === selectedShader) || shaders[0];
+  const handleParticlesToggle = (enabled: boolean) => {
+    setParticlesEnabled(enabled);
+    localStorage.setItem("particles-enabled", String(enabled));
+    window.dispatchEvent(new CustomEvent("particles-change", { detail: enabled }));
+  };
+
+  const isHeroTheme = selectedShader.startsWith("hero-");
 
   return (
     <DropdownMenu>
@@ -80,6 +91,21 @@ export function ShaderSelector() {
             {bg.label}
           </DropdownMenuItem>
         ))}
+        {isHeroTheme && (
+          <>
+            <DropdownMenuSeparator />
+            <div className="flex items-center justify-between px-2 py-2">
+              <div className="flex items-center gap-2">
+                <Stars className="h-4 w-4" />
+                <span className="text-sm">Particles</span>
+              </div>
+              <Switch
+                checked={particlesEnabled}
+                onCheckedChange={handleParticlesToggle}
+              />
+            </div>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
