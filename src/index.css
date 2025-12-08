@@ -551,13 +551,63 @@ All colors MUST be HSL.
     border-color: hsl(0 0% 100% / 0.12) !important;
   }
 
-  /* Text colors for readability */
+  /* Glassy text effect for widget headings and labels */
+  .hero-theme h1,
+  .hero-theme h2,
+  .hero-theme h3,
+  .hero-theme h4,
+  .hero-theme h5,
+  .hero-theme h6,
+  .hero-theme .card-title,
+  .hero-theme [class*="text-xl"],
+  .hero-theme [class*="text-2xl"],
+  .hero-theme [class*="text-3xl"],
+  .hero-theme [class*="font-semibold"],
+  .hero-theme [class*="font-bold"] {
+    background: linear-gradient(
+      180deg,
+      hsl(0 0% 100% / 1) 0%,
+      hsl(0 0% 100% / 0.85) 50%,
+      hsl(0 0% 100% / 0.7) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 2px 10px hsl(0 0% 100% / 0.15);
+    filter: drop-shadow(0 1px 2px hsl(0 0% 0% / 0.3));
+  }
+
+  /* Glassy effect for regular text */
   .hero-theme .text-foreground {
-    color: hsl(0 0% 98%) !important;
+    color: hsl(0 0% 100% / 0.92) !important;
+    text-shadow: 0 1px 3px hsl(0 0% 0% / 0.2);
   }
 
   .hero-theme .text-muted-foreground {
-    color: hsl(0 0% 75%) !important;
+    color: hsl(0 0% 100% / 0.65) !important;
+    text-shadow: 0 1px 2px hsl(0 0% 0% / 0.15);
+  }
+
+  /* Glassy number/stat displays */
+  .hero-theme [class*="text-4xl"],
+  .hero-theme [class*="text-5xl"],
+  .hero-theme .stat-value {
+    background: linear-gradient(
+      135deg,
+      hsl(0 0% 100% / 1) 0%,
+      hsl(200 100% 90% / 0.9) 50%,
+      hsl(0 0% 100% / 0.8) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 4px hsl(200 100% 70% / 0.3));
+  }
+
+  /* Labels with subtle glass */
+  .hero-theme label {
+    color: hsl(0 0% 100% / 0.85) !important;
+    text-shadow: 0 1px 2px hsl(0 0% 0% / 0.2);
   }
 
   /* Input fields glass effect */
