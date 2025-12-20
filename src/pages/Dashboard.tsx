@@ -25,6 +25,7 @@ import { MotivationalQuote } from "@/components/MotivationalQuote";
 import { MotivationalCarGallery } from "@/components/MotivationalCarGallery";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
+import lucerraLogo from "@/assets/lucerra-logo.png";
 
 const Dashboard = () => {
   const { signOut } = useAuth();
@@ -65,7 +66,10 @@ const Dashboard = () => {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-8">
-              <h1 className="text-2xl font-bold">Trade Pro</h1>
+              <div className="flex items-center gap-3">
+                <img src={lucerraLogo} alt="Lucerra Lab" className="h-10 w-auto rounded" />
+                <h1 className="text-2xl font-bold">Lucerra Lab</h1>
+              </div>
               <nav className="hidden md:flex gap-6">
                 <Link to="/dashboard" className="text-primary font-medium">Dashboard</Link>
                 <Link to="/journal" className="text-muted-foreground hover:text-foreground transition-colors">Trades</Link>
