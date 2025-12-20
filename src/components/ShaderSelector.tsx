@@ -28,6 +28,13 @@ const heroBackgrounds = [
   { id: "hero-hills", label: "🌕 Moonlit Hills", icon: "🌕" },
   { id: "hero-rainbow", label: "🌈 Rainbow Temple", icon: "🌈" },
   { id: "hero-journey", label: "🌄 Golden Journey", icon: "🌄" },
+  { id: "hero-crystal", label: "💎 Dark Crystal", icon: "💎" },
+  { id: "hero-mclaren", label: "🏎️ McLaren Dark", icon: "🏎️" },
+  { id: "hero-wolf", label: "🐺 Wolf Moon", icon: "🐺" },
+  { id: "hero-peacock", label: "🦚 Peacock Cosmos", icon: "🦚" },
+  { id: "hero-waves", label: "〰️ Abstract Waves", icon: "〰️" },
+  { id: "hero-synthwave", label: "🌆 Synthwave Desert", icon: "🌆" },
+  { id: "hero-temple", label: "⛩️ Asian Temple", icon: "⛩️" },
 ];
 
 export function ShaderSelector() {
