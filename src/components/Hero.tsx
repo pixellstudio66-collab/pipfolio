@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, TrendingUp, BarChart3, Target } from "lucide-react";
+import { ArrowRight, TrendingUp, BarChart3, Target, Palette } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroImage from "@/assets/hero-trading.jpg";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -54,6 +54,12 @@ export const Hero = () => {
             <Link to="/auth">
               <Button size="lg" variant="outline" className="text-lg px-8 py-6">
                 Sign In
+              </Button>
+            </Link>
+            <Link to="/themes">
+              <Button size="lg" variant="ghost" className="text-lg px-8 py-6 gap-2">
+                <Palette className="w-5 h-5" />
+                Themes
               </Button>
             </Link>
           </div>
