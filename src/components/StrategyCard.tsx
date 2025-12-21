@@ -1,4 +1,4 @@
-import { Star, FileText, Image as ImageIcon, FileType, Trash2, Edit, Download } from "lucide-react";
+import { Star, FileText, Image as ImageIcon, FileType, Trash2, Edit, Download, Maximize2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,9 +12,10 @@ interface StrategyCardProps {
   onFavorite: (id: string, isFavorite: boolean) => void;
   onDelete: (id: string) => void;
   onEdit: (strategy: Strategy) => void;
+  onView?: (strategy: Strategy) => void;
 }
 
-export function StrategyCard({ strategy, onFavorite, onDelete, onEdit }: StrategyCardProps) {
+export function StrategyCard({ strategy, onFavorite, onDelete, onEdit, onView }: StrategyCardProps) {
   const { url: fileUrl } = useSignedUrl(strategy.file_url);
   
   const getIcon = () => {
@@ -29,14 +30,17 @@ export function StrategyCard({ strategy, onFavorite, onDelete, onEdit }: Strateg
   };
 
   return (
-    <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden">
+    <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden cursor-pointer" onClick={() => onView?.(strategy)}>
       {strategy.thumbnail_url && (
-        <div className="aspect-video overflow-hidden bg-muted">
+        <div className="aspect-video overflow-hidden bg-muted relative">
           <StrategyImage
             filePath={strategy.thumbnail_url}
             alt={strategy.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
+            <Maximize2 className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+          </div>
         </div>
       )}
       

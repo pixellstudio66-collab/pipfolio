@@ -401,6 +401,7 @@ export type Database = {
           content: string | null
           created_at: string
           file_url: string | null
+          folder_id: string | null
           id: string
           is_favorite: boolean | null
           tags: string[] | null
@@ -415,6 +416,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           file_url?: string | null
+          folder_id?: string | null
           id?: string
           is_favorite?: boolean | null
           tags?: string[] | null
@@ -429,6 +431,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           file_url?: string | null
+          folder_id?: string | null
           id?: string
           is_favorite?: boolean | null
           tags?: string[] | null
@@ -438,7 +441,56 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "strategies_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "strategy_folders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      strategy_folders: {
+        Row: {
+          color: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          parent_folder_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          parent_folder_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          parent_folder_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strategy_folders_parent_folder_id_fkey"
+            columns: ["parent_folder_id"]
+            isOneToOne: false
+            referencedRelation: "strategy_folders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       trades: {
         Row: {

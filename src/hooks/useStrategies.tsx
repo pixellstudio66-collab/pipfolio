@@ -13,6 +13,7 @@ export interface Strategy {
   tags: string[];
   category: string | null;
   is_favorite: boolean;
+  folder_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -26,6 +27,7 @@ export interface StrategyInput {
   tags?: string[];
   category?: string;
   is_favorite?: boolean;
+  folder_id?: string | null;
 }
 
 export const useStrategies = () => {
