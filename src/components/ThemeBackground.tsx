@@ -1,6 +1,7 @@
 import { useTheme } from "next-themes";
 import { useEffect, useState, Suspense, lazy } from "react";
 import { ParticleEffect } from "@/components/ui/particle-effect";
+import { BackgroundCircles, CircleVariant } from "@/components/ui/background-circles";
 
 const DotScreenShader = lazy(() => 
   import("@/components/ui/dot-shader-background").then(mod => ({ default: mod.DotScreenShader }))
@@ -9,6 +10,15 @@ const DotScreenShader = lazy(() =>
 const WarpShader = lazy(() => 
   import("@/components/ui/warp-shader").then(mod => ({ default: mod.WarpShader }))
 );
+
+const circlesVariantMap: Record<string, CircleVariant> = {
+  "circles-emerald": "primary",
+  "circles-violet": "secondary",
+  "circles-orange": "tertiary",
+  "circles-purple": "quaternary",
+  "circles-red": "quinary",
+  "circles-blue": "senary",
+};
 
 const themeVideos: Record<string, string> = {
   "theme-starfall": "/themes/fuji-starfall.mov",
@@ -110,6 +120,13 @@ export function ThemeBackground() {
           <WarpShader />
         </Suspense>
       </div>
+    );
+  }
+
+  // Circles shader backgrounds
+  if (selectedShader && circlesVariantMap[selectedShader]) {
+    return (
+      <BackgroundCircles variant={circlesVariantMap[selectedShader]} />
     );
   }
 
