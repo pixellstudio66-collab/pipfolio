@@ -15,6 +15,12 @@ const shaders = [
   { id: "none", label: "🚫 No Effect", icon: "🚫" },
   { id: "dot-shader", label: "✨ Dot Shader (Interactive)", icon: "✨" },
   { id: "warp-shader", label: "🎭 Warp Shader (Fluid)", icon: "🎭" },
+  { id: "circles-emerald", label: "🟢 Circles Emerald", icon: "🟢" },
+  { id: "circles-violet", label: "🟣 Circles Violet", icon: "🟣" },
+  { id: "circles-orange", label: "🟠 Circles Orange", icon: "🟠" },
+  { id: "circles-purple", label: "💜 Circles Purple", icon: "💜" },
+  { id: "circles-red", label: "🔴 Circles Red", icon: "🔴" },
+  { id: "circles-blue", label: "🔵 Circles Blue", icon: "🔵" },
 ];
 
 const heroBackgrounds = [
