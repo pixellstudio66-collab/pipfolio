@@ -1,13 +1,16 @@
 import { useState } from "react";
-import { Plus, Grid3x3, List, Search, Star } from "lucide-react";
+import { Plus, Grid3x3, List, Search, Star, FolderPlus, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { StrategyUploadZone } from "@/components/StrategyUploadZone";
 import { StrategyCard } from "@/components/StrategyCard";
 import { StrategyDialog } from "@/components/StrategyDialog";
+import { StrategyFullscreenViewer } from "@/components/StrategyFullscreenViewer";
+import { FolderCard } from "@/components/FolderCard";
+import { FolderDialog } from "@/components/FolderDialog";
 import { useStrategies, Strategy } from "@/hooks/useStrategies";
+import { useFolders, Folder } from "@/hooks/useFolders";
 import { Card } from "@/components/ui/card";
 
 export default function StrategyVault() {
@@ -17,19 +20,31 @@ export default function StrategyVault() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [showDialog, setShowDialog] = useState(false);
   const [editingStrategy, setEditingStrategy] = useState<Strategy | null>(null);
+  const [showFolderDialog, setShowFolderDialog] = useState(false);
+  const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
+  const [currentFolderId, setCurrentFolderId] = useState<string | null>(null);
+  const [viewingStrategy, setViewingStrategy] = useState<Strategy | null>(null);
 
   const { strategies, isLoading, createStrategy, updateStrategy, deleteStrategy } = useStrategies();
+  const { folders, createFolder, updateFolder, deleteFolder } = useFolders();
+
+  const currentFolder = folders.find((f) => f.id === currentFolderId);
 
   const filteredStrategies = strategies.filter((strategy) => {
     const matchesSearch = strategy.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       strategy.content?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = selectedType === "all" || strategy.type === selectedType;
     const matchesCategory = selectedCategory === "all" || strategy.category === selectedCategory;
-    return matchesSearch && matchesType && matchesCategory;
+    const matchesFolder = currentFolderId ? strategy.folder_id === currentFolderId : !strategy.folder_id;
+    return matchesSearch && matchesType && matchesCategory && matchesFolder;
   });
 
   const favoriteStrategies = filteredStrategies.filter((s) => s.is_favorite);
   const regularStrategies = filteredStrategies.filter((s) => !s.is_favorite);
+
+  const getStrategyCountInFolder = (folderId: string) => {
+    return strategies.filter((s) => s.folder_id === folderId).length;
+  };
 
   const handleCreateNote = () => {
     setEditingStrategy(null);
@@ -45,7 +60,7 @@ export default function StrategyVault() {
     if (editingStrategy) {
       updateStrategy.mutate({ id: editingStrategy.id, updates: data });
     } else {
-      createStrategy.mutate(data);
+      createStrategy.mutate({ ...data, folder_id: currentFolderId });
     }
   };
 
@@ -59,24 +74,81 @@ export default function StrategyVault() {
     }
   };
 
+  const handleCreateFolder = () => {
+    setEditingFolder(null);
+    setShowFolderDialog(true);
+  };
+
+  const handleEditFolder = (folder: Folder) => {
+    setEditingFolder(folder);
+    setShowFolderDialog(true);
+  };
+
+  const handleSaveFolder = (data: { name: string; description?: string; color: string }) => {
+    if (editingFolder) {
+      updateFolder.mutate({ id: editingFolder.id, updates: data });
+    } else {
+      createFolder.mutate(data);
+    }
+  };
+
+  const handleDeleteFolder = (id: string) => {
+    if (confirm("Are you sure you want to delete this folder? Strategies inside will be moved to the root.")) {
+      deleteFolder.mutate(id);
+      if (currentFolderId === id) {
+        setCurrentFolderId(null);
+      }
+    }
+  };
+
+  const handleViewStrategy = (strategy: Strategy) => {
+    setViewingStrategy(strategy);
+  };
+
   const categories = Array.from(new Set(strategies.map((s) => s.category).filter(Boolean)));
 
   return (
     <div className="container mx-auto p-6 space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Strategy Vault</h1>
-          <p className="text-muted-foreground">
-            Organize your trading strategies, notes, and ideas
-          </p>
+          <div className="flex items-center gap-2">
+            {currentFolderId && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setCurrentFolderId(null)}
+                className="mr-2"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            )}
+            <div>
+              <h1 className="text-3xl font-bold">
+                {currentFolder ? currentFolder.name : "Strategy Vault"}
+              </h1>
+              <p className="text-muted-foreground">
+                {currentFolder
+                  ? currentFolder.description || "Folder contents"
+                  : "Organize your trading strategies, notes, and ideas"}
+              </p>
+            </div>
+          </div>
         </div>
-        <Button onClick={handleCreateNote} className="gap-2">
-          <Plus className="w-4 h-4" />
-          New Note
-        </Button>
+        <div className="flex gap-2">
+          {!currentFolderId && (
+            <Button variant="outline" onClick={handleCreateFolder} className="gap-2">
+              <FolderPlus className="w-4 h-4" />
+              New Folder
+            </Button>
+          )}
+          <Button onClick={handleCreateNote} className="gap-2">
+            <Plus className="w-4 h-4" />
+            New Note
+          </Button>
+        </div>
       </div>
 
-      <StrategyUploadZone onUploadComplete={() => {}} />
+      <StrategyUploadZone onUploadComplete={() => {}} folderId={currentFolderId} />
 
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
@@ -137,6 +209,25 @@ export default function StrategyVault() {
         <div className="text-center py-12 text-muted-foreground">Loading strategies...</div>
       ) : (
         <div className="space-y-6">
+          {/* Folders (only show in root) */}
+          {!currentFolderId && folders.length > 0 && (
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold">Folders</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {folders.map((folder) => (
+                  <FolderCard
+                    key={folder.id}
+                    folder={folder}
+                    strategyCount={getStrategyCountInFolder(folder.id)}
+                    onClick={() => setCurrentFolderId(folder.id)}
+                    onEdit={() => handleEditFolder(folder)}
+                    onDelete={() => handleDeleteFolder(folder.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
           {favoriteStrategies.length > 0 && (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
@@ -151,6 +242,7 @@ export default function StrategyVault() {
                     onFavorite={handleFavorite}
                     onDelete={handleDelete}
                     onEdit={handleEdit}
+                    onView={handleViewStrategy}
                   />
                 ))}
               </div>
@@ -159,8 +251,10 @@ export default function StrategyVault() {
 
           {regularStrategies.length > 0 && (
             <div className="space-y-4">
-              {favoriteStrategies.length > 0 && (
-                <h2 className="text-xl font-semibold">All Strategies</h2>
+              {(favoriteStrategies.length > 0 || (!currentFolderId && folders.length > 0)) && (
+                <h2 className="text-xl font-semibold">
+                  {currentFolderId ? "Strategies" : "All Strategies"}
+                </h2>
               )}
               <div className={viewMode === "grid" ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" : "space-y-2"}>
                 {regularStrategies.map((strategy) => (
@@ -170,16 +264,19 @@ export default function StrategyVault() {
                     onFavorite={handleFavorite}
                     onDelete={handleDelete}
                     onEdit={handleEdit}
+                    onView={handleViewStrategy}
                   />
                 ))}
               </div>
             </div>
           )}
 
-          {filteredStrategies.length === 0 && (
+          {filteredStrategies.length === 0 && (currentFolderId || folders.length === 0) && (
             <Card className="p-12 text-center">
               <p className="text-muted-foreground">
-                No strategies found. Upload files or create a new note to get started.
+                {currentFolderId
+                  ? "This folder is empty. Upload files or create a new note."
+                  : "No strategies found. Upload files or create a new note to get started."}
               </p>
             </Card>
           )}
@@ -191,6 +288,22 @@ export default function StrategyVault() {
         onClose={() => setShowDialog(false)}
         onSave={handleSave}
         strategy={editingStrategy}
+      />
+
+      <FolderDialog
+        open={showFolderDialog}
+        onClose={() => setShowFolderDialog(false)}
+        onSave={handleSaveFolder}
+        folder={editingFolder}
+      />
+
+      <StrategyFullscreenViewer
+        strategy={viewingStrategy}
+        strategies={filteredStrategies}
+        open={!!viewingStrategy}
+        onClose={() => setViewingStrategy(null)}
+        onNavigate={setViewingStrategy}
+        onFavorite={handleFavorite}
       />
     </div>
   );

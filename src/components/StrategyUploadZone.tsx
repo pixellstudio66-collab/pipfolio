@@ -7,9 +7,10 @@ import { useStrategies } from "@/hooks/useStrategies";
 
 interface StrategyUploadZoneProps {
   onUploadComplete: () => void;
+  folderId?: string | null;
 }
 
-export function StrategyUploadZone({ onUploadComplete }: StrategyUploadZoneProps) {
+export function StrategyUploadZone({ onUploadComplete, folderId }: StrategyUploadZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const { uploadFile, createStrategy } = useStrategies();
   const { toast } = useToast();
@@ -54,6 +55,7 @@ export function StrategyUploadZone({ onUploadComplete }: StrategyUploadZoneProps
           type,
           file_url: fileUrl,
           thumbnail_url: type === "image" ? fileUrl : undefined,
+          folder_id: folderId,
         });
 
         onUploadComplete();
