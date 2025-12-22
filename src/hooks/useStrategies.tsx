@@ -7,7 +7,7 @@ export interface Strategy {
   user_id: string;
   title: string;
   content: string | null;
-  type: "image" | "pdf" | "note";
+  type: "image" | "pdf" | "note" | "video";
   file_url: string | null;
   thumbnail_url: string | null;
   tags: string[];
@@ -21,7 +21,7 @@ export interface Strategy {
 export interface StrategyInput {
   title: string;
   content?: string;
-  type: "image" | "pdf" | "note";
+  type: "image" | "pdf" | "note" | "video";
   file_url?: string;
   thumbnail_url?: string;
   tags?: string[];
