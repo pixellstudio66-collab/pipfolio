@@ -186,10 +186,14 @@ export function GalleryLightbox({
               {signedUrl ? (
                 item.media_type === "video" ? (
                   <video
+                    key={signedUrl}
                     src={signedUrl}
                     controls
                     autoPlay
+                    playsInline
+                    preload="auto"
                     className="max-h-[80vh] max-w-full rounded-lg"
+                    onError={(e) => console.error("Video load error:", e)}
                   />
                 ) : (
                   <img
