@@ -85,10 +85,12 @@ export function ThemeBackground() {
     };
   }, []);
 
-  // Apply hero-theme class when hero background is selected
+  // Apply hero-theme class when hero background or circles shader is selected
   useEffect(() => {
     const isHeroTheme = selectedShader?.startsWith("hero-");
-    if (isHeroTheme) {
+    const isCirclesShader = selectedShader && circlesVariantMap[selectedShader];
+    
+    if (isHeroTheme || isCirclesShader) {
       document.documentElement.classList.add("hero-theme");
     } else {
       document.documentElement.classList.remove("hero-theme");
