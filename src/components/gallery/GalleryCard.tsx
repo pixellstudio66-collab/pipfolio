@@ -47,7 +47,7 @@ export function GalleryCard({ item, isLiked, onLike, onClick }: GalleryCardProps
         onClick={onClick}
       >
         {/* Media Preview */}
-        <div className="relative aspect-auto min-h-[150px] max-h-[400px] overflow-hidden bg-muted">
+        <div className="relative aspect-video min-h-[150px] max-h-[400px] overflow-hidden bg-muted">
           {signedUrl ? (
             item.media_type === "video" ? (
               <div className="relative w-full h-full">
@@ -57,13 +57,17 @@ export function GalleryCard({ item, isLiked, onLike, onClick }: GalleryCardProps
                   muted
                   loop
                   playsInline
-                  onMouseEnter={(e) => e.currentTarget.play()}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.pause();
-                    e.currentTarget.currentTime = 0;
+                  preload="metadata"
+                  ref={(el) => {
+                    if (el && isHovered) {
+                      el.play().catch(() => {});
+                    } else if (el && !isHovered) {
+                      el.pause();
+                      el.currentTime = 0;
+                    }
                   }}
                 />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:opacity-0 transition-opacity">
+                <div className={`absolute inset-0 flex items-center justify-center bg-black/30 transition-opacity ${isHovered ? 'opacity-0' : 'opacity-100'}`}>
                   <Play className="w-12 h-12 text-white" />
                 </div>
               </div>
