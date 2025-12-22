@@ -1,9 +1,10 @@
-import { X, ChevronLeft, ChevronRight, Star, Download, Maximize2 } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Star, Download } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Strategy } from "@/hooks/useStrategies";
 import { useSignedUrl } from "@/hooks/useSignedUrl";
+import { StrategyVideo } from "./StrategyVideo";
 import { format } from "date-fns";
 
 interface StrategyFullscreenViewerProps {
@@ -128,6 +129,13 @@ export function StrategyFullscreenViewer({
                   alt={strategy.title}
                   className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
                 />
+              ) : strategy.type === "video" && strategy.file_url ? (
+                <div className="w-full max-w-5xl aspect-video">
+                  <StrategyVideo
+                    filePath={strategy.file_url}
+                    className="w-full h-full rounded-lg shadow-2xl"
+                  />
+                </div>
               ) : strategy.type === "pdf" && displayUrl ? (
                 <iframe
                   src={displayUrl}

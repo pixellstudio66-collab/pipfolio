@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Upload, FileText, Image as ImageIcon, FileType } from "lucide-react";
+import { Upload, FileText, Image as ImageIcon, FileType, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -41,11 +41,25 @@ export function StrategyUploadZone({ onUploadComplete, folderId }: StrategyUploa
   const processFiles = async (files: File[]) => {
     for (const file of files) {
       try {
+        // Check file size - 100MB limit for videos, 10MB for others
+        const maxSize = file.type.startsWith("video/") ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
+        if (file.size > maxSize) {
+          const maxSizeMB = maxSize / (1024 * 1024);
+          toast({
+            title: "File Too Large",
+            description: `${file.name} exceeds ${maxSizeMB}MB limit`,
+            variant: "destructive",
+          });
+          continue;
+        }
+
         const fileUrl = await uploadFile(file);
         
-        let type: "image" | "pdf" | "note" = "note";
+        let type: "image" | "pdf" | "note" | "video" = "note";
         if (file.type.startsWith("image/")) {
           type = "image";
+        } else if (file.type.startsWith("video/")) {
+          type = "video";
         } else if (file.type === "application/pdf") {
           type = "pdf";
         }
@@ -84,17 +98,20 @@ export function StrategyUploadZone({ onUploadComplete, folderId }: StrategyUploa
             <ImageIcon className="w-6 h-6 text-primary" />
           </div>
           <div className="p-3 bg-accent/10 rounded-lg">
-            <FileType className="w-6 h-6 text-accent" />
+            <Video className="w-6 h-6 text-accent" />
           </div>
           <div className="p-3 bg-secondary/10 rounded-lg">
-            <FileText className="w-6 h-6 text-secondary-foreground" />
+            <FileType className="w-6 h-6 text-secondary-foreground" />
+          </div>
+          <div className="p-3 bg-muted rounded-lg">
+            <FileText className="w-6 h-6 text-muted-foreground" />
           </div>
         </div>
 
         <div>
           <h3 className="text-lg font-semibold mb-2">Upload Your Strategies</h3>
           <p className="text-sm text-muted-foreground">
-            Drag and drop images, PDFs, or click to browse
+            Drag and drop images, videos, PDFs, or click to browse
           </p>
         </div>
 
@@ -103,7 +120,7 @@ export function StrategyUploadZone({ onUploadComplete, folderId }: StrategyUploa
             type="file"
             id="file-upload"
             className="hidden"
-            accept="image/*,.pdf"
+            accept="image/*,video/*,.pdf"
             multiple
             onChange={handleFileInput}
           />
@@ -118,7 +135,7 @@ export function StrategyUploadZone({ onUploadComplete, folderId }: StrategyUploa
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Supports: JPG, PNG, PDF (Max 10MB per file)
+          Supports: JPG, PNG, MP4, MOV, WebM, PDF (Videos up to 100MB, others 10MB)
         </p>
       </div>
     </Card>

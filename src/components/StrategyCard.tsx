@@ -1,9 +1,10 @@
-import { Star, FileText, Image as ImageIcon, FileType, Trash2, Edit, Download, Maximize2 } from "lucide-react";
+import { Star, FileText, Image as ImageIcon, FileType, Trash2, Edit, Download, Maximize2, Video } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Strategy } from "@/hooks/useStrategies";
 import { StrategyImage } from "./StrategyImage";
+import { StrategyVideo } from "./StrategyVideo";
 import { useSignedUrl } from "@/hooks/useSignedUrl";
 import { format } from "date-fns";
 
@@ -22,6 +23,8 @@ export function StrategyCard({ strategy, onFavorite, onDelete, onEdit, onView }:
     switch (strategy.type) {
       case "image":
         return <ImageIcon className="w-4 h-4" />;
+      case "video":
+        return <Video className="w-4 h-4" />;
       case "pdf":
         return <FileType className="w-4 h-4" />;
       default:
@@ -31,14 +34,22 @@ export function StrategyCard({ strategy, onFavorite, onDelete, onEdit, onView }:
 
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden cursor-pointer" onClick={() => onView?.(strategy)}>
-      {strategy.thumbnail_url && (
+      {(strategy.thumbnail_url || strategy.type === "video") && (
         <div className="aspect-video overflow-hidden bg-muted relative">
-          <StrategyImage
-            filePath={strategy.thumbnail_url}
-            alt={strategy.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
+          {strategy.type === "video" && strategy.file_url ? (
+            <StrategyVideo
+              filePath={strategy.file_url}
+              className="w-full h-full object-cover"
+              preview
+            />
+          ) : strategy.thumbnail_url ? (
+            <StrategyImage
+              filePath={strategy.thumbnail_url}
+              alt={strategy.title}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          ) : null}
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center pointer-events-none">
             <Maximize2 className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
         </div>
