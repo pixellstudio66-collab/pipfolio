@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Heart, MessageCircle, Eye, Play, Lock } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -16,6 +16,7 @@ interface GalleryCardProps {
 export function GalleryCard({ item, isLiked, onLike, onClick }: GalleryCardProps) {
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [isHovered, setIsHovered] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const { getSignedUrl } = useGallery();
 
   useEffect(() => {
@@ -29,6 +30,24 @@ export function GalleryCard({ item, isLiked, onLike, onClick }: GalleryCardProps
     };
     loadUrl();
   }, [item.file_url, getSignedUrl]);
+
+  useEffect(() => {
+    if (item.media_type !== "video") return;
+    const el = videoRef.current;
+    if (!el) return;
+
+    if (isHovered) {
+      const p = el.play();
+      if (p) p.catch(() => {});
+    } else {
+      el.pause();
+      try {
+        el.currentTime = 0;
+      } catch {
+        // ignore
+      }
+    }
+  }, [isHovered, item.media_type]);
 
   return (
     <motion.div
@@ -52,22 +71,20 @@ export function GalleryCard({ item, isLiked, onLike, onClick }: GalleryCardProps
             item.media_type === "video" ? (
               <div className="relative w-full h-full">
                 <video
+                  ref={videoRef}
                   src={signedUrl}
                   className="w-full h-full object-cover"
                   muted
                   loop
                   playsInline
                   preload="metadata"
-                  ref={(el) => {
-                    if (el && isHovered) {
-                      el.play().catch(() => {});
-                    } else if (el && !isHovered) {
-                      el.pause();
-                      el.currentTime = 0;
-                    }
-                  }}
+                  onError={(e) => console.error("Gallery video preview failed:", item.file_url, e)}
                 />
-                <div className={`absolute inset-0 flex items-center justify-center bg-black/30 transition-opacity ${isHovered ? 'opacity-0' : 'opacity-100'}`}>
+                <div
+                  className={`absolute inset-0 flex items-center justify-center bg-black/30 transition-opacity ${
+                    isHovered ? "opacity-0" : "opacity-100"
+                  }`}
+                >
                   <Play className="w-12 h-12 text-white" />
                 </div>
               </div>

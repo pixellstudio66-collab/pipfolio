@@ -190,10 +190,11 @@ export function GalleryLightbox({
                     src={signedUrl}
                     controls
                     autoPlay
+                    muted
                     playsInline
                     preload="auto"
                     className="max-h-[80vh] max-w-full rounded-lg"
-                    onError={(e) => console.error("Video load error:", e)}
+                    onError={(e) => console.error("Gallery lightbox video load error:", item.file_url, e)}
                   />
                 ) : (
                   <img
