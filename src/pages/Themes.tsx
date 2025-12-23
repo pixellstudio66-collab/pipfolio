@@ -30,6 +30,15 @@ const heroThemes = [
   { id: "hero-waves", label: "Abstract Waves", preview: "/themes/abstract-waves-bw.jpg" },
   { id: "hero-synthwave", label: "Synthwave Desert", preview: "/themes/synthwave-desert.jpg" },
   { id: "hero-temple", label: "Asian Temple", preview: "/themes/asian-temple.jpg" },
+  { id: "hero-anime-purple", label: "Anime Moon Purple", preview: "/themes/anime-moon-purple.jpg" },
+  { id: "hero-anime-golden", label: "Anime Moon Golden", preview: "/themes/anime-moon-golden.jpg" },
+  { id: "hero-anime-violet", label: "Anime Moon Violet", preview: "/themes/anime-moon-violet.jpg" },
+  { id: "hero-anime-blue", label: "Anime Moon Blue", preview: "/themes/anime-moon-blue.jpg" },
+  { id: "hero-anime-clouds", label: "Anime Clouds", preview: "/themes/anime-clouds.jpg" },
+  { id: "hero-anime-city-sunset", label: "Anime City Sunset", preview: "/themes/anime-city-sunset.jpg" },
+  { id: "hero-anime-city-green", label: "Anime City Green", preview: "/themes/anime-city-green.jpg" },
+  { id: "hero-anime-tokyo", label: "Anime Tokyo Sunset", preview: "/themes/anime-tokyo-sunset.jpg" },
+  { id: "hero-anime-street", label: "Anime Street", preview: "/themes/anime-street.jpg" },
 ];
 
 export default function Themes() {
