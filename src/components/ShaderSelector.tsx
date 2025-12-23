@@ -41,6 +41,15 @@ const heroBackgrounds = [
   { id: "hero-waves", label: "〰️ Abstract Waves", icon: "〰️" },
   { id: "hero-synthwave", label: "🌆 Synthwave Desert", icon: "🌆" },
   { id: "hero-temple", label: "⛩️ Asian Temple", icon: "⛩️" },
+  { id: "hero-anime-purple", label: "🌙 Anime Moon Purple", icon: "🌙" },
+  { id: "hero-anime-golden", label: "🌾 Anime Moon Golden", icon: "🌾" },
+  { id: "hero-anime-violet", label: "💜 Anime Moon Violet", icon: "💜" },
+  { id: "hero-anime-blue", label: "🌊 Anime Moon Blue", icon: "🌊" },
+  { id: "hero-anime-clouds", label: "☁️ Anime Clouds", icon: "☁️" },
+  { id: "hero-anime-city-sunset", label: "🌇 Anime City Sunset", icon: "🌇" },
+  { id: "hero-anime-city-green", label: "🌳 Anime City Green", icon: "🌳" },
+  { id: "hero-anime-tokyo", label: "🗼 Anime Tokyo Sunset", icon: "🗼" },
+  { id: "hero-anime-street", label: "🚶 Anime Street", icon: "🚶" },
 ];
 
 export function ShaderSelector() {

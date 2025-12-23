@@ -47,6 +47,15 @@ const heroImages: Record<string, string> = {
   "hero-waves": "/themes/abstract-waves-bw.jpg",
   "hero-synthwave": "/themes/synthwave-desert.jpg",
   "hero-temple": "/themes/asian-temple.jpg",
+  "hero-anime-purple": "/themes/anime-moon-purple.jpg",
+  "hero-anime-golden": "/themes/anime-moon-golden.jpg",
+  "hero-anime-violet": "/themes/anime-moon-violet.jpg",
+  "hero-anime-blue": "/themes/anime-moon-blue.jpg",
+  "hero-anime-clouds": "/themes/anime-clouds.jpg",
+  "hero-anime-city-sunset": "/themes/anime-city-sunset.jpg",
+  "hero-anime-city-green": "/themes/anime-city-green.jpg",
+  "hero-anime-tokyo": "/themes/anime-tokyo-sunset.jpg",
+  "hero-anime-street": "/themes/anime-street.jpg",
 };
 
 export function ThemeBackground() {
