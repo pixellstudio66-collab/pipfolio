@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Plus, Grid3x3, List, Search, Star, FolderPlus, ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -112,12 +113,16 @@ export default function StrategyVault() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="flex items-center gap-2">
+            <Link to="/dashboard">
+              <Button variant="ghost" size="icon">
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            </Link>
             {currentFolderId && (
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setCurrentFolderId(null)}
-                className="mr-2"
               >
                 <ArrowLeft className="w-5 h-5" />
               </Button>

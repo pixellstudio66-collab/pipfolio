@@ -3,7 +3,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Check, Sparkles, Image, Stars, Palette } from "lucide-react";
+import { Check, Sparkles, Image, Stars, Palette, ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 
 const shaderEffects = [
@@ -69,14 +70,21 @@ export default function Themes() {
   return (
     <div className="container mx-auto py-8 px-4 space-y-8">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-3">
-            <Palette className="h-8 w-8" />
-            Theme Selector
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Personalize your dashboard with stunning backgrounds
-          </p>
+        <div className="flex items-center gap-4">
+          <Link to="/dashboard">
+            <Button variant="ghost" size="icon">
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-3xl font-bold flex items-center gap-3">
+              <Palette className="h-8 w-8" />
+              Theme Selector
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              Personalize your dashboard with stunning backgrounds
+            </p>
+          </div>
         </div>
         {isHeroTheme && (
           <div className="flex items-center gap-3 bg-card/50 backdrop-blur-sm border rounded-lg px-4 py-2">
