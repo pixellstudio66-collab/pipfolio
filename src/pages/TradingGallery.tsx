@@ -10,7 +10,7 @@ import { GalleryUploadDialog } from "@/components/gallery/GalleryUploadDialog";
 import { GalleryFilters } from "@/components/gallery/GalleryFilters";
 import { GalleryCard } from "@/components/gallery/GalleryCard";
 import { GalleryLightbox } from "@/components/gallery/GalleryLightbox";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, ArrowLeft } from "lucide-react";
 
 const TradingGallery = () => {
   const { signOut } = useAuth();
@@ -88,7 +88,12 @@ const TradingGallery = () => {
       <header className="border-b border-border bg-card/50 backdrop-blur sticky top-0 z-40">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-8">
+            <div className="flex items-center gap-4">
+              <Link to="/dashboard">
+                <Button variant="ghost" size="icon">
+                  <ArrowLeft className="w-5 h-5" />
+                </Button>
+              </Link>
               <h1 className="text-2xl font-bold">Trade Pro</h1>
               <nav className="hidden md:flex gap-6">
                 <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link>

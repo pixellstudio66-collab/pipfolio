@@ -18,7 +18,8 @@ import { InstrumentsSection } from "@/components/InstrumentsSection";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
 import { ThemeBackground } from "@/components/ThemeBackground";
-import { Plus, Trash2, FileText } from "lucide-react";
+import { Plus, Trash2, FileText, ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 import { format } from "date-fns";
 
 const Backtesting = () => {
@@ -88,9 +89,16 @@ const Backtesting = () => {
       <ThemeBackground />
       <div className="container mx-auto p-6 space-y-6 relative z-10">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-4xl font-bold mb-2">Backtesting Lab</h1>
-          <p className="text-muted-foreground">Test and analyze your trading strategies with historical data</p>
+        <div className="flex items-center gap-4">
+          <Link to="/dashboard">
+            <Button variant="ghost" size="icon">
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-4xl font-bold mb-2">Backtesting Lab</h1>
+            <p className="text-muted-foreground">Test and analyze your trading strategies with historical data</p>
+          </div>
         </div>
         
         <div className="flex items-center gap-2">

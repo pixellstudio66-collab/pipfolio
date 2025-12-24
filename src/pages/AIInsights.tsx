@@ -4,7 +4,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
 import { AIInsightsPanel } from "@/components/AIInsightsPanel";
-import { Brain } from "lucide-react";
+import { Brain, ArrowLeft } from "lucide-react";
 
 export default function AIInsights() {
   return (
@@ -12,9 +12,16 @@ export default function AIInsights() {
       <header className="border-b border-border bg-card/50 backdrop-blur sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Brain className="h-6 w-6 text-primary" />
-              <h1 className="text-xl font-bold">AI Insights</h1>
+            <div className="flex items-center gap-4">
+              <Link to="/dashboard">
+                <Button variant="ghost" size="icon">
+                  <ArrowLeft className="w-5 h-5" />
+                </Button>
+              </Link>
+              <div className="flex items-center gap-2">
+                <Brain className="h-6 w-6 text-primary" />
+                <h1 className="text-xl font-bold">AI Insights</h1>
+              </div>
             </div>
             <div className="flex gap-2">
               <ShaderSelector />

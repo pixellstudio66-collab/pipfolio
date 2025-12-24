@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { format } from "date-fns";
-import { Plus, Trash2, Target } from "lucide-react";
+import { Plus, Trash2, Target, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -92,9 +92,16 @@ export default function Goals() {
         <MotivationalQuote />
         
         <div className="mb-6 flex items-center justify-between mt-6">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">Goals & Targets</h1>
-            <p className="text-muted-foreground">Track your trading objectives</p>
+          <div className="flex items-center gap-4">
+            <Link to="/dashboard">
+              <Button variant="ghost" size="icon">
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-3xl font-bold mb-2">Goals & Targets</h1>
+              <p className="text-muted-foreground">Track your trading objectives</p>
+            </div>
           </div>
           <div className="flex gap-2">
             <ShaderSelector />

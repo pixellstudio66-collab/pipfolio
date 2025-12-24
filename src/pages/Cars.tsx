@@ -12,7 +12,7 @@ import mercedesMaybach from "@/assets/cars/mercedes-maybach.jpg";
 import porscheYellow from "@/assets/cars/porsche-yellow.jpg";
 import porscheTrack from "@/assets/cars/porsche-track.jpg";
 import porscheWhite from "@/assets/cars/porsche-white.jpg";
-import { Trophy, Target, Zap } from "lucide-react";
+import { Trophy, Target, Zap, ArrowLeft } from "lucide-react";
 
 const carCollection = [
   { 
@@ -75,7 +75,12 @@ const Cars = () => {
       <header className="border-b border-border bg-card/50 backdrop-blur sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-8">
+            <div className="flex items-center gap-4">
+              <Link to="/dashboard">
+                <Button variant="ghost" size="icon">
+                  <ArrowLeft className="w-5 h-5" />
+                </Button>
+              </Link>
               <h1 className="text-2xl font-bold">Trade Pro</h1>
               <nav className="hidden md:flex gap-6">
                 <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link>
