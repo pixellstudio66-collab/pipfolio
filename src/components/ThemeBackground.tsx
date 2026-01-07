@@ -58,6 +58,11 @@ const heroImages: Record<string, string> = {
   "hero-anime-street": "/themes/anime-street.jpg",
 };
 
+// Special solid background themes (no image)
+const solidThemes: Record<string, boolean> = {
+  "hero-ai-studio": true,
+};
+
 export function ThemeBackground() {
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -95,17 +100,26 @@ export function ThemeBackground() {
   }, []);
 
   // Apply hero-theme class when hero background or circles shader is selected
+  // Apply special theme classes for solid themes like AI Studio
   useEffect(() => {
     const isHeroTheme = selectedShader?.startsWith("hero-");
     const isCirclesShader = selectedShader && circlesVariantMap[selectedShader];
+    const isSolidTheme = selectedShader && solidThemes[selectedShader];
     
-    if (isHeroTheme || isCirclesShader) {
+    // Remove all theme classes first
+    document.documentElement.classList.remove("hero-theme", "theme-ai-studio");
+    
+    if (isSolidTheme) {
+      // AI Studio and similar solid themes get their own class
+      if (selectedShader === "hero-ai-studio") {
+        document.documentElement.classList.add("theme-ai-studio");
+      }
+    } else if (isHeroTheme || isCirclesShader) {
       document.documentElement.classList.add("hero-theme");
-    } else {
-      document.documentElement.classList.remove("hero-theme");
     }
+    
     return () => {
-      document.documentElement.classList.remove("hero-theme");
+      document.documentElement.classList.remove("hero-theme", "theme-ai-studio");
     };
   }, [selectedShader]);
 
@@ -143,6 +157,11 @@ export function ThemeBackground() {
 
   // Check if hero theme is active for particles
   const isHeroTheme = selectedShader?.startsWith("hero-");
+
+  // Solid background themes (like AI Studio - no image needed)
+  if (selectedShader && solidThemes[selectedShader]) {
+    return null; // Theme is applied via CSS class, no background element needed
+  }
 
   // Hero image backgrounds
   if (selectedShader && heroImages[selectedShader]) {

@@ -477,6 +477,57 @@ All colors MUST be HSL.
     --shadow-glow: 0 0 45px hsl(160 100% 65% / 0.3);
     --shadow-premium: 0 20px 50px -10px hsl(200 60% 5% / 0.85);
   }
+
+  /* AI Studio Theme - Google AI Studio / NotebookLM inspired */
+  .theme-ai-studio {
+    /* Main background: #0F1115 (dark graphite) */
+    --background: 220 18% 7%;
+    /* Primary text: #E8EAED */
+    --foreground: 220 14% 92%;
+
+    /* Secondary panels/cards: #171A21 */
+    --card: 222 20% 11%;
+    --card-foreground: 220 14% 92%;
+
+    /* Popover uses card colors */
+    --popover: 222 20% 11%;
+    --popover-foreground: 220 14% 92%;
+
+    /* Primary Accent: #4C8DFF (Google-style blue) */
+    --primary: 217 100% 65%;
+    --primary-foreground: 220 18% 7%;
+
+    /* Sidebar background: #13151B */
+    --secondary: 228 19% 9%;
+    --secondary-foreground: 220 14% 92%;
+
+    /* Hover surface: #1E2230 */
+    --muted: 224 23% 15%;
+    /* Secondary text: #A1A6B3 */
+    --muted-foreground: 224 12% 67%;
+
+    /* Accent uses primary with glow: rgba(76, 141, 255, 0.4) */
+    --accent: 217 100% 70%;
+    --accent-foreground: 220 18% 7%;
+
+    --success: 142 76% 46%;
+    --success-foreground: 220 18% 7%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 220 14% 92%;
+
+    /* Subtle 1px borders: rgba(255,255,255,0.06) */
+    --border: 220 10% 18%;
+    --input: 220 10% 18%;
+    --ring: 217 100% 65%;
+
+    --radius: 0.5rem;
+
+    --gradient-premium: linear-gradient(135deg, hsl(217 100% 65% / 0.15), hsl(217 100% 70% / 0.1));
+    --gradient-card: linear-gradient(180deg, hsl(222 20% 11%), hsl(220 18% 7%));
+    --shadow-glow: 0 0 30px hsl(217 100% 65% / 0.25);
+    --shadow-premium: 0 20px 50px -10px hsl(220 18% 3% / 0.9);
+  }
 }
 
 @layer base {
