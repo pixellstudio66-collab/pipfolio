@@ -14,6 +14,7 @@ const shaderEffects = [
 ];
 
 const heroThemes = [
+  { id: "hero-ai-studio", label: "AI Studio", preview: null, description: "Google AI Studio inspired dark theme" },
   { id: "hero-mystic", label: "Mystic Forest", preview: "/themes/mystic-forest.jpg" },
   { id: "hero-horizon", label: "Golden Horizon", preview: "/themes/golden-horizon.jpg" },
   { id: "hero-meadow", label: "Pink Meadow", preview: "/themes/pink-meadow.jpg" },
@@ -129,11 +130,22 @@ export default function Themes() {
                 >
                   <CardContent className="p-0 relative">
                     <div className="aspect-video relative overflow-hidden">
-                      <img
-                        src={theme.preview}
-                        alt={theme.label}
-                        className="w-full h-full object-cover"
-                      />
+                      {theme.preview ? (
+                        <img
+                          src={theme.preview}
+                          alt={theme.label}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-[#0F1115] flex items-center justify-center">
+                          <div className="text-center">
+                            <div className="w-10 h-10 mx-auto mb-2 rounded-lg bg-[#4C8DFF]/20 flex items-center justify-center">
+                              <Sparkles className="h-5 w-5 text-[#4C8DFF]" />
+                            </div>
+                            <span className="text-xs text-[#A1A6B3]">{(theme as any).description || "Solid Theme"}</span>
+                          </div>
+                        </div>
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                       {selectedTheme === theme.id && (
                         <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
