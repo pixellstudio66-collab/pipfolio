@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
-import { Plus, BookOpen, FlaskConical, Camera } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Plus, BookOpen, FlaskConical, Camera, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export const QuickActionsBlock = () => {
@@ -8,30 +7,42 @@ export const QuickActionsBlock = () => {
     {
       icon: Plus,
       label: "New Trade",
-      description: "Log a new trade",
+      description: "Log a trade",
       href: "/journal/new",
-      color: "bg-primary hover:bg-primary/90 text-primary-foreground",
+      gradient: "from-primary/20 to-primary/5",
+      iconBg: "bg-primary/20",
+      iconColor: "text-primary",
+      hoverBorder: "hover:border-primary/40",
     },
     {
       icon: BookOpen,
       label: "New Journal",
-      description: "Write daily notes",
+      description: "Write notes",
       href: "/notes",
-      color: "bg-accent hover:bg-accent/90 text-accent-foreground",
+      gradient: "from-accent/20 to-accent/5",
+      iconBg: "bg-accent/20",
+      iconColor: "text-accent",
+      hoverBorder: "hover:border-accent/40",
     },
     {
       icon: FlaskConical,
       label: "New Strategy",
-      description: "Create a strategy",
+      description: "Build system",
       href: "/strategy-vault",
-      color: "bg-secondary hover:bg-secondary/90 text-secondary-foreground",
+      gradient: "from-success/20 to-success/5",
+      iconBg: "bg-success/20",
+      iconColor: "text-success",
+      hoverBorder: "hover:border-success/40",
     },
     {
       icon: Camera,
       label: "Screenshot",
       description: "Upload chart",
       href: "/gallery",
-      color: "bg-muted hover:bg-muted/80 text-foreground",
+      gradient: "from-muted to-muted/50",
+      iconBg: "bg-muted",
+      iconColor: "text-foreground",
+      hoverBorder: "hover:border-border",
     },
   ];
 
@@ -41,9 +52,11 @@ export const QuickActionsBlock = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3 }}
     >
-      <div className="flex items-center gap-2 mb-4">
-        <span className="text-lg">⚡</span>
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Quick Actions</h3>
+      {/* Section Header */}
+      <div className="notion-section-header">
+        <div className="notion-section-indicator bg-primary" />
+        <span className="text-base">⚡</span>
+        <h3 className="notion-section-title">Quick Actions</h3>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -53,19 +66,22 @@ export const QuickActionsBlock = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.3 + index * 0.05 }}
+              whileHover={{ y: -2, transition: { duration: 0.2 } }}
+              className={`group relative overflow-hidden rounded-xl border border-border/30 ${action.hoverBorder} bg-card/60 backdrop-blur-sm p-4 transition-all duration-300 cursor-pointer`}
             >
-              <Button
-                variant="outline"
-                className={`w-full h-auto py-4 px-4 flex flex-col items-center gap-2 border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all group`}
-              >
-                <div className={`p-2.5 rounded-lg ${action.color} transition-transform group-hover:scale-110`}>
-                  <action.icon className="w-4 h-4" />
+              {/* Gradient overlay */}
+              <div className={`absolute inset-0 bg-gradient-to-br ${action.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+              
+              <div className="relative z-10 flex flex-col items-center gap-3">
+                <div className={`p-3 rounded-xl ${action.iconBg} transition-transform duration-300 group-hover:scale-110`}>
+                  <action.icon className={`w-5 h-5 ${action.iconColor}`} />
                 </div>
                 <div className="text-center">
-                  <p className="font-medium text-sm">{action.label}</p>
-                  <p className="text-xs text-muted-foreground hidden sm:block">{action.description}</p>
+                  <p className="font-semibold text-sm">{action.label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 hidden sm:block">{action.description}</p>
                 </div>
-              </Button>
+                <ArrowRight className="w-3 h-3 text-muted-foreground/50 opacity-0 group-hover:opacity-100 transition-all duration-200 transform translate-x-0 group-hover:translate-x-1" />
+              </div>
             </motion.div>
           </Link>
         ))}

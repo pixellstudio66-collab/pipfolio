@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { TrendingUp, Target, Brain, TrendingDown } from "lucide-react";
+import { TrendingUp, Target, Brain, TrendingDown, Activity, BarChart2 } from "lucide-react";
 
 interface KPIBlockProps {
   monthPnL: number;
@@ -13,11 +13,14 @@ export const KPIBlock = ({ monthPnL, winRate, disciplineScore, maxDrawdown }: KP
     {
       icon: TrendingUp,
       label: "Month P/L",
-      value: `$${monthPnL.toFixed(2)}`,
+      value: monthPnL >= 0 ? `+$${monthPnL.toFixed(2)}` : `-$${Math.abs(monthPnL).toFixed(2)}`,
       trend: monthPnL >= 0 ? "positive" : "negative",
       color: monthPnL >= 0 ? "text-success" : "text-destructive",
-      bgColor: monthPnL >= 0 ? "bg-success/10" : "bg-destructive/10",
-      borderColor: monthPnL >= 0 ? "border-success/30" : "border-destructive/30",
+      iconBg: monthPnL >= 0 ? "bg-success/15" : "bg-destructive/15",
+      iconColor: monthPnL >= 0 ? "text-success" : "text-destructive",
+      gradient: monthPnL >= 0 
+        ? "from-success/10 via-success/5 to-transparent" 
+        : "from-destructive/10 via-destructive/5 to-transparent",
     },
     {
       icon: Target,
@@ -25,8 +28,9 @@ export const KPIBlock = ({ monthPnL, winRate, disciplineScore, maxDrawdown }: KP
       value: `${winRate.toFixed(1)}%`,
       trend: winRate >= 50 ? "positive" : "neutral",
       color: winRate >= 50 ? "text-primary" : "text-muted-foreground",
-      bgColor: "bg-primary/10",
-      borderColor: "border-primary/30",
+      iconBg: "bg-primary/15",
+      iconColor: "text-primary",
+      gradient: "from-primary/10 via-primary/5 to-transparent",
     },
     {
       icon: Brain,
@@ -34,8 +38,9 @@ export const KPIBlock = ({ monthPnL, winRate, disciplineScore, maxDrawdown }: KP
       value: `${disciplineScore}/10`,
       trend: disciplineScore >= 7 ? "positive" : "neutral",
       color: disciplineScore >= 7 ? "text-accent" : "text-muted-foreground",
-      bgColor: "bg-accent/10",
-      borderColor: "border-accent/30",
+      iconBg: "bg-accent/15",
+      iconColor: "text-accent",
+      gradient: "from-accent/10 via-accent/5 to-transparent",
     },
     {
       icon: TrendingDown,
@@ -43,8 +48,11 @@ export const KPIBlock = ({ monthPnL, winRate, disciplineScore, maxDrawdown }: KP
       value: `${maxDrawdown.toFixed(1)}%`,
       trend: maxDrawdown <= 5 ? "positive" : "negative",
       color: maxDrawdown <= 5 ? "text-success" : "text-destructive",
-      bgColor: maxDrawdown <= 5 ? "bg-success/10" : "bg-destructive/10",
-      borderColor: maxDrawdown <= 5 ? "border-success/30" : "border-destructive/30",
+      iconBg: maxDrawdown <= 5 ? "bg-success/15" : "bg-destructive/15",
+      iconColor: maxDrawdown <= 5 ? "text-success" : "text-destructive",
+      gradient: maxDrawdown <= 5 
+        ? "from-success/10 via-success/5 to-transparent" 
+        : "from-destructive/10 via-destructive/5 to-transparent",
     },
   ];
 
@@ -53,28 +61,37 @@ export const KPIBlock = ({ monthPnL, winRate, disciplineScore, maxDrawdown }: KP
       {kpis.map((kpi, index) => (
         <motion.div
           key={kpi.label}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.1 }}
-          className={`relative overflow-hidden rounded-xl border ${kpi.borderColor} ${kpi.bgColor} backdrop-blur-sm p-5`}
+          initial={{ opacity: 0, y: 20, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ 
+            delay: index * 0.08,
+            type: "spring",
+            stiffness: 300,
+            damping: 25
+          }}
+          whileHover={{ y: -3, transition: { duration: 0.2 } }}
+          className="notion-kpi group"
         >
-          <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-white/5 to-transparent rounded-bl-full" />
+          {/* Gradient overlay */}
+          <div className={`absolute inset-0 bg-gradient-to-br ${kpi.gradient} rounded-xl opacity-60`} />
           
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-2">
-              <div className={`p-2 rounded-lg ${kpi.bgColor}`}>
-                <kpi.icon className={`w-4 h-4 ${kpi.color}`} />
+          {/* Content */}
+          <div className="relative z-10">
+            <div className="flex items-start justify-between mb-4">
+              <div className={`p-2.5 rounded-xl ${kpi.iconBg} transition-transform duration-200 group-hover:scale-110`}>
+                <kpi.icon className={`w-4 h-4 ${kpi.iconColor}`} />
               </div>
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                {kpi.label}
-              </span>
+              <Activity className="w-3 h-3 text-muted-foreground/50" />
             </div>
-          </div>
-          
-          <div className="mt-4">
-            <p className={`text-2xl font-bold ${kpi.color}`}>
-              {kpi.value}
-            </p>
+            
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-muted-foreground/70 uppercase tracking-wider">
+                {kpi.label}
+              </p>
+              <p className={`text-2xl font-bold tracking-tight ${kpi.color}`}>
+                {kpi.value}
+              </p>
+            </div>
           </div>
         </motion.div>
       ))}
