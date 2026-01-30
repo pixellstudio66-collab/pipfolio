@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
-import { BarChart3, Lightbulb } from "lucide-react";
+import { BarChart3, Lightbulb, TrendingUp, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { useTrades } from "@/hooks/useTrades";
 import { calculatePortfolioMetrics, calculateTradeMetrics } from "@/utils/tradeCalculations";
@@ -27,7 +26,7 @@ export const AnalyticsSection = () => {
     }, [] as { date: string; balance: number; pnl: number }[]);
 
   // Generate insights based on data
-  const insights = [];
+  const insights: { text: string; type: "success" | "warning" | "info" }[] = [];
   
   // Session insights
   const sessionStats = trades.reduce((acc, t) => {
@@ -49,7 +48,7 @@ export const AnalyticsSection = () => {
   if (bestSession.session) {
     insights.push({
       text: `You perform best during ${bestSession.session.toUpperCase()} session (${bestSession.winRate.toFixed(0)}% win rate)`,
-      type: "success" as const,
+      type: "success",
     });
   }
 
@@ -67,7 +66,7 @@ export const AnalyticsSection = () => {
     if (lossRate > 50) {
       insights.push({
         text: `Emotional trades have a ${lossRate.toFixed(0)}% loss rate. Consider waiting before entering.`,
-        type: "warning" as const,
+        type: "warning",
       });
     }
   }
@@ -76,61 +75,87 @@ export const AnalyticsSection = () => {
   if (metrics.winRate < 50 && metrics.totalTrades > 5) {
     insights.push({
       text: `Win rate is below 50%. Focus on quality setups over quantity.`,
-      type: "warning" as const,
+      type: "warning",
     });
   } else if (metrics.winRate >= 60) {
     insights.push({
       text: `Great win rate of ${metrics.winRate.toFixed(0)}%! Keep following your system.`,
-      type: "success" as const,
+      type: "success",
     });
   }
+
+  const getInsightStyles = (type: "success" | "warning" | "info") => {
+    switch (type) {
+      case "success":
+        return "bg-success/8 border-success/20 text-success";
+      case "warning":
+        return "bg-orange-500/8 border-orange-500/20 text-orange-500";
+      default:
+        return "bg-primary/8 border-primary/20 text-primary";
+    }
+  };
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.7 }}
-      className="bg-card/50 backdrop-blur-sm border border-border/50 rounded-xl p-6"
+      className="notion-card-elevated p-6"
     >
+      {/* Section Header */}
       <div className="flex items-center justify-between mb-5">
-        <div className="flex items-center gap-2">
-          <div className="w-1 h-5 bg-accent rounded-full" />
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground flex items-center gap-2">
-            <BarChart3 className="w-4 h-4" />
-            Analytics
-          </h3>
+        <div className="notion-section-header mb-0">
+          <div className="notion-section-indicator bg-accent" />
+          <BarChart3 className="w-4 h-4 text-muted-foreground/70" />
+          <h3 className="notion-section-title">Analytics & Insights</h3>
         </div>
         <Link to="/ai-insights">
-          <Button variant="ghost" size="sm" className="gap-1 text-xs">
+          <Button variant="ghost" size="sm" className="gap-1.5 text-xs h-8 px-2.5 hover:bg-muted/50">
             <Lightbulb className="w-3 h-3" />
             AI Insights
+            <ArrowUpRight className="w-3 h-3" />
           </Button>
         </Link>
       </div>
 
+      {/* Stats Row */}
+      <div className="grid grid-cols-4 gap-3 mb-5">
+        {[
+          { label: "Total Trades", value: metrics.totalTrades, color: "text-foreground" },
+          { label: "Win Rate", value: `${metrics.winRate.toFixed(1)}%`, color: metrics.winRate >= 50 ? "text-success" : "text-destructive" },
+          { label: "Profit Factor", value: metrics.profitFactor.toFixed(2), color: metrics.profitFactor >= 1 ? "text-success" : "text-destructive" },
+          { label: "Avg R:R", value: metrics.avgRR.toFixed(2), color: "text-primary" },
+        ].map((stat, i) => (
+          <div key={stat.label} className="p-3 rounded-lg bg-muted/20 border border-border/20">
+            <p className="text-[10px] font-medium text-muted-foreground/70 uppercase tracking-wider">{stat.label}</p>
+            <p className={`text-lg font-bold mt-1 ${stat.color}`}>{stat.value}</p>
+          </div>
+        ))}
+      </div>
+
       {/* Equity Curve */}
-      <div className="mb-6">
+      <div className="mb-5 p-4 rounded-xl bg-muted/10 border border-border/20">
+        <div className="flex items-center gap-2 mb-3">
+          <TrendingUp className="w-4 h-4 text-muted-foreground/60" />
+          <span className="text-xs font-medium text-muted-foreground">Equity Curve</span>
+        </div>
         <EquityCurveChart data={equityData} />
       </div>
 
       {/* Auto Insights */}
       {insights.length > 0 && (
         <div className="space-y-2">
-          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-2">
-            <Lightbulb className="w-3 h-3" />
-            Insights
-          </h4>
+          <div className="flex items-center gap-2 mb-3">
+            <Lightbulb className="w-3.5 h-3.5 text-muted-foreground/60" />
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Auto Insights</span>
+          </div>
           {insights.map((insight, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.8 + index * 0.1 }}
-              className={`p-3 rounded-lg text-sm ${
-                insight.type === "success"
-                  ? "bg-success/10 text-success border border-success/20"
-                  : "bg-orange-500/10 text-orange-500 border border-orange-500/20"
-              }`}
+              className={`p-3 rounded-lg text-sm border ${getInsightStyles(insight.type)}`}
             >
               {insight.text}
             </motion.div>
@@ -138,8 +163,8 @@ export const AnalyticsSection = () => {
         </div>
       )}
 
-      <Link to="/ai-insights" className="block mt-4">
-        <Button variant="outline" size="sm" className="w-full text-xs">
+      <Link to="/ai-insights" className="block mt-5">
+        <Button variant="ghost" size="sm" className="w-full text-xs h-9 border border-border/30 hover:bg-muted/30">
           View Full Analytics
         </Button>
       </Link>

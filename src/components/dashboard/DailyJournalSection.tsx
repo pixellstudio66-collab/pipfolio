@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
-import { BookOpen, Calendar, Brain, CheckCircle2, XCircle, Plus } from "lucide-react";
+import { BookOpen, Calendar, CheckCircle2, XCircle, Plus, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { useJournalEntries } from "@/hooks/useJournalEntries";
 import { format } from "date-fns";
@@ -9,20 +8,33 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const DailyJournalSection = () => {
   const { entries, isLoading } = useJournalEntries();
-  const recentEntries = entries.slice(0, 5);
+  const recentEntries = entries.slice(0, 4);
 
   const getEmotionBadge = (content: string) => {
     const lowerContent = content.toLowerCase();
     if (lowerContent.includes("calm") || lowerContent.includes("confident")) {
-      return { label: "Calm", color: "bg-success/20 text-success" };
+      return { label: "Calm", variant: "success" as const };
     }
     if (lowerContent.includes("fear") || lowerContent.includes("nervous")) {
-      return { label: "Fear", color: "bg-destructive/20 text-destructive" };
+      return { label: "Fear", variant: "danger" as const };
     }
     if (lowerContent.includes("fomo") || lowerContent.includes("rush")) {
-      return { label: "FOMO", color: "bg-orange-500/20 text-orange-500" };
+      return { label: "FOMO", variant: "warning" as const };
     }
-    return { label: "Focused", color: "bg-primary/20 text-primary" };
+    return { label: "Focused", variant: "muted" as const };
+  };
+
+  const getBadgeStyles = (variant: "success" | "danger" | "warning" | "muted") => {
+    switch (variant) {
+      case "success":
+        return "notion-badge-success";
+      case "danger":
+        return "notion-badge-danger";
+      case "warning":
+        return "notion-badge-warning";
+      default:
+        return "notion-badge-muted";
+    }
   };
 
   return (
@@ -30,18 +42,17 @@ export const DailyJournalSection = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.4 }}
-      className="bg-card/50 backdrop-blur-sm border border-border/50 rounded-xl p-6"
+      className="notion-card-elevated p-6"
     >
+      {/* Section Header */}
       <div className="flex items-center justify-between mb-5">
-        <div className="flex items-center gap-2">
-          <div className="w-1 h-5 bg-accent rounded-full" />
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground flex items-center gap-2">
-            <BookOpen className="w-4 h-4" />
-            Daily Journal
-          </h3>
+        <div className="notion-section-header mb-0">
+          <div className="notion-section-indicator bg-accent" />
+          <BookOpen className="w-4 h-4 text-muted-foreground/70" />
+          <h3 className="notion-section-title">Daily Journal</h3>
         </div>
         <Link to="/notes">
-          <Button variant="ghost" size="sm" className="gap-1 text-xs">
+          <Button variant="ghost" size="sm" className="gap-1.5 text-xs h-8 px-2.5 hover:bg-muted/50">
             <Plus className="w-3 h-3" />
             New Entry
           </Button>
@@ -49,17 +60,20 @@ export const DailyJournalSection = () => {
       </div>
 
       {isLoading ? (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-16 w-full" />
+            <Skeleton key={i} className="h-16 w-full rounded-lg" />
           ))}
         </div>
       ) : recentEntries.length === 0 ? (
-        <div className="text-center py-8 text-muted-foreground">
-          <BookOpen className="w-10 h-10 mx-auto mb-3 opacity-50" />
-          <p className="text-sm">No journal entries yet</p>
+        <div className="text-center py-10">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-muted/50 flex items-center justify-center">
+            <BookOpen className="w-6 h-6 text-muted-foreground/50" />
+          </div>
+          <p className="text-sm text-muted-foreground mb-3">No journal entries yet</p>
           <Link to="/notes">
-            <Button variant="link" size="sm" className="mt-2">
+            <Button variant="outline" size="sm" className="gap-1.5">
+              <Plus className="w-3 h-3" />
               Create your first entry
             </Button>
           </Link>
@@ -75,31 +89,34 @@ export const DailyJournalSection = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.4 + index * 0.05 }}
               >
-                <Card className="p-3 hover:bg-muted/30 transition-colors cursor-pointer border-border/30">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-2 text-sm">
-                        <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-                        <span className="font-medium">
-                          {format(new Date(entry.entry_date), "MMM d, yyyy")}
+                <Link to="/notes">
+                  <div className="group p-3 rounded-lg border border-border/20 hover:border-border/40 hover:bg-muted/20 transition-all duration-200 cursor-pointer">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Calendar className="w-3 h-3" />
+                          <span className="font-medium">
+                            {format(new Date(entry.entry_date), "MMM d")}
+                          </span>
+                        </div>
+                        <span className={`${getBadgeStyles(emotion.variant)}`}>
+                          {emotion.label}
                         </span>
                       </div>
-                      <span className={`px-2 py-0.5 text-xs rounded-full ${emotion.color}`}>
-                        {emotion.label}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {entry.content.length > 50 ? (
+                          <CheckCircle2 className="w-4 h-4 text-success/70" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-muted-foreground/40" />
+                        )}
+                        <ArrowRight className="w-3 h-3 text-muted-foreground/30 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {entry.content.length > 50 ? (
-                        <CheckCircle2 className="w-4 h-4 text-success" />
-                      ) : (
-                        <XCircle className="w-4 h-4 text-muted-foreground" />
-                      )}
-                    </div>
+                    <p className="text-xs text-muted-foreground/70 mt-2 line-clamp-1">
+                      {entry.content.replace(/<[^>]*>/g, '').substring(0, 80)}...
+                    </p>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2 line-clamp-1">
-                    {entry.content.replace(/<[^>]*>/g, '').substring(0, 100)}...
-                  </p>
-                </Card>
+                </Link>
               </motion.div>
             );
           })}
@@ -107,7 +124,7 @@ export const DailyJournalSection = () => {
       )}
 
       <Link to="/notes" className="block mt-4">
-        <Button variant="outline" size="sm" className="w-full text-xs">
+        <Button variant="ghost" size="sm" className="w-full text-xs h-9 border border-border/30 hover:bg-muted/30">
           View All Journal Entries
         </Button>
       </Link>

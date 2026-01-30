@@ -79,33 +79,45 @@ const Dashboard = () => {
     : 7; // Default score
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background">
       {/* Sidebar */}
       <NotionSidebar />
 
       {/* Main Content */}
-      <main className="flex-1 ml-[60px] md:ml-[240px] transition-all duration-200">
+      <main className="ml-[64px] md:ml-[256px] transition-all duration-300">
         {/* Header */}
         <DashboardHeader />
 
         {/* Content Area */}
-        <div className="p-6 max-w-7xl mx-auto space-y-6">
+        <div className="p-6 max-w-7xl mx-auto">
           {/* KPI Block */}
-          <KPIBlock
-            monthPnL={monthPnL}
-            winRate={metrics.winRate}
-            disciplineScore={disciplineScore}
-            maxDrawdown={maxDrawdown}
-          />
+          <section className="mb-6">
+            <KPIBlock
+              monthPnL={monthPnL}
+              winRate={metrics.winRate}
+              disciplineScore={disciplineScore}
+              maxDrawdown={maxDrawdown}
+            />
+          </section>
+
+          {/* Divider */}
+          <div className="notion-divider" />
 
           {/* Today Focus */}
-          <TodayFocusBlock />
+          <section className="mb-6">
+            <TodayFocusBlock />
+          </section>
 
           {/* Quick Actions */}
-          <QuickActionsBlock />
+          <section className="mb-6">
+            <QuickActionsBlock />
+          </section>
+
+          {/* Divider */}
+          <div className="notion-divider" />
 
           {/* Two Column Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             {/* Left Column */}
             <div className="space-y-6">
               <DailyJournalSection />
@@ -119,8 +131,13 @@ const Dashboard = () => {
             </div>
           </div>
 
+          {/* Divider */}
+          <div className="notion-divider" />
+
           {/* Analytics Section - Full Width */}
-          <AnalyticsSection />
+          <section>
+            <AnalyticsSection />
+          </section>
         </div>
       </main>
     </div>
