@@ -42,6 +42,7 @@ export const NotionSidebar = () => {
     { icon: <Calendar className="w-4 h-4" />, label: "Trading Calendar", href: "/calendar" },
     { icon: <Camera className="w-4 h-4" />, label: "Screenshot Library", href: "/gallery" },
     { icon: <Brain className="w-4 h-4" />, label: "Market Intelligence", href: "/ai-insights", badge: "AI" },
+    { icon: <Sparkles className="w-4 h-4" />, label: "Trading Rules", href: "/trading-rules" },
     { icon: <BarChart3 className="w-4 h-4" />, label: "Analytics", href: "/goals" },
     { icon: <Settings className="w-4 h-4" />, label: "Settings", href: "/themes" },
   ];
