@@ -1,34 +1,52 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Brain, CheckCircle2, Circle, Shield, Sparkles } from "lucide-react";
+import { Brain, CheckCircle2, Circle, Shield, Sparkles, Settings } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useTradingRules } from "@/hooks/useTradingRules";
 
-interface Rule {
-  id: string;
-  text: string;
-  checked: boolean;
-  category: "risk" | "psychology" | "execution";
+interface CheckedState {
+  [key: string]: boolean;
 }
 
 export const MindsetRulesBlock = () => {
-  const [rules, setRules] = useState<Rule[]>([
-    { id: "1", text: "Follow HTF bias before entering", checked: false, category: "execution" },
-    { id: "2", text: "Max 1% risk per trade", checked: false, category: "risk" },
-    { id: "3", text: "No revenge trades", checked: false, category: "psychology" },
-    { id: "4", text: "Journal every trade", checked: false, category: "execution" },
-    { id: "5", text: "Wait for confirmation", checked: false, category: "execution" },
-    { id: "6", text: "Respect stop loss — no moving it", checked: false, category: "risk" },
-  ]);
+  const { activeRules } = useTradingRules();
+  const [checked, setChecked] = useState<CheckedState>({});
+
+  // Reset checked state daily
+  useEffect(() => {
+    const today = new Date().toDateString();
+    const storedDate = localStorage.getItem("rules-checked-date");
+    
+    if (storedDate !== today) {
+      localStorage.setItem("rules-checked-date", today);
+      localStorage.removeItem("rules-checked-state");
+      setChecked({});
+    } else {
+      const storedChecked = localStorage.getItem("rules-checked-state");
+      if (storedChecked) {
+        try {
+          setChecked(JSON.parse(storedChecked));
+        } catch {
+          setChecked({});
+        }
+      }
+    }
+  }, []);
+
+  // Save checked state
+  useEffect(() => {
+    localStorage.setItem("rules-checked-state", JSON.stringify(checked));
+  }, [checked]);
 
   const toggleRule = (id: string) => {
-    setRules(rules.map(rule => 
-      rule.id === id ? { ...rule, checked: !rule.checked } : rule
-    ));
+    setChecked(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const checkedCount = rules.filter(r => r.checked).length;
-  const progress = (checkedCount / rules.length) * 100;
+  const checkedCount = activeRules.filter(r => checked[r.id]).length;
+  const progress = activeRules.length > 0 ? (checkedCount / activeRules.length) * 100 : 0;
 
-  const getCategoryIcon = (category: Rule["category"]) => {
+  const getCategoryIcon = (category: "risk" | "psychology" | "execution") => {
     switch (category) {
       case "risk":
         return <Shield className="w-3 h-3" />;
@@ -39,7 +57,7 @@ export const MindsetRulesBlock = () => {
     }
   };
 
-  const getCategoryColor = (category: Rule["category"]) => {
+  const getCategoryColor = (category: "risk" | "psychology" | "execution") => {
     switch (category) {
       case "risk":
         return "text-destructive/60";
@@ -64,9 +82,16 @@ export const MindsetRulesBlock = () => {
           <Brain className="w-4 h-4 text-muted-foreground/70" />
           <h3 className="notion-section-title">Trading Rules</h3>
         </div>
-        <span className="text-xs font-medium text-muted-foreground bg-muted/40 px-2 py-1 rounded-md">
-          {checkedCount}/{rules.length}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-muted-foreground bg-muted/40 px-2 py-1 rounded-md">
+            {checkedCount}/{activeRules.length}
+          </span>
+          <Link to="/trading-rules">
+            <Button variant="ghost" size="icon" className="h-7 w-7">
+              <Settings className="w-3.5 h-3.5" />
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Progress bar */}
@@ -81,7 +106,7 @@ export const MindsetRulesBlock = () => {
 
       {/* Rules checklist */}
       <div className="space-y-1">
-        {rules.map((rule, index) => (
+        {activeRules.slice(0, 6).map((rule, index) => (
           <motion.div
             key={rule.id}
             initial={{ opacity: 0, x: -10 }}
@@ -89,20 +114,20 @@ export const MindsetRulesBlock = () => {
             transition={{ delay: 0.8 + index * 0.04 }}
             onClick={() => toggleRule(rule.id)}
             className={`group flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all duration-200 border border-transparent ${
-              rule.checked 
+              checked[rule.id] 
                 ? "bg-success/5 border-success/20" 
                 : "hover:bg-muted/30"
             }`}
           >
-            <div className={`flex-shrink-0 transition-transform duration-200 ${rule.checked ? "scale-110" : "group-hover:scale-105"}`}>
-              {rule.checked ? (
+            <div className={`flex-shrink-0 transition-transform duration-200 ${checked[rule.id] ? "scale-110" : "group-hover:scale-105"}`}>
+              {checked[rule.id] ? (
                 <CheckCircle2 className="w-4 h-4 text-success" />
               ) : (
                 <Circle className="w-4 h-4 text-muted-foreground/40" />
               )}
             </div>
             <span className={`flex-1 text-sm transition-all duration-200 ${
-              rule.checked ? "text-muted-foreground line-through" : "text-foreground/90"
+              checked[rule.id] ? "text-muted-foreground line-through" : "text-foreground/90"
             }`}>
               {rule.text}
             </span>
@@ -111,10 +136,18 @@ export const MindsetRulesBlock = () => {
             </span>
           </motion.div>
         ))}
+        
+        {activeRules.length > 6 && (
+          <Link to="/trading-rules" className="block">
+            <div className="text-center py-2 text-xs text-muted-foreground hover:text-foreground transition-colors">
+              +{activeRules.length - 6} more rules →
+            </div>
+          </Link>
+        )}
       </div>
 
       {/* Completion message */}
-      {progress === 100 && (
+      {progress === 100 && activeRules.length > 0 && (
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -126,6 +159,15 @@ export const MindsetRulesBlock = () => {
           </div>
           <p className="text-xs text-success/70">You're ready to trade with discipline.</p>
         </motion.div>
+      )}
+
+      {activeRules.length === 0 && (
+        <div className="text-center py-6 text-muted-foreground">
+          <p className="text-sm">No active rules</p>
+          <Link to="/trading-rules" className="text-xs text-primary hover:underline">
+            Add trading rules →
+          </Link>
+        </div>
       )}
     </motion.div>
   );

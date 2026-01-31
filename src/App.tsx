@@ -22,6 +22,7 @@ import Backtesting from "./pages/Backtesting";
 import StrategyVault from "./pages/StrategyVault";
 import TradingGallery from "./pages/TradingGallery";
 import Themes from "./pages/Themes";
+import TradingRules from "./pages/TradingRules";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -52,6 +53,7 @@ const App = () => (
             <Route path="/strategy-vault" element={<ProtectedRoute><StrategyVault /></ProtectedRoute>} />
             <Route path="/gallery" element={<ProtectedRoute><TradingGallery /></ProtectedRoute>} />
             <Route path="/themes" element={<ProtectedRoute><Themes /></ProtectedRoute>} />
+            <Route path="/trading-rules" element={<ProtectedRoute><TradingRules /></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
