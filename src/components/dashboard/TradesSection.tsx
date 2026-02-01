@@ -1,23 +1,26 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Database, TrendingUp, TrendingDown, AlertCircle, Brain, Plus, ArrowRight } from "lucide-react";
+import { Database, TrendingUp, TrendingDown, AlertCircle, Brain, Plus, ArrowRight, List, Kanban, Calendar, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useTrades, Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
+import { FilterTabs, ViewSwitcher } from "@/components/ui/view-switcher";
 
-type TradeView = "all" | "winners" | "losers" | "rulebreaks" | "emotional";
+type TradeFilter = "all" | "winners" | "losers" | "rulebreaks" | "emotional";
+type TradeViewMode = "table" | "board" | "timeline";
 
 export const TradesSection = () => {
-  const [view, setView] = useState<TradeView>("all");
+  const [filter, setFilter] = useState<TradeFilter>("all");
+  const [viewMode, setViewMode] = useState<TradeViewMode>("table");
   const { trades, isLoading } = useTrades();
 
   const getFilteredTrades = () => {
     const closedTrades = trades.filter(t => t.exit_price !== null);
     
-    switch (view) {
+    switch (filter) {
       case "winners":
         return closedTrades.filter(t => {
           const metrics = calculateTradeMetrics(t);
@@ -42,6 +45,18 @@ export const TradesSection = () => {
     }
   };
 
+  const allClosedTrades = trades.filter(t => t.exit_price !== null);
+  const filterCounts = {
+    all: allClosedTrades.length,
+    winners: allClosedTrades.filter(t => calculateTradeMetrics(t).pnlNet > 0).length,
+    losers: allClosedTrades.filter(t => calculateTradeMetrics(t).pnlNet < 0).length,
+    rulebreaks: allClosedTrades.filter(t => t.trade_grade === "D" || t.trade_grade === "F").length,
+    emotional: allClosedTrades.filter(t => 
+      t.emotion_tag === "fear" || t.emotion_tag === "greed" || 
+      t.emotion_tag === "revenge" || t.emotion_tag === "fomo"
+    ).length,
+  };
+
   const filteredTrades = getFilteredTrades().slice(0, 5);
 
   const getEmotionBadge = (emotion: string | null) => {
@@ -61,12 +76,12 @@ export const TradesSection = () => {
     }
   };
 
-  const tabs: { value: TradeView; label: string; icon: React.ReactNode }[] = [
-    { value: "all", label: "All", icon: <Database className="w-3 h-3" /> },
-    { value: "winners", label: "Winners", icon: <TrendingUp className="w-3 h-3" /> },
-    { value: "losers", label: "Losers", icon: <TrendingDown className="w-3 h-3" /> },
-    { value: "rulebreaks", label: "Breaks", icon: <AlertCircle className="w-3 h-3" /> },
-    { value: "emotional", label: "Emotional", icon: <Brain className="w-3 h-3" /> },
+  const filterTabs = [
+    { id: "all", label: "All", count: filterCounts.all },
+    { id: "winners", label: "Winners", count: filterCounts.winners, color: "hsl(142 71% 45%)" },
+    { id: "losers", label: "Losers", count: filterCounts.losers, color: "hsl(0 72% 51%)" },
+    { id: "rulebreaks", label: "Breaks", count: filterCounts.rulebreaks, color: "hsl(45 93% 47%)" },
+    { id: "emotional", label: "Emotional", count: filterCounts.emotional },
   ];
 
   return (
@@ -76,38 +91,34 @@ export const TradesSection = () => {
       transition={{ delay: 0.5 }}
       className="notion-card-elevated p-6"
     >
-      {/* Section Header */}
-      <div className="flex items-center justify-between mb-5">
-        <div className="notion-section-header mb-0">
-          <div className="notion-section-indicator bg-primary" />
-          <Database className="w-4 h-4 text-muted-foreground/70" />
-          <h3 className="notion-section-title">Trades Database</h3>
+      {/* Database Header */}
+      <div className="notion-database-header">
+        <div className="flex items-center gap-2">
+          <Database className="w-5 h-5 text-muted-foreground" />
+          <h2 className="notion-database-title">Trades Database</h2>
         </div>
-        <Link to="/journal/new">
-          <Button variant="ghost" size="sm" className="gap-1.5 text-xs h-8 px-2.5 hover:bg-muted/50">
-            <Plus className="w-3 h-3" />
-            New Trade
-          </Button>
-        </Link>
+        <div className="flex items-center gap-3">
+          <ViewSwitcher
+            currentView={viewMode}
+            onViewChange={(v) => setViewMode(v as TradeViewMode)}
+            availableViews={["table", "board", "timeline"]}
+          />
+          <Link to="/journal/new">
+            <Button size="sm" className="gap-1.5 h-8">
+              <Plus className="w-3.5 h-3.5" />
+              New
+            </Button>
+          </Link>
+        </div>
       </div>
 
-      {/* Tab Navigation */}
-      <div className="flex gap-1 p-1 bg-muted/30 rounded-lg mb-4">
-        {tabs.map((tab) => (
-          <button
-            key={tab.value}
-            onClick={() => setView(tab.value)}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${
-              view === tab.value
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {tab.icon}
-            <span className="hidden sm:inline">{tab.label}</span>
-          </button>
-        ))}
-      </div>
+      {/* Filter Tabs */}
+      <FilterTabs
+        tabs={filterTabs}
+        activeTab={filter}
+        onTabChange={(id) => setFilter(id as TradeFilter)}
+        className="mb-4"
+      />
 
       {/* Content */}
       {isLoading ? (
