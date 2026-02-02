@@ -28,37 +28,45 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
-function AppContent() {
+function AppRoutes() {
   const { open, setOpen } = useCommandPalette();
   
+  return (
+    <>
+      <CommandPalette open={open} onOpenChange={setOpen} />
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/auth" element={<Auth />} />
+        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/journal" element={<ProtectedRoute><Journal /></ProtectedRoute>} />
+        <Route path="/journal/new" element={<ProtectedRoute><NewTrade /></ProtectedRoute>} />
+        <Route path="/journal/edit/:id" element={<ProtectedRoute><NewTrade /></ProtectedRoute>} />
+        <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
+        <Route path="/goals" element={<ProtectedRoute><Goals /></ProtectedRoute>} />
+        <Route path="/notes" element={<ProtectedRoute><Notes /></ProtectedRoute>} />
+        <Route path="/cars" element={<ProtectedRoute><Cars /></ProtectedRoute>} />
+        <Route path="/risk" element={<ProtectedRoute><RiskManagement /></ProtectedRoute>} />
+        <Route path="/ai-insights" element={<ProtectedRoute><AIInsights /></ProtectedRoute>} />
+        <Route path="/backtesting" element={<ProtectedRoute><Backtesting /></ProtectedRoute>} />
+        <Route path="/strategy-vault" element={<ProtectedRoute><StrategyVault /></ProtectedRoute>} />
+        <Route path="/gallery" element={<ProtectedRoute><TradingGallery /></ProtectedRoute>} />
+        <Route path="/themes" element={<ProtectedRoute><Themes /></ProtectedRoute>} />
+        <Route path="/trading-rules" element={<ProtectedRoute><TradingRules /></ProtectedRoute>} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
+  );
+}
+
+function AppContent() {
   return (
     <>
       <ThemeBackground />
       <DailyLossAlert />
       <Toaster />
       <Sonner />
-      <CommandPalette open={open} onOpenChange={setOpen} />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/journal" element={<ProtectedRoute><Journal /></ProtectedRoute>} />
-          <Route path="/journal/new" element={<ProtectedRoute><NewTrade /></ProtectedRoute>} />
-          <Route path="/journal/edit/:id" element={<ProtectedRoute><NewTrade /></ProtectedRoute>} />
-          <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
-          <Route path="/goals" element={<ProtectedRoute><Goals /></ProtectedRoute>} />
-          <Route path="/notes" element={<ProtectedRoute><Notes /></ProtectedRoute>} />
-          <Route path="/cars" element={<ProtectedRoute><Cars /></ProtectedRoute>} />
-          <Route path="/risk" element={<ProtectedRoute><RiskManagement /></ProtectedRoute>} />
-          <Route path="/ai-insights" element={<ProtectedRoute><AIInsights /></ProtectedRoute>} />
-          <Route path="/backtesting" element={<ProtectedRoute><Backtesting /></ProtectedRoute>} />
-          <Route path="/strategy-vault" element={<ProtectedRoute><StrategyVault /></ProtectedRoute>} />
-          <Route path="/gallery" element={<ProtectedRoute><TradingGallery /></ProtectedRoute>} />
-          <Route path="/themes" element={<ProtectedRoute><Themes /></ProtectedRoute>} />
-          <Route path="/trading-rules" element={<ProtectedRoute><TradingRules /></ProtectedRoute>} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AppRoutes />
       </BrowserRouter>
     </>
   );
