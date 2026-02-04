@@ -14,7 +14,7 @@ import { useState, useEffect } from "react";
 const shaders = [
   { id: "none", label: "🚫 No Effect", icon: "🚫" },
   { id: "dot-shader", label: "✨ Dot Shader (Interactive)", icon: "✨" },
-  { id: "warp-shader", label: "🎭 Warp Shader (Fluid)", icon: "🎭" },
+  { id: "warp-shader", label: "🖤 Warp Shader (Dark Fluid)", icon: "🖤" },
   { id: "falling-pattern", label: "💧 Falling Pattern (Liquid Glass)", icon: "💧" },
   { id: "circles-emerald", label: "🟢 Circles Emerald", icon: "🟢" },
   { id: "circles-violet", label: "🟣 Circles Violet", icon: "🟣" },

@@ -155,16 +155,13 @@ export function ThemeBackground() {
   if (selectedShader === "falling-pattern") {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
-        <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
+        <Suspense fallback={<div className="absolute inset-0 bg-black" />}>
           <FallingPattern 
-            color="hsl(var(--primary) / 0.6)" 
-            backgroundColor="hsl(var(--background))"
-            duration={120}
-            blurIntensity="0.5em"
+            variant="dark"
+            duration={100}
+            blurIntensity="0.6em"
           />
         </Suspense>
-        {/* Liquid glass overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/10 to-background/30 backdrop-blur-[1px]" />
       </div>
     );
   }
