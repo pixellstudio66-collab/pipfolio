@@ -55,42 +55,42 @@
   }
 
   .dark {
-    /* Notion-inspired SOFT dark theme - NOT pitch black */
-    --background: 220 16% 13%;
-    --foreground: 220 15% 91%;
+    /* Black Liquid Glass Theme - Pure dark with subtle depth */
+    --background: 0 0% 4%;
+    --foreground: 0 0% 95%;
 
-    --card: 220 16% 16%;
-    --card-foreground: 220 15% 91%;
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 95%;
 
-    --popover: 220 16% 16%;
-    --popover-foreground: 220 15% 91%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 95%;
 
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 0 0% 75%;
+    --primary-foreground: 0 0% 4%;
 
-    --secondary: 220 16% 20%;
-    --secondary-foreground: 220 15% 91%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 95%;
 
-    --muted: 220 16% 20%;
-    --muted-foreground: 220 12% 55%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 55%;
 
-    --accent: 217 91% 60%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 0 0% 80%;
+    --accent-foreground: 0 0% 4%;
 
     --success: 142 71% 45%;
-    --success-foreground: 0 0% 100%;
+    --success-foreground: 0 0% 4%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 220 15% 91%;
+    --destructive-foreground: 0 0% 95%;
 
-    --border: 220 13% 22%;
-    --input: 220 13% 22%;
-    --ring: 217 91% 60%;
+    --border: 0 0% 16%;
+    --input: 0 0% 14%;
+    --ring: 0 0% 50%;
 
-    --gradient-premium: linear-gradient(135deg, hsl(217 91% 60% / 0.12), hsl(217 91% 60% / 0.06));
-    --gradient-card: linear-gradient(180deg, hsl(220 16% 16%), hsl(220 16% 13%));
-    --shadow-glow: 0 0 40px hsl(217 91% 60% / 0.15);
-    --shadow-premium: 0 8px 32px hsl(0 0% 0% / 0.3);
+    --gradient-premium: linear-gradient(135deg, hsl(0 0% 20% / 0.15), hsl(0 0% 10% / 0.1));
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 10%), hsl(0 0% 6%));
+    --shadow-glow: 0 0 60px hsl(0 0% 100% / 0.03);
+    --shadow-premium: 0 8px 40px hsl(0 0% 0% / 0.6);
   }
 
   .theme-trading {
@@ -934,6 +934,111 @@
     background: hsl(0 0% 8% / 0.95) !important;
     backdrop-filter: blur(20px);
     border-color: hsl(0 0% 100% / 0.1) !important;
+  }
+}
+
+/* ======================================= */
+/* Shader Active - Black Liquid Glass      */
+/* ======================================= */
+
+@layer components {
+  /* When shader is active, enhance the liquid glass effect */
+  .shader-active {
+    --background: 0 0% 2%;
+    --foreground: 0 0% 95%;
+    --card: 0 0% 6%;
+    --border: 0 0% 12%;
+    --primary: 0 0% 70%;
+  }
+
+  .shader-active .bg-card,
+  .shader-active [class*="bg-card"],
+  .shader-active .card {
+    background: hsl(0 0% 0% / 0.4) !important;
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
+    border-color: hsl(0 0% 100% / 0.06) !important;
+    box-shadow: 
+      0 8px 32px hsl(0 0% 0% / 0.5),
+      inset 0 1px 0 hsl(0 0% 100% / 0.03),
+      inset 0 -1px 0 hsl(0 0% 0% / 0.3);
+  }
+
+  .shader-active header,
+  .shader-active .sticky {
+    background: hsl(0 0% 0% / 0.5) !important;
+    backdrop-filter: blur(30px) saturate(200%);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    border-color: hsl(0 0% 100% / 0.04) !important;
+  }
+
+  .shader-active .bg-background,
+  .shader-active .bg-background\/80 {
+    background: transparent !important;
+  }
+
+  .shader-active .notion-sidebar {
+    background: hsl(0 0% 0% / 0.6) !important;
+    backdrop-filter: blur(40px) saturate(200%);
+    -webkit-backdrop-filter: blur(40px) saturate(200%);
+  }
+
+  /* Liquid glass text glow */
+  .shader-active h1,
+  .shader-active h2,
+  .shader-active h3 {
+    color: hsl(0 0% 100% / 0.95);
+    text-shadow: 
+      0 0 30px hsl(0 0% 100% / 0.1),
+      0 2px 4px hsl(0 0% 0% / 0.5);
+  }
+
+  .shader-active .text-muted-foreground {
+    color: hsl(0 0% 100% / 0.5) !important;
+  }
+
+  /* Liquid borders */
+  .shader-active .border,
+  .shader-active .border-border {
+    border-color: hsl(0 0% 100% / 0.06) !important;
+  }
+
+  /* Enhanced KPI blocks for shaders */
+  .shader-active .notion-kpi {
+    background: linear-gradient(
+      135deg,
+      hsl(0 0% 0% / 0.5) 0%,
+      hsl(0 0% 5% / 0.4) 100%
+    ) !important;
+    backdrop-filter: blur(30px) saturate(200%);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    border: 1px solid hsl(0 0% 100% / 0.05);
+    box-shadow:
+      0 10px 40px hsl(0 0% 0% / 0.4),
+      inset 0 1px 0 hsl(0 0% 100% / 0.04);
+  }
+
+  /* Inputs on shader backgrounds */
+  .shader-active input,
+  .shader-active textarea,
+  .shader-active select {
+    background: hsl(0 0% 0% / 0.3) !important;
+    border-color: hsl(0 0% 100% / 0.08) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Buttons on shader backgrounds */
+  .shader-active button[class*="ghost"],
+  .shader-active button[class*="outline"] {
+    background: hsl(0 0% 100% / 0.04) !important;
+    border-color: hsl(0 0% 100% / 0.08) !important;
+  }
+
+  .shader-active button[class*="ghost"]:hover,
+  .shader-active button[class*="outline"]:hover {
+    background: hsl(0 0% 100% / 0.08) !important;
+    border-color: hsl(0 0% 100% / 0.12) !important;
   }
 }
 
