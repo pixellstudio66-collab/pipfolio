@@ -5,77 +5,96 @@ import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 type FallingPatternProps = React.ComponentProps<'div'> & {
-  /** Primary color of the falling elements (default: 'var(--primary)') */
+  /** Primary color of the falling elements */
   color?: string;
-  /** Background color (default: 'var(--background)') */
+  /** Background color */
   backgroundColor?: string;
-  /** Animation duration in seconds (default: 150) */
+  /** Animation duration in seconds (default: 120) */
   duration?: number;
-  /** Blur intensity for the overlay effect (default: '1em') */
+  /** Blur intensity for the overlay effect */
   blurIntensity?: string;
-  /** Pattern density - affects spacing (default: 1) */
-  density?: number;
+  /** Variant style */
+  variant?: 'default' | 'dark' | 'liquid';
 };
 
 export function FallingPattern({
-  color = 'hsl(var(--primary))',
-  backgroundColor = 'hsl(var(--background))',
-  duration = 150,
-  blurIntensity = '1em',
-  density = 1,
+  color,
+  backgroundColor,
+  duration = 120,
+  blurIntensity = '0.8em',
+  variant = 'dark',
   className,
 }: FallingPatternProps) {
+  // Dark/black theme colors
+  const themeColors = {
+    default: {
+      primary: 'hsl(0 0% 40%)',
+      background: 'hsl(0 0% 4%)',
+    },
+    dark: {
+      primary: 'hsl(0 0% 25%)',
+      background: 'hsl(0 0% 2%)',
+    },
+    liquid: {
+      primary: 'hsl(0 0% 35%)',
+      background: 'hsl(0 0% 3%)',
+    },
+  };
+
+  const activeColor = color || themeColors[variant].primary;
+  const activeBg = backgroundColor || themeColors[variant].background;
+
   // Generate background image style with customizable color
   const generateBackgroundImage = () => {
     const patterns = [
       // Row 1
-      `radial-gradient(4px 100px at 0px 235px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 235px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 117.5px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 235px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 235px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 117.5px, ${activeColor} 100%, transparent 150%)`,
       // Row 2
-      `radial-gradient(4px 100px at 0px 252px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 252px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 126px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 252px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 252px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 126px, ${activeColor} 100%, transparent 150%)`,
       // Row 3
-      `radial-gradient(4px 100px at 0px 150px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 150px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 75px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 150px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 150px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 75px, ${activeColor} 100%, transparent 150%)`,
       // Row 4
-      `radial-gradient(4px 100px at 0px 253px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 253px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 126.5px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 253px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 253px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 126.5px, ${activeColor} 100%, transparent 150%)`,
       // Row 5
-      `radial-gradient(4px 100px at 0px 204px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 204px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 102px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 204px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 204px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 102px, ${activeColor} 100%, transparent 150%)`,
       // Row 6
-      `radial-gradient(4px 100px at 0px 134px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 134px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 67px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 134px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 134px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 67px, ${activeColor} 100%, transparent 150%)`,
       // Row 7
-      `radial-gradient(4px 100px at 0px 179px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 179px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 89.5px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 179px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 179px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 89.5px, ${activeColor} 100%, transparent 150%)`,
       // Row 8
-      `radial-gradient(4px 100px at 0px 299px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 299px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 149.5px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 299px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 299px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 149.5px, ${activeColor} 100%, transparent 150%)`,
       // Row 9
-      `radial-gradient(4px 100px at 0px 215px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 215px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 107.5px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 215px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 215px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 107.5px, ${activeColor} 100%, transparent 150%)`,
       // Row 10
-      `radial-gradient(4px 100px at 0px 281px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 281px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 140.5px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 281px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 281px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 140.5px, ${activeColor} 100%, transparent 150%)`,
       // Row 11
-      `radial-gradient(4px 100px at 0px 158px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 158px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 79px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 158px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 158px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 79px, ${activeColor} 100%, transparent 150%)`,
       // Row 12
-      `radial-gradient(4px 100px at 0px 210px, ${color}, transparent)`,
-      `radial-gradient(4px 100px at 300px 210px, ${color}, transparent)`,
-      `radial-gradient(1.5px 1.5px at 150px 105px, ${color} 100%, transparent 150%)`,
+      `radial-gradient(4px 100px at 0px 210px, ${activeColor}, transparent)`,
+      `radial-gradient(4px 100px at 300px 210px, ${activeColor}, transparent)`,
+      `radial-gradient(1.5px 1.5px at 150px 105px, ${activeColor} 100%, transparent 150%)`,
     ];
 
     return patterns.join(', ');
@@ -130,7 +149,7 @@ export function FallingPattern({
         'relative h-full w-full overflow-hidden',
         className
       )}
-      style={{ backgroundColor }}
+      style={{ backgroundColor: activeBg }}
     >
       <motion.div
         className="pointer-events-none absolute inset-0 h-full w-full"
@@ -152,9 +171,16 @@ export function FallingPattern({
           backdropFilter: `blur(${blurIntensity})`,
           WebkitBackdropFilter: `blur(${blurIntensity})`,
           maskImage:
-            'linear-gradient(to bottom, transparent, black 30%, black 70%, transparent)',
+            'linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)',
           WebkitMaskImage:
-            'linear-gradient(to bottom, transparent, black 30%, black 70%, transparent)',
+            'linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)',
+        }}
+      />
+      {/* Subtle vignette overlay for depth */}
+      <div 
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(ellipse at center, transparent 0%, hsl(0 0% 0% / 0.4) 100%)',
         }}
       />
     </div>
