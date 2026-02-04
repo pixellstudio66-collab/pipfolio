@@ -103,27 +103,30 @@ export function ThemeBackground() {
     };
   }, []);
 
-  // Apply hero-theme class when hero background or circles shader is selected
-  // Apply special theme classes for solid themes like AI Studio
+  // Apply hero-theme class for glassmorphism on all shader/hero backgrounds
   useEffect(() => {
     const isHeroTheme = selectedShader?.startsWith("hero-");
     const isCirclesShader = selectedShader && circlesVariantMap[selectedShader];
     const isSolidTheme = selectedShader && solidThemes[selectedShader];
+    const isShader = selectedShader === "dot-shader" || selectedShader === "warp-shader" || selectedShader === "falling-pattern";
     
     // Remove all theme classes first
-    document.documentElement.classList.remove("hero-theme", "theme-ai-studio");
+    document.documentElement.classList.remove("hero-theme", "theme-ai-studio", "shader-active");
     
     if (isSolidTheme) {
-      // AI Studio and similar solid themes get their own class
       if (selectedShader === "hero-ai-studio") {
         document.documentElement.classList.add("theme-ai-studio");
       }
-    } else if (isHeroTheme || isCirclesShader) {
+    } else if (isHeroTheme || isCirclesShader || isShader) {
+      // Apply glassmorphism for ALL shader types
       document.documentElement.classList.add("hero-theme");
+      if (isShader) {
+        document.documentElement.classList.add("shader-active");
+      }
     }
     
     return () => {
-      document.documentElement.classList.remove("hero-theme", "theme-ai-studio");
+      document.documentElement.classList.remove("hero-theme", "theme-ai-studio", "shader-active");
     };
   }, [selectedShader]);
 
