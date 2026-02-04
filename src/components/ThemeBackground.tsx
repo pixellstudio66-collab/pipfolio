@@ -11,6 +11,10 @@ const WarpShader = lazy(() =>
   import("@/components/ui/warp-shader").then(mod => ({ default: mod.WarpShader }))
 );
 
+const FallingPattern = lazy(() => 
+  import("@/components/ui/falling-pattern").then(mod => ({ default: mod.FallingPattern }))
+);
+
 const circlesVariantMap: Record<string, CircleVariant> = {
   "circles-emerald": "primary",
   "circles-violet": "secondary",
@@ -144,6 +148,23 @@ export function ThemeBackground() {
         <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
           <WarpShader />
         </Suspense>
+      </div>
+    );
+  }
+
+  if (selectedShader === "falling-pattern") {
+    return (
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
+          <FallingPattern 
+            color="hsl(var(--primary) / 0.6)" 
+            backgroundColor="hsl(var(--background))"
+            duration={120}
+            blurIntensity="0.5em"
+          />
+        </Suspense>
+        {/* Liquid glass overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/10 to-background/30 backdrop-blur-[1px]" />
       </div>
     );
   }
