@@ -15,6 +15,10 @@ const FallingPattern = lazy(() =>
   import("@/components/ui/falling-pattern").then(mod => ({ default: mod.FallingPattern }))
 );
 
+const CanvasTrails = lazy(() => 
+  import("@/components/ui/canvas-trails").then(mod => ({ default: mod.CanvasTrails }))
+);
+
 const circlesVariantMap: Record<string, CircleVariant> = {
   "circles-emerald": "primary",
   "circles-violet": "secondary",
@@ -108,7 +112,7 @@ export function ThemeBackground() {
     const isHeroTheme = selectedShader?.startsWith("hero-");
     const isCirclesShader = selectedShader && circlesVariantMap[selectedShader];
     const isSolidTheme = selectedShader && solidThemes[selectedShader];
-    const isShader = selectedShader === "dot-shader" || selectedShader === "warp-shader" || selectedShader === "falling-pattern";
+    const isShader = selectedShader === "dot-shader" || selectedShader === "warp-shader" || selectedShader === "falling-pattern" || selectedShader?.startsWith("canvas-trails");
     
     // Remove all theme classes first
     document.documentElement.classList.remove("hero-theme", "theme-ai-studio", "shader-active");
@@ -158,12 +162,33 @@ export function ThemeBackground() {
   if (selectedShader === "falling-pattern") {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
-        <Suspense fallback={<div className="absolute inset-0 bg-black" />}>
+        <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
           <FallingPattern 
             variant="dark"
             duration={100}
             blurIntensity="0.6em"
           />
+        </Suspense>
+      </div>
+    );
+  }
+
+  // Canvas Trails shader
+  if (selectedShader === "canvas-trails") {
+    return (
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
+          <CanvasTrails variant="monochrome" />
+        </Suspense>
+      </div>
+    );
+  }
+
+  if (selectedShader === "canvas-trails-gold") {
+    return (
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
+          <CanvasTrails variant="gold" />
         </Suspense>
       </div>
     );
