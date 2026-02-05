@@ -16,6 +16,8 @@ const shaders = [
   { id: "dot-shader", label: "✨ Dot Shader (Interactive)", icon: "✨" },
   { id: "warp-shader", label: "🖤 Warp Shader (Dark Fluid)", icon: "🖤" },
   { id: "falling-pattern", label: "💧 Falling Pattern (Liquid Glass)", icon: "💧" },
+  { id: "canvas-trails", label: "🌊 Canvas Trails (Interactive)", icon: "🌊" },
+  { id: "canvas-trails-gold", label: "✨ Canvas Trails Gold", icon: "✨" },
   { id: "circles-emerald", label: "🟢 Circles Emerald", icon: "🟢" },
   { id: "circles-violet", label: "🟣 Circles Violet", icon: "🟣" },
   { id: "circles-orange", label: "🟠 Circles Orange", icon: "🟠" },
