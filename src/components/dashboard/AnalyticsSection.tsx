@@ -194,7 +194,7 @@ export const AnalyticsSection = () => {
       {/* Performance Breakdown */}
       <PerformanceBreakdown trades={trades} />
 
-      <Link to="/ai-insights" className="block">
+      <Link to="/analytics" className="block">
         <Button variant="ghost" size="sm" className="w-full text-xs h-9 border border-border/30 hover:bg-muted/30">
           View Full Analytics
         </Button>
