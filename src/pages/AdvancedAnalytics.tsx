@@ -5,7 +5,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
 import { useTrades } from "@/hooks/useTrades";
 import { calculatePortfolioMetrics, calculateTradeMetrics } from "@/utils/tradeCalculations";
-import { ArrowLeft, BarChart3, TrendingUp, Target, Activity, PieChart, Download } from "lucide-react";
+import { ArrowLeft, BarChart3, TrendingUp, Target, Activity, PieChart, Download, LineChart as LineChartIcon } from "lucide-react";
 
 // Charts
 import { InstrumentRadialChart } from "@/components/charts/InstrumentRadialChart";
@@ -24,6 +24,7 @@ import { EquityCurveChart } from "@/components/charts/EquityCurveChart";
 import { SessionHeatmap } from "@/components/charts/SessionHeatmap";
 import { RadialGaugeChart } from "@/components/charts/RadialGaugeChart";
 import { InstrumentDetailView } from "@/components/charts/InstrumentDetailView";
+import { LiveChartsPanel } from "@/components/charts/LiveChartsPanel";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdvancedAnalytics() {
@@ -111,8 +112,9 @@ export default function AdvancedAnalytics() {
 
         {/* Tabbed Sections */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid grid-cols-6 w-full bg-card/50 border border-border/20">
+          <TabsList className="grid grid-cols-7 w-full bg-card/50 border border-border/20">
             <TabsTrigger value="overview" className="gap-1.5 text-xs"><PieChart className="w-3 h-3" />Overview</TabsTrigger>
+            <TabsTrigger value="livecharts" className="gap-1.5 text-xs"><LineChartIcon className="w-3 h-3" />Live Charts</TabsTrigger>
             <TabsTrigger value="instruments" className="gap-1.5 text-xs"><Target className="w-3 h-3" />Instruments</TabsTrigger>
             <TabsTrigger value="strategies" className="gap-1.5 text-xs"><Activity className="w-3 h-3" />Strategies</TabsTrigger>
             <TabsTrigger value="monthly" className="gap-1.5 text-xs"><BarChart3 className="w-3 h-3" />Monthly</TabsTrigger>
@@ -142,6 +144,11 @@ export default function AdvancedAnalytics() {
 
             {/* Win/Loss Distribution */}
             <WinLossDistribution trades={trades} />
+          </TabsContent>
+
+          {/* LIVE CHARTS TAB */}
+          <TabsContent value="livecharts" className="space-y-6">
+            <LiveChartsPanel />
           </TabsContent>
 
           {/* INSTRUMENTS TAB */}
