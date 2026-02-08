@@ -23,6 +23,7 @@ import { PerformanceBreakdown } from "@/components/charts/PerformanceBreakdown";
 import { EquityCurveChart } from "@/components/charts/EquityCurveChart";
 import { SessionHeatmap } from "@/components/charts/SessionHeatmap";
 import { RadialGaugeChart } from "@/components/charts/RadialGaugeChart";
+import { InstrumentDetailView } from "@/components/charts/InstrumentDetailView";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdvancedAnalytics() {
@@ -145,6 +146,7 @@ export default function AdvancedAnalytics() {
 
           {/* INSTRUMENTS TAB */}
           <TabsContent value="instruments" className="space-y-6">
+            <InstrumentDetailView trades={trades} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <WinRateByInstrument trades={trades} />
               <WinRateByInstrument trades={trades} showLossRate />
