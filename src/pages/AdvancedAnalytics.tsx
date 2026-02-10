@@ -25,6 +25,8 @@ import { SessionHeatmap } from "@/components/charts/SessionHeatmap";
 import { RadialGaugeChart } from "@/components/charts/RadialGaugeChart";
 import { InstrumentDetailView } from "@/components/charts/InstrumentDetailView";
 import { LiveChartsPanel } from "@/components/charts/LiveChartsPanel";
+import { RateBySetup } from "@/components/charts/RateBySetup";
+import { RateByConfluence } from "@/components/charts/RateByConfluence";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdvancedAnalytics() {
@@ -112,13 +114,14 @@ export default function AdvancedAnalytics() {
 
         {/* Tabbed Sections */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid grid-cols-7 w-full bg-card/50 border border-border/20">
+          <TabsList className="grid grid-cols-4 md:grid-cols-8 w-full bg-card/50 border border-border/20">
             <TabsTrigger value="overview" className="gap-1.5 text-xs"><PieChart className="w-3 h-3" />Overview</TabsTrigger>
+            <TabsTrigger value="setups" className="gap-1.5 text-xs"><BarChart3 className="w-3 h-3" />Setups</TabsTrigger>
+            <TabsTrigger value="confluence" className="gap-1.5 text-xs"><Target className="w-3 h-3" />Confluence</TabsTrigger>
             <TabsTrigger value="livecharts" className="gap-1.5 text-xs"><LineChartIcon className="w-3 h-3" />Live Charts</TabsTrigger>
             <TabsTrigger value="instruments" className="gap-1.5 text-xs"><Target className="w-3 h-3" />Instruments</TabsTrigger>
-            <TabsTrigger value="strategies" className="gap-1.5 text-xs"><Activity className="w-3 h-3" />Strategies</TabsTrigger>
-            <TabsTrigger value="monthly" className="gap-1.5 text-xs"><BarChart3 className="w-3 h-3" />Monthly</TabsTrigger>
-            <TabsTrigger value="management" className="gap-1.5 text-xs"><TrendingUp className="w-3 h-3" />Management</TabsTrigger>
+            <TabsTrigger value="monthly" className="gap-1.5 text-xs"><TrendingUp className="w-3 h-3" />Monthly</TabsTrigger>
+            <TabsTrigger value="management" className="gap-1.5 text-xs"><Activity className="w-3 h-3" />Management</TabsTrigger>
             <TabsTrigger value="advanced" className="gap-1.5 text-xs"><Download className="w-3 h-3" />Advanced</TabsTrigger>
           </TabsList>
 
@@ -151,6 +154,28 @@ export default function AdvancedAnalytics() {
             <LiveChartsPanel />
           </TabsContent>
 
+          {/* SETUPS TAB - Execution/Win/Loss Rate by Setup */}
+          <TabsContent value="setups" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <RateBySetup trades={trades} mode="execution" />
+              <RateBySetup trades={trades} mode="win" />
+              <RateBySetup trades={trades} mode="loss" />
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <WinRateByStrategy trades={trades} title="Win Rate by Strategy" />
+              <WinRateByStrategy trades={trades} title="Loss Rate by Strategy" showLossRate />
+            </div>
+            <SessionHeatmap trades={trades} />
+          </TabsContent>
+
+          {/* CONFLUENCE TAB - Win/Losing Rate by Confluence factors */}
+          <TabsContent value="confluence" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <RateByConfluence trades={trades} />
+              <RateByConfluence trades={trades} showLossRate />
+            </div>
+          </TabsContent>
+
           {/* INSTRUMENTS TAB */}
           <TabsContent value="instruments" className="space-y-6">
             <InstrumentDetailView trades={trades} />
@@ -159,16 +184,6 @@ export default function AdvancedAnalytics() {
               <WinRateByInstrument trades={trades} showLossRate />
             </div>
             <PerformanceBreakdown trades={trades} />
-          </TabsContent>
-
-          {/* STRATEGIES TAB */}
-          <TabsContent value="strategies" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <WinRateByStrategy trades={trades} title="Win Rate by Strategy" />
-              <WinRateByStrategy trades={trades} title="Loss Rate by Strategy" showLossRate />
-            </div>
-            {/* Session breakdown */}
-            <SessionHeatmap trades={trades} />
           </TabsContent>
 
           {/* MONTHLY TAB */}
