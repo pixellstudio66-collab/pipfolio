@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useBacktests } from "@/hooks/useBacktests";
 import { useBacktestTrades } from "@/hooks/useBacktestTrades";
 import { Button } from "@/components/ui/button";
@@ -9,24 +9,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { BacktestForm } from "@/components/BacktestForm";
 import { BacktestTable } from "@/components/BacktestTable";
-import { BacktestAnalytics } from "@/components/BacktestAnalytics";
-import { EquityCurveChart } from "@/components/charts/EquityCurveChart";
-import { WinLossDistribution } from "@/components/charts/WinLossDistribution";
-import { PerformanceBreakdown } from "@/components/charts/PerformanceBreakdown";
-import { PerformanceHeatmap } from "@/components/charts/PerformanceHeatmap";
-import { InstrumentsSection } from "@/components/InstrumentsSection";
+import { BacktestAnalyticsTabs } from "@/components/BacktestAnalyticsTabs";
+import { QuickTradeForm } from "@/components/QuickTradeForm";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
 import { ThemeBackground } from "@/components/ThemeBackground";
-import { Plus, Trash2, FileText, ArrowLeft } from "lucide-react";
+import { Plus, Trash2, FileText, ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { Link } from "react-router-dom";
-import { format } from "date-fns";
 
 const Backtesting = () => {
   const { backtests, createBacktest, deleteBacktest } = useBacktests();
   const [selectedBacktestId, setSelectedBacktestId] = useState<string>('');
   const { trades, createTrade, deleteTrade } = useBacktestTrades(selectedBacktestId);
-  
+  const [showFullForm, setShowFullForm] = useState(false);
   const [newSessionOpen, setNewSessionOpen] = useState(false);
   const [newSessionForm, setNewSessionForm] = useState({
     name: '',
@@ -45,44 +40,6 @@ const Backtesting = () => {
   };
 
   const selectedBacktest = backtests?.find(b => b.id === selectedBacktestId);
-
-  // Calculate equity curve data
-  const equityCurveData = useMemo(() => {
-    if (!trades || trades.length === 0) return [];
-    
-    const sortedTrades = [...trades]
-      .filter(t => t.exit_price && t.pnl !== null)
-      .sort((a, b) => new Date(a.trade_date).getTime() - new Date(b.trade_date).getTime());
-    
-    let runningBalance = 0;
-    return sortedTrades.map(trade => {
-      runningBalance += trade.pnl || 0;
-      return {
-        date: format(new Date(trade.trade_date), 'MMM dd'),
-        balance: runningBalance,
-        pnl: trade.pnl || 0,
-      };
-    });
-  }, [trades]);
-
-  // Convert backtest trades to format compatible with WinLossDistribution
-  const tradesForCharts = useMemo(() => {
-    if (!trades) return [];
-    return trades.map(trade => ({
-      ...trade,
-      id: trade.id,
-      user_id: trade.user_id,
-      entry_date: trade.trade_date,
-      exit_date: trade.trade_date,
-      exit_time: null,
-      entry_time: null,
-      instrument: trade.symbol,
-      position_type: trade.direction,
-      fees: 0,
-      created_at: trade.created_at,
-      updated_at: trade.updated_at,
-    }));
-  }, [trades]);
 
   return (
     <>
@@ -227,31 +184,39 @@ const Backtesting = () => {
                 </Card>
               )}
 
-              {trades && trades.length > 0 && (
-                <>
-                  <BacktestAnalytics trades={trades} />
-                  
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {equityCurveData.length > 0 && <EquityCurveChart data={equityCurveData} />}
-                    {tradesForCharts.length > 0 && <WinLossDistribution trades={tradesForCharts as any} />}
-                  </div>
+              {/* Quick Add Trade (compact inline form) */}
+              <QuickTradeForm
+                backtestId={selectedBacktestId}
+                onSubmit={(trade) => createTrade.mutate(trade)}
+              />
 
-                  {tradesForCharts.length > 0 && <PerformanceBreakdown trades={tradesForCharts as any} />}
-                  
-                  {trades && trades.length > 0 && <PerformanceHeatmap trades={trades} />}
-                  
-                  <InstrumentsSection trades={trades} />
-                </>
+              {/* Full Form Toggle */}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowFullForm(!showFullForm)}
+                className="gap-2"
+              >
+                {showFullForm ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                {showFullForm ? "Hide Detailed Form" : "Show Detailed Form"}
+              </Button>
+
+              {showFullForm && (
+                <div>
+                  <h3 className="text-xl font-semibold mb-4">Detailed Trade Entry</h3>
+                  <BacktestForm
+                    backtestId={selectedBacktestId}
+                    onSubmit={(trade) => createTrade.mutate(trade)}
+                  />
+                </div>
               )}
 
-              <div>
-                <h3 className="text-xl font-semibold mb-4">Add Backtest Trade</h3>
-                <BacktestForm
-                  backtestId={selectedBacktestId}
-                  onSubmit={(trade) => createTrade.mutate(trade)}
-                />
-              </div>
+              {/* Full Analytics Tabs (same as Advanced Analytics) */}
+              {trades && trades.length > 0 && (
+                <BacktestAnalyticsTabs trades={trades} />
+              )}
 
+              {/* Trade History Table */}
               <div>
                 <h3 className="text-xl font-semibold mb-4">Trade History</h3>
                 <BacktestTable
