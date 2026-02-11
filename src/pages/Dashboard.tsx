@@ -1,5 +1,6 @@
 import { useTrades } from "@/hooks/useTrades";
 import { calculatePortfolioMetrics, calculateTradeMetrics } from "@/utils/tradeCalculations";
+import { SidebarStateProvider, useSidebarState } from "@/hooks/useSidebarState";
 import { NotionSidebar } from "@/components/dashboard/NotionSidebar";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { KPIBlock } from "@/components/dashboard/KPIBlock";
@@ -13,13 +14,16 @@ import { MindsetRulesBlock } from "@/components/dashboard/MindsetRulesBlock";
 import { Skeleton } from "@/components/ui/skeleton";
 import { startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
 
-const Dashboard = () => {
+const DashboardContent = () => {
   const { trades, isLoading } = useTrades();
+  const { isCollapsed } = useSidebarState();
+
+  const sidebarWidth = isCollapsed ? "64px" : "256px";
 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex">
-        <div className="w-60 bg-card/80 border-r border-border/50" />
+        <div style={{ width: sidebarWidth }} className="bg-card/80 border-r border-border/50 shrink-0" />
         <div className="flex-1 p-8">
           <div className="max-w-7xl mx-auto space-y-6">
             <Skeleton className="h-24 w-full" />
@@ -38,7 +42,6 @@ const Dashboard = () => {
 
   const metrics = calculatePortfolioMetrics(trades);
 
-  // Calculate month P/L
   const now = new Date();
   const monthStart = startOfMonth(now);
   const monthEnd = endOfMonth(now);
@@ -53,7 +56,6 @@ const Dashboard = () => {
       return sum + tradeMetrics.pnlNet;
     }, 0);
 
-  // Calculate max drawdown (simplified)
   let maxDrawdown = 0;
   let peak = 0;
   let balance = 0;
@@ -69,28 +71,21 @@ const Dashboard = () => {
       if (drawdown > maxDrawdown) maxDrawdown = drawdown;
     });
 
-  // Calculate discipline score (based on grade distribution)
   const gradedTrades = trades.filter(t => t.trade_grade);
   const goodGrades = gradedTrades.filter(t => 
     t.trade_grade === "A+" || t.trade_grade === "A" || t.trade_grade === "B"
   ).length;
   const disciplineScore = gradedTrades.length > 0 
     ? Math.round((goodGrades / gradedTrades.length) * 10)
-    : 7; // Default score
+    : 7;
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Sidebar */}
       <NotionSidebar />
-
-      {/* Main Content */}
-      <main className="ml-[64px] md:ml-[256px] transition-all duration-300">
-        {/* Header */}
+      <main style={{ marginLeft: sidebarWidth }} className="transition-all duration-300">
         <DashboardHeader />
-
-        {/* Content Area */}
         <div className="p-6 max-w-7xl mx-auto">
-          {/* KPI Block */}
+          {/* ... keep existing code (KPI, focus, actions, sections) */}
           <section className="mb-6">
             <KPIBlock
               monthPnL={monthPnL}
@@ -99,48 +94,39 @@ const Dashboard = () => {
               maxDrawdown={maxDrawdown}
             />
           </section>
-
-          {/* Divider */}
           <div className="notion-divider" />
-
-          {/* Today Focus */}
           <section className="mb-6">
             <TodayFocusBlock />
           </section>
-
-          {/* Quick Actions */}
           <section className="mb-6">
             <QuickActionsBlock />
           </section>
-
-          {/* Divider */}
           <div className="notion-divider" />
-
-          {/* Two Column Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            {/* Left Column */}
             <div className="space-y-6">
               <DailyJournalSection />
               <TradingCalendarSection />
             </div>
-
-            {/* Right Column */}
             <div className="space-y-6">
               <TradesSection />
               <MindsetRulesBlock />
             </div>
           </div>
-
-          {/* Divider */}
           <div className="notion-divider" />
-
-          {/* Analytics Section - Full Width */}
           <section>
             <AnalyticsSection />
           </section>
         </div>
       </main>
     </div>
+  );
+};
+
+const Dashboard = () => {
+  return (
+    <SidebarStateProvider>
+      <DashboardContent />
+    </SidebarStateProvider>
   );
 };
 
