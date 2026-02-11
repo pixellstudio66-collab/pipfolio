@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSidebarState } from "@/hooks/useSidebarState";
 import { 
   LayoutDashboard, 
   BookOpen, 
@@ -29,7 +29,7 @@ interface NavItem {
 }
 
 export const NotionSidebar = () => {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const { isCollapsed, toggle } = useSidebarState();
   const location = useLocation();
   const { signOut } = useAuth();
 
@@ -182,7 +182,7 @@ export const NotionSidebar = () => {
       <Button
         variant="outline"
         size="icon"
-        onClick={() => setIsCollapsed(!isCollapsed)}
+        onClick={toggle}
         className="absolute -right-3 top-20 h-6 w-6 rounded-full border border-border/50 bg-card shadow-lg hover:bg-muted transition-all duration-200"
       >
         <motion.div
