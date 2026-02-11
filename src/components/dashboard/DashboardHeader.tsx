@@ -3,7 +3,7 @@ import { TrendingUp, Bell, Settings, Zap, Target, Command } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
-import { LiveMarketTicker } from "@/components/dashboard/LiveMarketTicker";
+
 import { Link } from "react-router-dom";
 
 export const DashboardHeader = () => {
@@ -36,8 +36,6 @@ export const DashboardHeader = () => {
             </div>
           </div>
           
-          {/* Center: Live Market Ticker */}
-          <LiveMarketTicker />
           
           {/* Right: Context Pills & Actions */}
           <div className="flex items-center gap-2 flex-shrink-0">
