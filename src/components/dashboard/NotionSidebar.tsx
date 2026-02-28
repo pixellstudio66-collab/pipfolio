@@ -14,7 +14,8 @@ import {
   ChevronLeft,
   ChevronRight,
   LogOut,
-  Sparkles
+  Sparkles,
+  Activity
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -43,6 +44,7 @@ export const NotionSidebar = () => {
     { icon: <Camera className="w-4 h-4" />, label: "Screenshot Library", href: "/gallery" },
     { icon: <Brain className="w-4 h-4" />, label: "Market Intelligence", href: "/ai-insights", badge: "AI" },
     { icon: <Sparkles className="w-4 h-4" />, label: "Trading Rules", href: "/trading-rules" },
+    { icon: <Activity className="w-4 h-4" />, label: "Market Screener", href: "/screener", badge: "LIVE" },
     { icon: <BarChart3 className="w-4 h-4" />, label: "Analytics", href: "/goals" },
     { icon: <Settings className="w-4 h-4" />, label: "Settings", href: "/themes" },
   ];
