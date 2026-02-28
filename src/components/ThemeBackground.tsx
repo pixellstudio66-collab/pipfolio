@@ -37,6 +37,11 @@ const themeVideos: Record<string, string> = {
   "theme-gradient-blue": "/themes/deep-blue.mp4",
 };
 
+const heroVideos: Record<string, string> = {
+  "hero-liquid-glass-1": "/themes/liquid-glass-1.webm",
+  "hero-liquid-glass-2": "/themes/liquid-glass-2.webm",
+};
+
 const heroImages: Record<string, string> = {
   "hero-mystic": "/themes/mystic-forest.jpg",
   "hero-horizon": "/themes/golden-horizon.jpg",
@@ -82,6 +87,10 @@ export function ThemeBackground() {
     const saved = localStorage.getItem("selected-shader");
     if (saved) {
       setSelectedShader(saved);
+    } else {
+      // Default theme
+      setSelectedShader("hero-liquid-glass-1");
+      localStorage.setItem("selected-shader", "hero-liquid-glass-1");
     }
     const savedParticles = localStorage.getItem("particles-enabled");
     if (savedParticles) {
@@ -110,6 +119,7 @@ export function ThemeBackground() {
   // Apply hero-theme class for glassmorphism on all shader/hero backgrounds
   useEffect(() => {
     const isHeroTheme = selectedShader?.startsWith("hero-");
+    const isHeroVideo = selectedShader ? !!heroVideos[selectedShader] : false;
     const isCirclesShader = selectedShader && circlesVariantMap[selectedShader];
     const isSolidTheme = selectedShader && solidThemes[selectedShader];
     const isShader = selectedShader === "dot-shader" || selectedShader === "warp-shader" || selectedShader === "falling-pattern" || selectedShader?.startsWith("canvas-trails");
@@ -207,6 +217,27 @@ export function ThemeBackground() {
   // Solid background themes (like AI Studio - no image needed)
   if (selectedShader && solidThemes[selectedShader]) {
     return null; // Theme is applied via CSS class, no background element needed
+  }
+
+  // Hero video backgrounds (liquid glass etc.)
+  if (selectedShader && heroVideos[selectedShader]) {
+    return (
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <video
+          key={selectedShader}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover opacity-70 transition-opacity duration-1000"
+          style={{ transform: "scale(1.05)" }}
+        >
+          <source src={heroVideos[selectedShader]} type="video/webm" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-black/60" />
+        {particlesEnabled && <ParticleEffect />}
+      </div>
+    );
   }
 
   // Hero image backgrounds
