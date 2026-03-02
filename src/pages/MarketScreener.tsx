@@ -21,6 +21,7 @@ import {
   StarOff,
   Filter,
 } from "lucide-react";
+import { AssetDetailPanel } from "@/components/screener/AssetDetailPanel";
 
 // --- Types ---
 interface MarketAsset {
@@ -82,7 +83,7 @@ function ScreenerContent() {
     return saved ? new Set(JSON.parse(saved)) : new Set();
   });
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
-
+  const [selectedAsset, setSelectedAsset] = useState<MarketAsset | null>(null);
   // Fetch crypto data from CoinGecko
   useEffect(() => {
     const fetchCrypto = async () => {
@@ -378,11 +379,12 @@ function ScreenerContent() {
                       ? ((asset.price - asset.low24h) / (asset.high24h - asset.low24h)) * 100
                       : 50;
 
-                    return (
-                      <tr
-                        key={asset.id}
-                        className="border-b border-border/10 hover:bg-muted/10 transition-colors group"
-                      >
+                      return (
+                        <tr
+                          key={asset.id}
+                          className="border-b border-border/10 hover:bg-muted/10 transition-colors group cursor-pointer"
+                          onClick={() => setSelectedAsset(asset)}
+                        >
                         {/* Favorite */}
                         <td className="px-3 py-2.5">
                           <button onClick={() => toggleFavorite(asset.id)} className="opacity-40 group-hover:opacity-100 transition-opacity">
@@ -461,8 +463,13 @@ function ScreenerContent() {
         </Card>
 
         <div className="mt-3 text-xs text-muted-foreground text-center">
-          Crypto data from CoinGecko • Forex data simulated • RSI calculated from 7d price history
+          Crypto data from CoinGecko • Forex data simulated • RSI calculated from 7d price history • Click any row for full chart
         </div>
+
+        {/* Detail Panel */}
+        {selectedAsset && (
+          <AssetDetailPanel asset={selectedAsset} onClose={() => setSelectedAsset(null)} />
+        )}
       </main>
     </div>
   );
