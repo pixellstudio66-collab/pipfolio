@@ -160,7 +160,8 @@ function ScreenerContent() {
     return `$${n.toLocaleString()}`;
   };
 
-  const fmtPrice = (n: number) => {
+  const fmtPrice = (n: number | null | undefined) => {
+    if (n == null) return "—";
     if (n >= 1000) return `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     if (n >= 1) return `$${n.toFixed(4)}`;
     return `$${n.toFixed(6)}`;
