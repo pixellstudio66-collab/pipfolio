@@ -22,6 +22,15 @@ import {
   Filter,
 } from "lucide-react";
 import { AssetDetailPanel } from "@/components/screener/AssetDetailPanel";
+import {
+  TickerTapeWidget,
+  StockHeatmapWidget,
+  CryptoHeatmapWidget,
+  ForexHeatmapWidget,
+  EconomicCalendarWidget,
+  MarketOverviewWidget,
+  TimelineWidget,
+} from "@/components/screener/TradingViewWidgets";
 
 // --- Types ---
 interface MarketAsset {
@@ -463,8 +472,36 @@ function ScreenerContent() {
           </div>
         </Card>
 
-        <div className="mt-3 text-xs text-muted-foreground text-center">
-          Crypto data from CoinGecko • Forex data simulated • RSI calculated from 7d price history • Click any row for full chart
+        {/* Ticker Tape */}
+        <div className="mt-6 rounded-xl overflow-hidden border border-border/30 bg-card/40 backdrop-blur">
+          <TickerTapeWidget />
+        </div>
+
+        {/* TradingView Widgets Grid */}
+        <div className="mt-6 space-y-6">
+          <div className="flex items-center gap-3">
+            <h2 className="text-lg font-bold">Market Intelligence</h2>
+            <Badge variant="outline" className="text-[9px]">TRADINGVIEW</Badge>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <StockHeatmapWidget />
+            <CryptoHeatmapWidget />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <ForexHeatmapWidget />
+            <EconomicCalendarWidget />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <MarketOverviewWidget />
+            <TimelineWidget />
+          </div>
+        </div>
+
+        <div className="mt-3 mb-8 text-xs text-muted-foreground text-center">
+          Crypto data from CoinGecko • Forex data simulated • RSI calculated from 7d price history • Widgets powered by TradingView
         </div>
 
         {/* Detail Panel */}
