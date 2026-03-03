@@ -163,6 +163,45 @@ export type Database = {
         }
         Relationships: []
       }
+      chart_layouts: {
+        Row: {
+          chart_interval: string
+          chart_theme: string
+          created_at: string
+          id: string
+          is_default: boolean
+          layout: string
+          name: string
+          panels: string[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          chart_interval?: string
+          chart_theme?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          layout?: string
+          name?: string
+          panels?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          chart_interval?: string
+          chart_theme?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          layout?: string
+          name?: string
+          panels?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       gallery_comments: {
         Row: {
           content: string

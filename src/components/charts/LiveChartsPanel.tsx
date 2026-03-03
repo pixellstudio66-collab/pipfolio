@@ -58,7 +58,7 @@ export const INSTRUMENT_MAP: Record<string, { tvSymbol: string; category: string
 
 const CATEGORIES = ["All", "Forex", "Crypto", "Indices", "Commodities"];
 
-export function TradingViewWidget({ symbol, height = 400 }: { symbol: string; height?: number }) {
+export function TradingViewWidget({ symbol, height = 400, theme = "dark", interval = "60" }: { symbol: string; height?: number; theme?: string; interval?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,15 +69,15 @@ export function TradingViewWidget({ symbol, height = 400 }: { symbol: string; he
     const iframe = document.createElement("iframe");
     const params = new URLSearchParams({
       symbol,
-      interval: "60",
+      interval: interval,
       timezone: "Etc/UTC",
-      theme: "dark",
+      theme: theme,
       style: "1",
       locale: "en",
       toolbar_bg: "rgba(0,0,0,0)",
       enable_publishing: "false",
       withdateranges: "true",
-      hide_side_toolbar: "false",  // KEY: Shows the drawing tools sidebar
+      hide_side_toolbar: "false",
       allow_symbol_change: "true",
       save_image: "true",
       details: "true",
@@ -90,7 +90,7 @@ export function TradingViewWidget({ symbol, height = 400 }: { symbol: string; he
       hide_volume: "false",
     });
 
-    iframe.src = `https://s.tradingview.com/widgetembed/?${params.toString()}#%7B%22frameElementId%22%3A%22tradingview_chart_${symbol.replace(/[^a-zA-Z0-9]/g, '')}%22%2C%22symbol%22%3A%22${encodeURIComponent(symbol)}%22%2C%22interval%22%3A%2260%22%2C%22hidetoptoolbar%22%3A%220%22%2C%22hidesidetoolbar%22%3A%220%22%2C%22symboledit%22%3A%221%22%2C%22saveimage%22%3A%221%22%2C%22toolbarbg%22%3A%22rgba(0%2C0%2C0%2C0)%22%2C%22studies%22%3A%22RSI%40tv-basicstudies%2CMACD%40tv-basicstudies%22%2C%22theme%22%3A%22dark%22%2C%22style%22%3A%221%22%2C%22timezone%22%3A%22Etc%2FUTC%22%2C%22withdateranges%22%3A%221%22%2C%22showpopupbutton%22%3A%221%22%2C%22studies_overrides%22%3A%22%7B%7D%22%2C%22overrides%22%3A%22%7B%7D%22%2C%22enabled_features%22%3A%22%5B%5D%22%2C%22disabled_features%22%3A%22%5B%5D%22%2C%22showpopupbutton%22%3A%221%22%2C%22locale%22%3A%22en%22%7D`;
+    iframe.src = `https://s.tradingview.com/widgetembed/?${params.toString()}#%7B%22frameElementId%22%3A%22tradingview_chart_${symbol.replace(/[^a-zA-Z0-9]/g, '')}%22%2C%22symbol%22%3A%22${encodeURIComponent(symbol)}%22%2C%22interval%22%3A%22${interval}%22%2C%22hidetoptoolbar%22%3A%220%22%2C%22hidesidetoolbar%22%3A%220%22%2C%22symboledit%22%3A%221%22%2C%22saveimage%22%3A%221%22%2C%22toolbarbg%22%3A%22rgba(0%2C0%2C0%2C0)%22%2C%22studies%22%3A%22RSI%40tv-basicstudies%2CMACD%40tv-basicstudies%22%2C%22theme%22%3A%22${theme}%22%2C%22style%22%3A%221%22%2C%22timezone%22%3A%22Etc%2FUTC%22%2C%22withdateranges%22%3A%221%22%2C%22showpopupbutton%22%3A%221%22%2C%22studies_overrides%22%3A%22%7B%7D%22%2C%22overrides%22%3A%22%7B%7D%22%2C%22enabled_features%22%3A%22%5B%5D%22%2C%22disabled_features%22%3A%22%5B%5D%22%2C%22showpopupbutton%22%3A%221%22%2C%22locale%22%3A%22en%22%7D`;
     iframe.style.width = "100%";
     iframe.style.height = `${height}px`;
     iframe.style.border = "none";
@@ -104,7 +104,7 @@ export function TradingViewWidget({ symbol, height = 400 }: { symbol: string; he
         containerRef.current.innerHTML = "";
       }
     };
-  }, [symbol, height]);
+  }, [symbol, height, theme, interval]);
 
   return (
     <div
