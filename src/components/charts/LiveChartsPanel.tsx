@@ -226,27 +226,28 @@ export function LiveChartsPanel() {
             const isFav = favorites.includes(name);
             const isActive = selectedInstrument === name;
             return (
-              <button
+              <div
                 key={name}
                 onClick={() => setSelectedInstrument(name)}
-                className={`group relative flex items-center gap-2 p-2.5 rounded-lg border text-left transition-all text-xs font-medium
+                className={`group relative flex items-center gap-2 p-2.5 rounded-lg border text-left transition-all text-xs font-medium cursor-pointer
                   ${isActive
                     ? "bg-primary/15 border-primary/50 text-primary shadow-sm"
                     : "bg-background/30 border-border/20 text-foreground/80 hover:bg-muted/50 hover:border-border/40"
                   }`}
               >
                 <span className="truncate flex-1">{name}</span>
-                <button
+                <span
+                  role="button"
                   onClick={(e) => { e.stopPropagation(); toggleFavorite(name); }}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+                  className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 cursor-pointer"
                 >
                   {isFav ? (
                     <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
                   ) : (
                     <StarOff className="w-3 h-3 text-muted-foreground" />
                   )}
-                </button>
-              </button>
+                </span>
+              </div>
             );
           })}
           {filteredInstruments.length === 0 && (
