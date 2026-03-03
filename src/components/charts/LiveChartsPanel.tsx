@@ -85,6 +85,27 @@ function TradingViewWidget({ symbol, height = 400 }: { symbol: string; height?: 
       hide_volume: false,
       support_host: "https://www.tradingview.com",
       backgroundColor: "rgba(0, 0, 0, 0)",
+      withdateranges: true,
+      details: true,
+      hotlist: true,
+      show_popup_button: true,
+      popup_width: "1000",
+      popup_height: "650",
+      studies: [
+        "STD;RSI",
+        "STD;MACD",
+        "STD;Bollinger_Bands",
+        "STD;EMA",
+      ],
+      enabled_features: [
+        "header_chart_type",
+        "header_indicators",
+        "header_compare",
+        "header_undo_redo",
+        "header_screenshot",
+        "header_fullscreen_button",
+        "drawing_templates",
+      ],
     });
 
     const wrapper = document.createElement("div");
