@@ -27,6 +27,7 @@ import TradingRules from "./pages/TradingRules";
 import NotFound from "./pages/NotFound";
 import AdvancedAnalytics from "./pages/AdvancedAnalytics";
 import MarketScreener from "./pages/MarketScreener";
+import Charts from "./pages/Charts";
 
 const queryClient = new QueryClient();
 
@@ -56,6 +57,7 @@ function AppRoutes() {
         <Route path="/trading-rules" element={<ProtectedRoute><TradingRules /></ProtectedRoute>} />
         <Route path="/analytics" element={<ProtectedRoute><AdvancedAnalytics /></ProtectedRoute>} />
         <Route path="/screener" element={<ProtectedRoute><MarketScreener /></ProtectedRoute>} />
+        <Route path="/charts" element={<ProtectedRoute><Charts /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>
