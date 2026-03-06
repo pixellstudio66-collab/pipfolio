@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
   ArrowLeft, Plus, X, Search, Columns2, Columns3, Square, Grid2X2,
-  Settings, Save, FolderOpen, Trash2, Sun, Moon, Star
+  Settings, Save, FolderOpen, Trash2, Sun, Moon, Star, CandlestickChart
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { TradingViewWidget, INSTRUMENT_MAP } from "@/components/charts/LiveChartsPanel";
@@ -17,6 +17,7 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
+import { ChartSettingsDialog, DEFAULT_CHART_SETTINGS, type ChartSettings } from "@/components/charts/ChartSettingsDialog";
 
 type Layout = "1" | "2h" | "2v" | "3" | "4";
 
@@ -50,6 +51,13 @@ export default function Charts() {
   const [chartTheme, setChartTheme] = useState<"dark" | "light">("dark");
   const [chartInterval, setChartInterval] = useState("60");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [chartSettingsOpen, setChartSettingsOpen] = useState(false);
+  const [chartSettings, setChartSettings] = useState<ChartSettings>(() => {
+    try {
+      const saved = localStorage.getItem("chart-settings");
+      return saved ? { ...DEFAULT_CHART_SETTINGS, ...JSON.parse(saved) } : DEFAULT_CHART_SETTINGS;
+    } catch { return DEFAULT_CHART_SETTINGS; }
+  });
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
   const [saveAsDefault, setSaveAsDefault] = useState(false);
@@ -218,6 +226,11 @@ export default function Charts() {
           </DropdownMenuContent>
         </DropdownMenu>
 
+        {/* Chart Settings */}
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setChartSettingsOpen(true)} title="Chart Settings">
+          <CandlestickChart className="w-4 h-4" />
+        </Button>
+
         {/* Settings */}
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSettingsOpen(!settingsOpen)} title="Settings">
           <Settings className="w-4 h-4" />
@@ -316,7 +329,7 @@ export default function Charts() {
         {panels.map((sym, i) => {
           const name = Object.entries(INSTRUMENT_MAP).find(([, d]) => d.tvSymbol === sym)?.[0] || sym;
           return (
-            <div key={`${sym}-${i}-${chartTheme}-${chartInterval}`} className={`relative min-h-0 flex flex-col overflow-hidden ${chartTheme === "light" ? "bg-white" : "bg-card/50"}`}>
+            <div key={`${sym}-${i}-${chartTheme}-${chartInterval}-${chartSettings.chartStyle}`} className={`relative min-h-0 flex flex-col overflow-hidden ${chartTheme === "light" ? "bg-white" : "bg-card/50"}`}>
               <div className={`flex items-center justify-between px-2 py-1 border-b shrink-0 ${chartTheme === "light" ? "border-gray-100" : "border-border/20"}`}>
                 <button
                   className="text-[11px] font-semibold opacity-80 hover:text-primary transition-colors"
@@ -340,6 +353,16 @@ export default function Charts() {
                   }
                   theme={chartTheme}
                   interval={chartInterval}
+                  chartStyle={
+                    chartSettings.chartStyle === "candles" ? "1"
+                    : chartSettings.chartStyle === "bars" ? "0"
+                    : chartSettings.chartStyle === "hollow" ? "9"
+                    : chartSettings.chartStyle === "heikinashi" ? "8"
+                    : chartSettings.chartStyle === "line" ? "2"
+                    : chartSettings.chartStyle === "area" ? "3"
+                    : chartSettings.chartStyle === "baseline" ? "10"
+                    : "1"
+                  }
                 />
               </div>
             </div>
@@ -377,6 +400,17 @@ export default function Charts() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Chart Settings Dialog */}
+      <ChartSettingsDialog
+        open={chartSettingsOpen}
+        onOpenChange={setChartSettingsOpen}
+        settings={chartSettings}
+        onApply={(s) => {
+          setChartSettings(s);
+          localStorage.setItem("chart-settings", JSON.stringify(s));
+        }}
+      />
     </div>
   );
 }
