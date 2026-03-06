@@ -43,6 +43,8 @@ const heroThemes = [
   { id: "hero-anime-city-green", label: "Anime City Green", preview: "/themes/anime-city-green.jpg" },
   { id: "hero-anime-tokyo", label: "Anime Tokyo Sunset", preview: "/themes/anime-tokyo-sunset.jpg" },
   { id: "hero-anime-street", label: "Anime Street", preview: "/themes/anime-street.jpg" },
+  { id: "hero-liquid-glass-3", label: "Liquid Glass III", preview: null, description: "Vibrant gradient animation", isVideo: "/themes/liquid-glass-3.webm" },
+  { id: "hero-liquid-glass-4", label: "Liquid Glass IV", preview: null, description: "Flowing color gradient", isVideo: "/themes/liquid-glass-4.webm" },
 ];
 
 export default function Themes() {

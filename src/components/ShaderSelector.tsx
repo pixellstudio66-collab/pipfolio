@@ -54,6 +54,8 @@ const heroBackgrounds = [
   { id: "hero-anime-city-green", label: "🌳 Anime City Green", icon: "🌳" },
   { id: "hero-anime-tokyo", label: "🗼 Anime Tokyo Sunset", icon: "🗼" },
   { id: "hero-anime-street", label: "🚶 Anime Street", icon: "🚶" },
+  { id: "hero-liquid-glass-3", label: "🌈 Liquid Glass III", icon: "🌈" },
+  { id: "hero-liquid-glass-4", label: "💎 Liquid Glass IV", icon: "💎" },
 ];
 
 export function ShaderSelector() {
