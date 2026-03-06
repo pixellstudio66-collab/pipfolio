@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
   ArrowLeft, Plus, X, Search, Columns2, Columns3, Square, Grid2X2,
-  Settings, Save, FolderOpen, Trash2, Sun, Moon, Star
+  Settings, Save, FolderOpen, Trash2, Sun, Moon, Star, CandlestickChart
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { TradingViewWidget, INSTRUMENT_MAP } from "@/components/charts/LiveChartsPanel";
@@ -17,6 +17,7 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
+import { ChartSettingsDialog, DEFAULT_CHART_SETTINGS, type ChartSettings } from "@/components/charts/ChartSettingsDialog";
 
 type Layout = "1" | "2h" | "2v" | "3" | "4";
 
@@ -50,6 +51,13 @@ export default function Charts() {
   const [chartTheme, setChartTheme] = useState<"dark" | "light">("dark");
   const [chartInterval, setChartInterval] = useState("60");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [chartSettingsOpen, setChartSettingsOpen] = useState(false);
+  const [chartSettings, setChartSettings] = useState<ChartSettings>(() => {
+    try {
+      const saved = localStorage.getItem("chart-settings");
+      return saved ? { ...DEFAULT_CHART_SETTINGS, ...JSON.parse(saved) } : DEFAULT_CHART_SETTINGS;
+    } catch { return DEFAULT_CHART_SETTINGS; }
+  });
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
   const [saveAsDefault, setSaveAsDefault] = useState(false);
