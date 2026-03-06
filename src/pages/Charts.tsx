@@ -226,6 +226,11 @@ export default function Charts() {
           </DropdownMenuContent>
         </DropdownMenu>
 
+        {/* Chart Settings */}
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setChartSettingsOpen(true)} title="Chart Settings">
+          <CandlestickChart className="w-4 h-4" />
+        </Button>
+
         {/* Settings */}
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSettingsOpen(!settingsOpen)} title="Settings">
           <Settings className="w-4 h-4" />
