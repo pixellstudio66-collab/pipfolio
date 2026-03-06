@@ -390,6 +390,17 @@ export default function Charts() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Chart Settings Dialog */}
+      <ChartSettingsDialog
+        open={chartSettingsOpen}
+        onOpenChange={setChartSettingsOpen}
+        settings={chartSettings}
+        onApply={(s) => {
+          setChartSettings(s);
+          localStorage.setItem("chart-settings", JSON.stringify(s));
+        }}
+      />
     </div>
   );
 }
