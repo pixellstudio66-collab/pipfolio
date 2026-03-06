@@ -40,6 +40,8 @@ const themeVideos: Record<string, string> = {
 const heroVideos: Record<string, string> = {
   "hero-liquid-glass-1": "/themes/liquid-glass-1.webm",
   "hero-liquid-glass-2": "/themes/liquid-glass-2.webm",
+  "hero-liquid-glass-3": "/themes/liquid-glass-3.webm",
+  "hero-liquid-glass-4": "/themes/liquid-glass-4.webm",
 };
 
 const heroImages: Record<string, string> = {
