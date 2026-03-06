@@ -58,7 +58,7 @@ export const INSTRUMENT_MAP: Record<string, { tvSymbol: string; category: string
 
 const CATEGORIES = ["All", "Forex", "Crypto", "Indices", "Commodities"];
 
-export function TradingViewWidget({ symbol, height = 400, theme = "dark", interval = "60" }: { symbol: string; height?: number; theme?: string; interval?: string }) {
+export function TradingViewWidget({ symbol, height = 400, theme = "dark", interval = "60", chartStyle = "1" }: { symbol: string; height?: number; theme?: string; interval?: string; chartStyle?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -72,7 +72,7 @@ export function TradingViewWidget({ symbol, height = 400, theme = "dark", interv
       interval: interval,
       timezone: "Etc/UTC",
       theme: theme,
-      style: "1",
+      style: chartStyle,
       locale: "en",
       toolbar_bg: "rgba(0,0,0,0)",
       enable_publishing: "false",
@@ -104,7 +104,7 @@ export function TradingViewWidget({ symbol, height = 400, theme = "dark", interv
         containerRef.current.innerHTML = "";
       }
     };
-  }, [symbol, height, theme, interval]);
+  }, [symbol, height, theme, interval, chartStyle]);
 
   return (
     <div
