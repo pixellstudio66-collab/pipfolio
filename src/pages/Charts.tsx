@@ -329,7 +329,7 @@ export default function Charts() {
         {panels.map((sym, i) => {
           const name = Object.entries(INSTRUMENT_MAP).find(([, d]) => d.tvSymbol === sym)?.[0] || sym;
           return (
-            <div key={`${sym}-${i}-${chartTheme}-${chartInterval}`} className={`relative min-h-0 flex flex-col overflow-hidden ${chartTheme === "light" ? "bg-white" : "bg-card/50"}`}>
+            <div key={`${sym}-${i}-${chartTheme}-${chartInterval}-${chartSettings.chartStyle}`} className={`relative min-h-0 flex flex-col overflow-hidden ${chartTheme === "light" ? "bg-white" : "bg-card/50"}`}>
               <div className={`flex items-center justify-between px-2 py-1 border-b shrink-0 ${chartTheme === "light" ? "border-gray-100" : "border-border/20"}`}>
                 <button
                   className="text-[11px] font-semibold opacity-80 hover:text-primary transition-colors"
@@ -353,6 +353,16 @@ export default function Charts() {
                   }
                   theme={chartTheme}
                   interval={chartInterval}
+                  chartStyle={
+                    chartSettings.chartStyle === "candles" ? "1"
+                    : chartSettings.chartStyle === "bars" ? "0"
+                    : chartSettings.chartStyle === "hollow" ? "9"
+                    : chartSettings.chartStyle === "heikinashi" ? "8"
+                    : chartSettings.chartStyle === "line" ? "2"
+                    : chartSettings.chartStyle === "area" ? "3"
+                    : chartSettings.chartStyle === "baseline" ? "10"
+                    : "1"
+                  }
                 />
               </div>
             </div>
