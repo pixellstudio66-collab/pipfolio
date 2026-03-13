@@ -59,6 +59,7 @@ function AppRoutes() {
         <Route path="/analytics" element={<ProtectedRoute><AdvancedAnalytics /></ProtectedRoute>} />
         <Route path="/screener" element={<ProtectedRoute><MarketScreener /></ProtectedRoute>} />
         <Route path="/charts" element={<ProtectedRoute><Charts /></ProtectedRoute>} />
+        <Route path="/import" element={<ProtectedRoute><TradeImporter /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>
