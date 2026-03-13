@@ -48,7 +48,7 @@ export const NotionSidebar = () => {
     { icon: <Sparkles className="w-4 h-4" />, label: "Trading Rules", href: "/trading-rules" },
     { icon: <Activity className="w-4 h-4" />, label: "Market Screener", href: "/screener", badge: "LIVE" },
     { icon: <LineChart className="w-4 h-4" />, label: "Charts", href: "/charts", badge: "NEW" },
-    { icon: <Import className="w-4 h-4" />, label: "Trade Importer", href: "/import", badge: "NEW" },
+    { icon: <FileUp className="w-4 h-4" />, label: "Trade Importer", href: "/import", badge: "NEW" },
     { icon: <BarChart3 className="w-4 h-4" />, label: "Analytics", href: "/goals" },
     { icon: <Settings className="w-4 h-4" />, label: "Settings", href: "/themes" },
   ];
