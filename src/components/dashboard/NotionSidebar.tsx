@@ -16,7 +16,8 @@ import {
   LogOut,
   Sparkles,
   Activity,
-  LineChart
+    LineChart,
+    Import
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
