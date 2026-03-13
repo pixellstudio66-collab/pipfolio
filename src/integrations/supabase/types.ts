@@ -163,6 +163,57 @@ export type Database = {
         }
         Relationships: []
       }
+      broker_accounts: {
+        Row: {
+          account_name: string
+          account_type: string
+          broker_name: string | null
+          created_at: string
+          currency: string | null
+          id: string
+          is_active: boolean | null
+          last_sync_at: string | null
+          login_id: string | null
+          platform: string
+          server_name: string | null
+          total_trades_imported: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_name: string
+          account_type?: string
+          broker_name?: string | null
+          created_at?: string
+          currency?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_sync_at?: string | null
+          login_id?: string | null
+          platform?: string
+          server_name?: string | null
+          total_trades_imported?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_name?: string
+          account_type?: string
+          broker_name?: string | null
+          created_at?: string
+          currency?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_sync_at?: string | null
+          login_id?: string | null
+          platform?: string
+          server_name?: string | null
+          total_trades_imported?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       chart_layouts: {
         Row: {
           chart_interval: string
@@ -533,6 +584,8 @@ export type Database = {
       }
       trades: {
         Row: {
+          broker_account_id: string | null
+          commission: number | null
           created_at: string
           emotion_tag: string | null
           entry_date: string
@@ -545,6 +598,7 @@ export type Database = {
           id: string
           instrument: string
           lessons_learned: string | null
+          magic_number: string | null
           market_condition: string | null
           mistake_tags: string[] | null
           notes: string | null
@@ -555,15 +609,20 @@ export type Database = {
           screenshot_before: string | null
           session_tag: string | null
           setup_description: string | null
+          source: string | null
           stop_loss: number | null
           strategy_tag: string | null
+          swap: number | null
           target: number | null
+          trade_duration_minutes: number | null
           trade_grade: string | null
           trade_quality_rating: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          broker_account_id?: string | null
+          commission?: number | null
           created_at?: string
           emotion_tag?: string | null
           entry_date: string
@@ -576,6 +635,7 @@ export type Database = {
           id?: string
           instrument: string
           lessons_learned?: string | null
+          magic_number?: string | null
           market_condition?: string | null
           mistake_tags?: string[] | null
           notes?: string | null
@@ -586,15 +646,20 @@ export type Database = {
           screenshot_before?: string | null
           session_tag?: string | null
           setup_description?: string | null
+          source?: string | null
           stop_loss?: number | null
           strategy_tag?: string | null
+          swap?: number | null
           target?: number | null
+          trade_duration_minutes?: number | null
           trade_grade?: string | null
           trade_quality_rating?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          broker_account_id?: string | null
+          commission?: number | null
           created_at?: string
           emotion_tag?: string | null
           entry_date?: string
@@ -607,6 +672,7 @@ export type Database = {
           id?: string
           instrument?: string
           lessons_learned?: string | null
+          magic_number?: string | null
           market_condition?: string | null
           mistake_tags?: string[] | null
           notes?: string | null
@@ -617,15 +683,26 @@ export type Database = {
           screenshot_before?: string | null
           session_tag?: string | null
           setup_description?: string | null
+          source?: string | null
           stop_loss?: number | null
           strategy_tag?: string | null
+          swap?: number | null
           target?: number | null
+          trade_duration_minutes?: number | null
           trade_grade?: string | null
           trade_quality_rating?: number | null
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "trades_broker_account_id_fkey"
+            columns: ["broker_account_id"]
+            isOneToOne: false
+            referencedRelation: "broker_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
