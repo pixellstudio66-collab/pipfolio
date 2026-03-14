@@ -29,6 +29,7 @@ import AdvancedAnalytics from "./pages/AdvancedAnalytics";
 import MarketScreener from "./pages/MarketScreener";
 import Charts from "./pages/Charts";
 import TradeImporter from "./pages/TradeImporter";
+import StatsCenter from "./pages/StatsCenter";
 
 const queryClient = new QueryClient();
 
