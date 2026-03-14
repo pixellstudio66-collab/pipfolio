@@ -17,7 +17,8 @@ import {
   Sparkles,
   Activity,
     LineChart,
-    FileUp
+    FileUp,
+    PieChart
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -49,6 +50,7 @@ export const NotionSidebar = () => {
     { icon: <Activity className="w-4 h-4" />, label: "Market Screener", href: "/screener", badge: "LIVE" },
     { icon: <LineChart className="w-4 h-4" />, label: "Charts", href: "/charts", badge: "NEW" },
     { icon: <FileUp className="w-4 h-4" />, label: "Trade Importer", href: "/import", badge: "NEW" },
+    { icon: <PieChart className="w-4 h-4" />, label: "Stats Center", href: "/stats", badge: "AI" },
     { icon: <BarChart3 className="w-4 h-4" />, label: "Analytics", href: "/goals" },
     { icon: <Settings className="w-4 h-4" />, label: "Settings", href: "/themes" },
   ];
