@@ -17,7 +17,8 @@ import {
   Sparkles,
   Activity,
     LineChart,
-    FileUp
+    FileUp,
+    PieChart
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
