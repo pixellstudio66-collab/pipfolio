@@ -1,8 +1,17 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Sparkles, TrendingUp, Brain, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Sparkles, TrendingUp, Brain, Trash2, Shield, Target, Zap, RefreshCw } from "lucide-react";
 import { useAIInsights } from "@/hooks/useAIInsights";
 import { format } from "date-fns";
+
+const ANALYSIS_TYPES = [
+  { type: "full_swarm", label: "🤖 Full Swarm Analysis", desc: "All 4 agents: Patterns + Psychology + Strategy + Coaching", icon: Zap, color: "bg-primary/10 border-primary/30 hover:border-primary/50" },
+  { type: "pattern_detection", label: "🔍 Pattern Detection", desc: "Find winning & losing patterns in your data", icon: TrendingUp, color: "bg-blue-500/10 border-blue-500/30 hover:border-blue-500/50" },
+  { type: "psychology_analysis", label: "🧠 Psychology Analysis", desc: "Detect revenge trading, FOMO, overtrading", icon: Brain, color: "bg-purple-500/10 border-purple-500/30 hover:border-purple-500/50" },
+  { type: "strategy_grading", label: "📈 Strategy Grading", desc: "Grade each strategy A+ to F with recommendations", icon: Target, color: "bg-green-500/10 border-green-500/30 hover:border-green-500/50" },
+  { type: "performance_analysis", label: "📊 Deep Performance", desc: "Consistency, risk mgmt, execution quality", icon: Shield, color: "bg-orange-500/10 border-orange-500/30 hover:border-orange-500/50" },
+];
 
 export const AIInsightsPanel = () => {
   const { insights, isLoading, generateInsight, deleteInsight } = useAIInsights();
@@ -13,41 +22,36 @@ export const AIInsightsPanel = () => {
 
   return (
     <div className="space-y-4">
-      <Card className="p-6">
+      <Card className="p-6 bg-card/60 backdrop-blur-xl border-border/40">
         <div className="flex items-center gap-2 mb-4">
           <Brain className="h-5 w-5 text-primary" />
-          <h3 className="text-lg font-semibold">AI-Powered Analysis</h3>
+          <h3 className="text-lg font-semibold">Multi-Agent AI Swarm</h3>
+          <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary">4 Agents</Badge>
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-3">
-          <Button
-            onClick={() => handleGenerateAnalysis("weekly_summary")}
-            disabled={generateInsight.isPending}
-            variant="outline"
-            className="w-full"
-          >
-            <Sparkles className="h-4 w-4 mr-2" />
-            Weekly Summary
-          </Button>
-          <Button
-            onClick={() => handleGenerateAnalysis("pattern_detection")}
-            disabled={generateInsight.isPending}
-            variant="outline"
-            className="w-full"
-          >
-            <TrendingUp className="h-4 w-4 mr-2" />
-            Pattern Detection
-          </Button>
-          <Button
-            onClick={() => handleGenerateAnalysis("performance_analysis")}
-            disabled={generateInsight.isPending}
-            variant="outline"
-            className="w-full"
-          >
-            <Brain className="h-4 w-4 mr-2" />
-            Deep Analysis
-          </Button>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {ANALYSIS_TYPES.map(({ type, label, desc, icon: Icon, color }) => (
+            <button
+              key={type}
+              onClick={() => handleGenerateAnalysis(type)}
+              disabled={generateInsight.isPending}
+              className={`text-left p-4 rounded-xl border transition-all ${color} disabled:opacity-50`}
+            >
+              <div className="flex items-center gap-2 mb-1">
+                <Icon className="w-4 h-4" />
+                <span className="text-sm font-semibold">{label}</span>
+              </div>
+              <p className="text-xs text-muted-foreground">{desc}</p>
+            </button>
+          ))}
         </div>
+
+        {generateInsight.isPending && (
+          <div className="flex items-center gap-2 mt-4 p-3 rounded-lg bg-primary/5 border border-primary/20">
+            <RefreshCw className="w-4 h-4 animate-spin text-primary" />
+            <span className="text-sm text-primary">AI agents are analyzing your trades...</span>
+          </div>
+        )}
       </Card>
 
       {isLoading ? (
@@ -55,18 +59,23 @@ export const AIInsightsPanel = () => {
           <p className="text-muted-foreground">Loading insights...</p>
         </Card>
       ) : insights.length === 0 ? (
-        <Card className="p-6 text-center">
+        <Card className="p-6 text-center bg-card/60">
           <Sparkles className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
           <p className="text-muted-foreground">
-            No AI insights yet. Generate your first analysis above!
+            No AI insights yet. Run your first swarm analysis above!
           </p>
         </Card>
       ) : (
         insights.map((insight) => (
-          <Card key={insight.id} className="p-6">
+          <Card key={insight.id} className="p-6 bg-card/60 backdrop-blur-xl border-border/40">
             <div className="flex items-start justify-between mb-3">
               <div>
-                <h4 className="font-semibold capitalize">
+                <h4 className="font-semibold capitalize flex items-center gap-2">
+                  {insight.insight_type === "full_swarm" && "🤖"}
+                  {insight.insight_type === "pattern_detection" && "🔍"}
+                  {insight.insight_type === "psychology_analysis" && "🧠"}
+                  {insight.insight_type === "strategy_grading" && "📈"}
+                  {insight.insight_type === "performance_analysis" && "📊"}
                   {insight.insight_type.replace(/_/g, " ")}
                 </h4>
                 <p className="text-xs text-muted-foreground">
@@ -82,7 +91,7 @@ export const AIInsightsPanel = () => {
               </Button>
             </div>
             <div className="prose prose-sm dark:prose-invert max-w-none">
-              <p className="whitespace-pre-wrap">{insight.content}</p>
+              <div className="whitespace-pre-wrap">{insight.content}</div>
             </div>
           </Card>
         ))
