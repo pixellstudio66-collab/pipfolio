@@ -28,7 +28,6 @@ const shaders = [
 
 const heroBackgrounds = [
   { id: "hero-mystic", label: "🌸 Mystic Forest", icon: "🌸" },
-  { id: "hero-mystic", label: "🌸 Mystic Forest", icon: "🌸" },
   { id: "hero-horizon", label: "🌅 Golden Horizon", icon: "🌅" },
   { id: "hero-meadow", label: "🌷 Pink Meadow", icon: "🌷" },
   { id: "hero-moonlit", label: "🌙 Moonlit Jungle", icon: "🌙" },
