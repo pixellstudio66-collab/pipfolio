@@ -28,14 +28,7 @@ const circlesVariantMap: Record<string, CircleVariant> = {
   "circles-blue": "senary",
 };
 
-const themeVideos: Record<string, string> = {
-  "theme-starfall": "/themes/fuji-starfall.mov",
-  "theme-forest": "/themes/purple-forest.mov",
-  "theme-abstract": "/themes/abstract-waves.mp4",
-  "theme-cosmic": "/themes/cosmic-flow.mp4",
-  "theme-purple": "/themes/purple-gradient.mp4",
-  "theme-gradient-blue": "/themes/deep-blue.mp4",
-};
+const themeVideos: Record<string, string> = {};
 
 const heroVideos: Record<string, string> = {
   "hero-liquid-glass-1": "/themes/liquid-glass-1.webm",
@@ -74,9 +67,7 @@ const heroImages: Record<string, string> = {
 };
 
 // Special solid background themes (no image)
-const solidThemes: Record<string, boolean> = {
-  "hero-ai-studio": true,
-};
+const solidThemes: Record<string, boolean> = {};
 
 export function ThemeBackground() {
   const { theme } = useTheme();
@@ -127,13 +118,9 @@ export function ThemeBackground() {
     const isShader = selectedShader === "dot-shader" || selectedShader === "warp-shader" || selectedShader === "falling-pattern" || selectedShader?.startsWith("canvas-trails");
     
     // Remove all theme classes first
-    document.documentElement.classList.remove("hero-theme", "theme-ai-studio", "shader-active");
+    document.documentElement.classList.remove("hero-theme", "shader-active");
     
-    if (isSolidTheme) {
-      if (selectedShader === "hero-ai-studio") {
-        document.documentElement.classList.add("theme-ai-studio");
-      }
-    } else if (isHeroTheme || isCirclesShader || isShader) {
+    if (isHeroTheme || isCirclesShader || isShader) {
       // Apply glassmorphism for ALL shader types
       document.documentElement.classList.add("hero-theme");
       if (isShader) {
@@ -142,7 +129,7 @@ export function ThemeBackground() {
     }
     
     return () => {
-      document.documentElement.classList.remove("hero-theme", "theme-ai-studio", "shader-active");
+      document.documentElement.classList.remove("hero-theme", "shader-active");
     };
   }, [selectedShader]);
 
