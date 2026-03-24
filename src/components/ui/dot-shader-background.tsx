@@ -120,12 +120,6 @@ function Scene() {
           bgColor: '#F4F5F5',
           dotOpacity: 0.15
         }
-      case 'theme-dot-shader':
-        return {
-          dotColor: '#FFFFFF',
-          bgColor: '#0a0a0a',
-          dotOpacity: 0.08
-        }
       default:
         return {
           dotColor: '#FFFFFF',

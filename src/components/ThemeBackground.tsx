@@ -118,13 +118,9 @@ export function ThemeBackground() {
     const isShader = selectedShader === "dot-shader" || selectedShader === "warp-shader" || selectedShader === "falling-pattern" || selectedShader?.startsWith("canvas-trails");
     
     // Remove all theme classes first
-    document.documentElement.classList.remove("hero-theme", "theme-ai-studio", "shader-active");
+    document.documentElement.classList.remove("hero-theme", "shader-active");
     
-    if (isSolidTheme) {
-      if (selectedShader === "hero-ai-studio") {
-        document.documentElement.classList.add("theme-ai-studio");
-      }
-    } else if (isHeroTheme || isCirclesShader || isShader) {
+    if (isHeroTheme || isCirclesShader || isShader) {
       // Apply glassmorphism for ALL shader types
       document.documentElement.classList.add("hero-theme");
       if (isShader) {
@@ -133,7 +129,7 @@ export function ThemeBackground() {
     }
     
     return () => {
-      document.documentElement.classList.remove("hero-theme", "theme-ai-studio", "shader-active");
+      document.documentElement.classList.remove("hero-theme", "shader-active");
     };
   }, [selectedShader]);
 
