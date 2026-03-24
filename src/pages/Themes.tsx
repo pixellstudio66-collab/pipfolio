@@ -16,7 +16,7 @@ const shaderEffects = [
 const heroThemes = [
   { id: "hero-liquid-glass-1", label: "Liquid Glass", preview: null, description: "Animated gradient liquid glass", isVideo: "/themes/liquid-glass-1.webm" },
   { id: "hero-liquid-glass-2", label: "Liquid Glass II", preview: null, description: "Flowing gradient animation", isVideo: "/themes/liquid-glass-2.webm" },
-  { id: "hero-ai-studio", label: "AI Studio", preview: null, description: "Google AI Studio inspired dark theme" },
+  { id: "hero-mystic", label: "Mystic Forest", preview: "/themes/mystic-forest.jpg" },
   { id: "hero-mystic", label: "Mystic Forest", preview: "/themes/mystic-forest.jpg" },
   { id: "hero-horizon", label: "Golden Horizon", preview: "/themes/golden-horizon.jpg" },
   { id: "hero-meadow", label: "Pink Meadow", preview: "/themes/pink-meadow.jpg" },

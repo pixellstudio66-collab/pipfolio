@@ -27,7 +27,7 @@ const shaders = [
 ];
 
 const heroBackgrounds = [
-  { id: "hero-ai-studio", label: "🤖 AI Studio", icon: "🤖" },
+  { id: "hero-mystic", label: "🌸 Mystic Forest", icon: "🌸" },
   { id: "hero-mystic", label: "🌸 Mystic Forest", icon: "🌸" },
   { id: "hero-horizon", label: "🌅 Golden Horizon", icon: "🌅" },
   { id: "hero-meadow", label: "🌷 Pink Meadow", icon: "🌷" },
