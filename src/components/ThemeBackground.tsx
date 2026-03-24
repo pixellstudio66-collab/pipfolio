@@ -67,9 +67,7 @@ const heroImages: Record<string, string> = {
 };
 
 // Special solid background themes (no image)
-const solidThemes: Record<string, boolean> = {
-  "hero-ai-studio": true,
-};
+const solidThemes: Record<string, boolean> = {};
 
 export function ThemeBackground() {
   const { theme } = useTheme();
