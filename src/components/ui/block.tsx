@@ -218,7 +218,7 @@ export function CalloutBlock({
 }: CalloutBlockProps) {
   const variantStyles = {
     default: "bg-muted/30 border-muted-foreground/20",
-    info: "bg-blue-500/10 border-blue-500/30",
+    info: "bg-primary/10 border-primary/30",
     warning: "bg-amber-500/10 border-amber-500/30",
     success: "bg-emerald-500/10 border-emerald-500/30",
     danger: "bg-red-500/10 border-red-500/30",

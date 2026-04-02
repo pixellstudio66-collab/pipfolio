@@ -7,10 +7,10 @@ import { format } from "date-fns";
 
 const ANALYSIS_TYPES = [
   { type: "full_swarm", label: "🤖 Full Swarm Analysis", desc: "All 4 agents: Patterns + Psychology + Strategy + Coaching", icon: Zap, color: "bg-primary/10 border-primary/30 hover:border-primary/50" },
-  { type: "pattern_detection", label: "🔍 Pattern Detection", desc: "Find winning & losing patterns in your data", icon: TrendingUp, color: "bg-blue-500/10 border-blue-500/30 hover:border-blue-500/50" },
-  { type: "psychology_analysis", label: "🧠 Psychology Analysis", desc: "Detect revenge trading, FOMO, overtrading", icon: Brain, color: "bg-purple-500/10 border-purple-500/30 hover:border-purple-500/50" },
+  { type: "pattern_detection", label: "🔍 Pattern Detection", desc: "Find winning & losing patterns in your data", icon: TrendingUp, color: "bg-primary/10 border-primary/30 hover:border-primary/50" },
+  { type: "psychology_analysis", label: "🧠 Psychology Analysis", desc: "Detect revenge trading, FOMO, overtrading", icon: Brain, color: "bg-muted border-muted-foreground/30 hover:border-muted-foreground/50" },
   { type: "strategy_grading", label: "📈 Strategy Grading", desc: "Grade each strategy A+ to F with recommendations", icon: Target, color: "bg-green-500/10 border-green-500/30 hover:border-green-500/50" },
-  { type: "performance_analysis", label: "📊 Deep Performance", desc: "Consistency, risk mgmt, execution quality", icon: Shield, color: "bg-orange-500/10 border-orange-500/30 hover:border-orange-500/50" },
+  { type: "performance_analysis", label: "📊 Deep Performance", desc: "Consistency, risk mgmt, execution quality", icon: Shield, color: "bg-accent border-accent-foreground/30 hover:border-accent-foreground/50" },
 ];
 
 export const AIInsightsPanel = () => {

@@ -251,7 +251,7 @@ function ScreenerContent() {
           </Card>
           <Card className="p-3 bg-card/60 backdrop-blur border-border/40">
             <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-              <BarChart3 className="w-3.5 h-3.5 text-blue-400" /> Highest Volume
+              <BarChart3 className="w-3.5 h-3.5 text-muted-foreground" /> Highest Volume
             </div>
             {highestVol && (
               <div>
