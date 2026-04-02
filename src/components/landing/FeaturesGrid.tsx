@@ -19,85 +19,85 @@ const features = [
     icon: LayoutDashboard,
     title: "Premium Dashboard",
     description: "KPI cards with glassmorphism, live widgets, TradingView charts, and market bias selectors.",
-    gradient: "from-blue-500/20 to-cyan-500/20",
-    iconColor: "text-blue-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
   {
     icon: BookOpen,
     title: "Daily Journal",
     description: "Notion-style pages with market bias, key levels, emotional state tracking, and rich text notes.",
-    gradient: "from-purple-500/20 to-pink-500/20",
-    iconColor: "text-purple-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
   {
     icon: Database,
     title: "Trades Database",
     description: "Powerful table with sort, filter, tags, and multiple views. Every trade opens as a full page.",
-    gradient: "from-emerald-500/20 to-teal-500/20",
-    iconColor: "text-emerald-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
   {
     icon: FlaskConical,
     title: "Strategy Lab",
     description: "Build and document strategies with entry rules, confirmations, risk models, and auto insights.",
-    gradient: "from-orange-500/20 to-amber-500/20",
-    iconColor: "text-orange-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
   {
     icon: TrendingUp,
     title: "Backtesting Vault",
     description: "Premium analytics with strategy selector, equity curves, and comprehensive statistics.",
-    gradient: "from-rose-500/20 to-red-500/20",
-    iconColor: "text-rose-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
   {
     icon: Calendar,
     title: "Trading Calendar",
     description: "Color-coded days with daily P/L visible. Click any day to open journal and trades.",
-    gradient: "from-indigo-500/20 to-violet-500/20",
-    iconColor: "text-indigo-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
   {
     icon: Image,
     title: "Screenshot Library",
     description: "Gallery layout with before/after trades, backtests. Filter by strategy, market, result.",
-    gradient: "from-pink-500/20 to-fuchsia-500/20",
-    iconColor: "text-pink-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
   {
     icon: Brain,
     title: "AI Intelligence",
     description: "AI-powered trade review assistant, strategy feedback, and performance alerts.",
-    gradient: "from-cyan-500/20 to-blue-500/20",
-    iconColor: "text-cyan-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
   {
     icon: BarChart3,
     title: "Pro Analytics",
     description: "Equity curves, win rates by session, emotion vs performance, and automatic insights.",
-    gradient: "from-green-500/20 to-emerald-500/20",
-    iconColor: "text-green-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
   {
     icon: Target,
     title: "Goals & Rules",
     description: "Set trading goals, daily rules checklist, mindset reminders, and discipline tracking.",
-    gradient: "from-yellow-500/20 to-orange-500/20",
-    iconColor: "text-yellow-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
   {
     icon: Shield,
     title: "Risk Management",
     description: "Position sizing calculator, daily loss limits, max risk per trade, and drawdown alerts.",
-    gradient: "from-red-500/20 to-rose-500/20",
-    iconColor: "text-red-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
   {
     icon: Zap,
     title: "Quick Actions",
     description: "Floating action buttons for instant trade entry, screenshots, and quick notes.",
-    gradient: "from-violet-500/20 to-purple-500/20",
-    iconColor: "text-violet-400"
+    gradient: "from-foreground/10 to-foreground/5",
+    iconColor: "text-foreground"
   },
 ];
 

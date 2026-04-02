@@ -59,7 +59,7 @@ function AlertCard({ alert }: { alert: any }) {
   const severityColors: Record<string, string> = {
     critical: "bg-destructive/10 border-destructive/30 text-destructive",
     warning: "bg-yellow-500/10 border-yellow-500/30 text-yellow-500",
-    info: "bg-blue-500/10 border-blue-500/30 text-blue-500",
+    info: "bg-primary/10 border-primary/30 text-primary",
   };
   return (
     <div className={`rounded-lg border p-3 ${severityColors[alert.severity] || severityColors.info}`}>

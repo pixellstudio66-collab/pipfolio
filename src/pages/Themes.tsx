@@ -151,10 +151,10 @@ export default function Themes() {
                       ) : (
                         <div className="w-full h-full bg-[#0F1115] flex items-center justify-center">
                           <div className="text-center">
-                            <div className="w-10 h-10 mx-auto mb-2 rounded-lg bg-[#4C8DFF]/20 flex items-center justify-center">
-                              <Sparkles className="h-5 w-5 text-[#4C8DFF]" />
+                            <div className="w-10 h-10 mx-auto mb-2 rounded-lg bg-primary/20 flex items-center justify-center">
+                              <Sparkles className="h-5 w-5 text-primary" />
                             </div>
-                            <span className="text-xs text-[#A1A6B3]">{(theme as any).description || "Solid Theme"}</span>
+                            <span className="text-xs text-muted-foreground">{(theme as any).description || "Solid Theme"}</span>
                           </div>
                         </div>
                       )}
