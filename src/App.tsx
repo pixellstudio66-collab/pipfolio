@@ -8,6 +8,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeBackground } from "@/components/ThemeBackground";
 import { DailyLossAlert } from "@/components/DailyLossAlert";
 import { CommandPalette, useCommandPalette } from "@/components/ui/command-palette";
+import { AgentChatBubble } from "@/components/AIAgent/AgentChatBubble";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
@@ -77,6 +78,7 @@ function AppContent() {
       <Sonner />
       <BrowserRouter>
         <AppRoutes />
+        <AgentChatBubble />
       </BrowserRouter>
     </>
   );
