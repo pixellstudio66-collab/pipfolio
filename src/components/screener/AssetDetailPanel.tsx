@@ -284,8 +284,8 @@ export function AssetDetailPanel({
                   <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Market Stats</h3>
                   <div className="grid grid-cols-2 gap-2">
                     <StatCard icon={<TrendingUp className="w-3.5 h-3.5 text-emerald-400" />} label="24h Change" value={`${asset.change24h >= 0 ? "+" : ""}${asset.change24h.toFixed(2)}%`} color={asset.change24h >= 0 ? "text-emerald-400" : "text-red-400"} />
-                    <StatCard icon={<TrendingDown className="w-3.5 h-3.5 text-blue-400" />} label="7d Change" value={`${asset.change7d >= 0 ? "+" : ""}${asset.change7d.toFixed(2)}%`} color={asset.change7d >= 0 ? "text-emerald-400" : "text-red-400"} />
-                    <StatCard icon={<BarChart3 className="w-3.5 h-3.5 text-purple-400" />} label="Volume 24h" value={fmt(asset.volume24h)} />
+                    <StatCard icon={<TrendingDown className="w-3.5 h-3.5 text-muted-foreground" />} label="7d Change" value={`${asset.change7d >= 0 ? "+" : ""}${asset.change7d.toFixed(2)}%`} color={asset.change7d >= 0 ? "text-emerald-400" : "text-red-400"} />
+                    <StatCard icon={<BarChart3 className="w-3.5 h-3.5 text-muted-foreground" />} label="Volume 24h" value={fmt(asset.volume24h)} />
                     <StatCard icon={<Activity className="w-3.5 h-3.5 text-yellow-400" />} label="RSI (14)" value={asset.rsi.toString()} color={asset.rsi >= 70 ? "text-red-400" : asset.rsi <= 30 ? "text-emerald-400" : "text-yellow-400"} />
                   </div>
                   {asset.marketCap > 0 && (
