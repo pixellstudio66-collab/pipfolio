@@ -78,6 +78,7 @@ function AppContent() {
       <Sonner />
       <BrowserRouter>
         <AppRoutes />
+        <PersistentCharts />
         <AgentChatBubble />
       </BrowserRouter>
     </>
