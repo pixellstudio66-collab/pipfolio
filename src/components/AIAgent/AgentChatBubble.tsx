@@ -2,11 +2,10 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X, Send, Loader2, Bot, User, Sparkles, Trash2,
-  Mic, MicOff, Upload, Paperclip, Image, FileText
+  Mic, MicOff, Paperclip, Image, FileText, Volume2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import ReactMarkdown from "react-markdown";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,10 +34,11 @@ export function AgentChatBubble() {
   const [isLoading, setIsLoading] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<AttachedFile[]>([]);
   const [isRecording, setIsRecording] = useState(false);
+  const [voiceLevel, setVoiceLevel] = useState(0);
+  const [interimText, setInterimText] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
+  const recognitionRef = useRef<any>(null);
   const navigate = useNavigate();
 
   const { textareaRef, adjustHeight } = useAutoResizeTextarea({
@@ -58,55 +58,102 @@ export function AgentChatBubble() {
     }
   }, [open]);
 
-  // Voice recording via Web Speech API
-  const startVoiceRecording = useCallback(async () => {
-    // Try Web Speech API first (speech-to-text)
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.lang = "en-US";
-
-      let finalTranscript = "";
-
-      recognition.onresult = (event: any) => {
-        let interim = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) {
-            finalTranscript += event.results[i][0].transcript + " ";
-          } else {
-            interim += event.results[i][0].transcript;
-          }
-        }
-        setInput(finalTranscript + interim);
-      };
-
-      recognition.onerror = (event: any) => {
-        console.error("Speech recognition error:", event.error);
-        setIsRecording(false);
-        toast.error("Voice input failed. Please try again.");
-      };
-
-      recognition.onend = () => {
-        setIsRecording(false);
-      };
-
-      (window as any).__speechRecognition = recognition;
-      recognition.start();
-      setIsRecording(true);
-    } else {
-      toast.error("Voice input is not supported in this browser.");
-    }
+  // Cleanup recognition on unmount
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+        recognitionRef.current = null;
+      }
+    };
   }, []);
 
+  // Voice recording via Web Speech API with visual feedback
+  const startVoiceRecording = useCallback(() => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast.error("Voice input not supported in this browser. Try Chrome.");
+      return;
+    }
+
+    // Stop any existing recognition
+    if (recognitionRef.current) {
+      recognitionRef.current.abort();
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+    recognition.maxAlternatives = 1;
+
+    let finalTranscript = input; // preserve existing text
+
+    recognition.onresult = (event: any) => {
+      let interim = "";
+      let newFinal = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          newFinal += transcript;
+        } else {
+          interim += transcript;
+        }
+      }
+      if (newFinal) {
+        finalTranscript += (finalTranscript ? " " : "") + newFinal.trim();
+        setInput(finalTranscript);
+      }
+      setInterimText(interim);
+      // Simulate voice level from text length changes
+      setVoiceLevel(Math.min(1, interim.length / 20));
+    };
+
+    recognition.onaudiostart = () => {
+      setVoiceLevel(0.3);
+    };
+
+    recognition.onspeechstart = () => {
+      setVoiceLevel(0.6);
+    };
+
+    recognition.onspeechend = () => {
+      setVoiceLevel(0.1);
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error("Speech recognition error:", event.error);
+      if (event.error === "not-allowed") {
+        toast.error("Microphone access denied. Please allow microphone permissions.");
+      } else if (event.error !== "aborted") {
+        toast.error("Voice input error. Please try again.");
+      }
+      setIsRecording(false);
+      setVoiceLevel(0);
+      setInterimText("");
+      recognitionRef.current = null;
+    };
+
+    recognition.onend = () => {
+      setIsRecording(false);
+      setVoiceLevel(0);
+      setInterimText("");
+      recognitionRef.current = null;
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+    setIsRecording(true);
+    toast.success("🎙️ Listening... Speak now");
+  }, [input]);
+
   const stopVoiceRecording = useCallback(() => {
-    const recognition = (window as any).__speechRecognition;
-    if (recognition) {
-      recognition.stop();
-      (window as any).__speechRecognition = null;
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
     }
     setIsRecording(false);
+    setVoiceLevel(0);
+    setInterimText("");
   }, []);
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -120,6 +167,7 @@ export function AgentChatBubble() {
     }));
     setAttachedFiles((prev) => [...prev, ...newFiles]);
     if (fileInputRef.current) fileInputRef.current.value = "";
+    toast.success(`📎 ${newFiles.length} file(s) attached`);
   }, []);
 
   const removeAttachment = useCallback((idx: number) => {
@@ -153,10 +201,11 @@ export function AgentChatBubble() {
           return;
         }
 
-        // Build messages for API - include attachment info in content
         const apiMessages = userMessages.map((m) => {
           if (m.attachments?.length) {
-            const fileList = m.attachments.map((a) => `[Attached file: ${a.name} (${a.type}, ${(a.size / 1024).toFixed(1)}KB)]`).join("\n");
+            const fileList = m.attachments.map((a) =>
+              `[Attached file: ${a.name} (${a.type}, ${(a.size / 1024).toFixed(1)}KB)]`
+            ).join("\n");
             return { role: m.role, content: `${m.content}\n\n${fileList}` };
           }
           return { role: m.role, content: m.content };
@@ -258,10 +307,13 @@ export function AgentChatBubble() {
   );
 
   const handleSend = useCallback(async () => {
+    // Stop voice if recording
+    if (isRecording) stopVoiceRecording();
+
     const trimmed = input.trim();
     if ((!trimmed && attachedFiles.length === 0) || isLoading) return;
 
-    const content = trimmed || (attachedFiles.length > 0 ? "I'm attaching files." : "");
+    const content = trimmed || (attachedFiles.length > 0 ? "I'm attaching files for you." : "");
     const userMsg: Message = {
       role: "user",
       content,
@@ -271,10 +323,11 @@ export function AgentChatBubble() {
     setMessages(newMessages);
     setInput("");
     setAttachedFiles([]);
+    setInterimText("");
     adjustHeight(true);
 
     await handleStream(newMessages);
-  }, [input, isLoading, messages, attachedFiles, handleStream, adjustHeight]);
+  }, [input, isLoading, messages, attachedFiles, handleStream, adjustHeight, isRecording, stopVoiceRecording]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -286,6 +339,7 @@ export function AgentChatBubble() {
   const clearChat = () => {
     setMessages([]);
     setAttachedFiles([]);
+    setInterimText("");
   };
 
   const suggestions = [
@@ -299,6 +353,16 @@ export function AgentChatBubble() {
 
   return (
     <>
+      {/* Hidden file input */}
+      <input
+        type="file"
+        multiple
+        ref={fileInputRef}
+        onChange={handleFileSelect}
+        className="hidden"
+        accept="image/*,video/*,.pdf,.txt,.csv"
+      />
+
       {/* Floating bubble */}
       <AnimatePresence>
         {!open && (
@@ -334,7 +398,16 @@ export function AgentChatBubble() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold">Lucerra AI</p>
-                  <p className="text-[10px] text-muted-foreground">Full Agent • Voice + Files</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {isRecording ? (
+                      <span className="text-destructive font-medium flex items-center gap-1">
+                        <span className="inline-block h-1.5 w-1.5 rounded-full bg-destructive animate-pulse" />
+                        Listening...
+                      </span>
+                    ) : (
+                      "Agent • Voice + Files"
+                    )}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -436,6 +509,52 @@ export function AgentChatBubble() {
               </div>
             </ScrollArea>
 
+            {/* Voice visualizer bar */}
+            <AnimatePresence>
+              {isRecording && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="px-3 py-2 border-t border-border bg-destructive/5 overflow-hidden"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <motion.div
+                          key={i}
+                          className="w-1 bg-destructive rounded-full"
+                          animate={{
+                            height: [4, 4 + voiceLevel * 16 * Math.random(), 4],
+                          }}
+                          transition={{
+                            duration: 0.4,
+                            repeat: Infinity,
+                            delay: i * 0.1,
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      {interimText ? (
+                        <p className="text-xs text-muted-foreground truncate italic">
+                          "{interimText}"
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">Listening for speech...</p>
+                      )}
+                    </div>
+                    <button
+                      onClick={stopVoiceRecording}
+                      className="text-[10px] px-2 py-1 rounded-md bg-destructive text-destructive-foreground font-medium hover:bg-destructive/90 transition-colors"
+                    >
+                      Stop
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {/* Attached files preview */}
             {attachedFiles.length > 0 && (
               <div className="px-3 py-2 border-t border-border bg-muted/10 flex flex-wrap gap-1.5">
@@ -456,14 +575,17 @@ export function AgentChatBubble() {
               <div className="relative">
                 <textarea
                   ref={textareaRef}
-                  placeholder="Ask anything... (voice, attach files)"
-                  value={input}
+                  placeholder={isRecording ? "Speaking..." : "Ask anything..."}
+                  value={isRecording && interimText ? input + (input ? " " : "") + interimText : input}
                   onChange={(e) => {
-                    setInput(e.target.value);
-                    adjustHeight();
+                    if (!isRecording) {
+                      setInput(e.target.value);
+                      adjustHeight();
+                    }
                   }}
                   onKeyDown={handleKeyDown}
-                  className="w-full resize-none text-sm rounded-xl bg-background border border-border px-3 py-2.5 pr-28 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
+                  readOnly={isRecording}
+                  className="w-full resize-none text-sm rounded-xl bg-background border border-border px-3 py-2.5 pr-28 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring transition-all"
                   style={{ minHeight: "40px", maxHeight: "120px" }}
                 />
                 <div className="absolute bottom-2 right-2 flex items-center gap-1">
@@ -471,56 +593,34 @@ export function AgentChatBubble() {
                   <button
                     type="button"
                     onClick={isRecording ? stopVoiceRecording : startVoiceRecording}
-                    className={`p-1.5 rounded-full transition-colors ${
+                    className={`p-1.5 rounded-full transition-all ${
                       isRecording
-                        ? "bg-destructive text-destructive-foreground animate-pulse"
+                        ? "bg-destructive text-destructive-foreground shadow-lg shadow-destructive/30 scale-110"
                         : "bg-muted hover:bg-muted/80 text-muted-foreground"
                     }`}
                   >
-                    {isRecording ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+                    {isRecording ? (
+                      <MicOff className="h-3.5 w-3.5 animate-pulse" />
+                    ) : (
+                      <Mic className="h-3.5 w-3.5" />
+                    )}
                   </button>
 
                   {/* Attach file */}
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <button
-                        type="button"
-                        className="p-1.5 rounded-full bg-muted hover:bg-muted/80 text-muted-foreground transition-colors"
-                      >
-                        <Upload className="h-3.5 w-3.5" />
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-52 p-3" side="top" align="end">
-                      <p className="text-xs font-medium mb-2">Attach files</p>
-                      <p className="text-[10px] text-muted-foreground mb-2">
-                        Upload to Gallery or Strategy Vault via AI command
-                      </p>
-                      <input
-                        type="file"
-                        multiple
-                        ref={fileInputRef}
-                        onChange={handleFileSelect}
-                        className="hidden"
-                        accept="image/*,video/*,.pdf,.txt"
-                      />
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="w-full text-xs"
-                        onClick={() => fileInputRef.current?.click()}
-                      >
-                        <Paperclip className="h-3 w-3 mr-1.5" />
-                        Choose Files
-                      </Button>
-                    </PopoverContent>
-                  </Popover>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="p-1.5 rounded-full bg-muted hover:bg-muted/80 text-muted-foreground transition-colors"
+                  >
+                    <Paperclip className="h-3.5 w-3.5" />
+                  </button>
 
                   {/* Send button */}
                   <button
                     type="button"
                     onClick={handleSend}
-                    disabled={(!input.trim() && attachedFiles.length === 0) || isLoading}
-                    className={`p-1.5 rounded-full transition-colors ${
+                    disabled={(!input.trim() && attachedFiles.length === 0 && !isRecording) || isLoading}
+                    className={`p-1.5 rounded-full transition-all ${
                       (input.trim() || attachedFiles.length > 0) && !isLoading
                         ? "bg-foreground text-background"
                         : "bg-muted text-muted-foreground cursor-not-allowed"
