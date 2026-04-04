@@ -28,7 +28,7 @@ import TradingRules from "./pages/TradingRules";
 import NotFound from "./pages/NotFound";
 import AdvancedAnalytics from "./pages/AdvancedAnalytics";
 import MarketScreener from "./pages/MarketScreener";
-import Charts from "./pages/Charts";
+import { PersistentCharts } from "@/components/PersistentCharts";
 import TradeImporter from "./pages/TradeImporter";
 import StatsCenter from "./pages/StatsCenter";
 
