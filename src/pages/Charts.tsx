@@ -329,7 +329,7 @@ export default function Charts() {
         {panels.map((sym, i) => {
           const name = Object.entries(INSTRUMENT_MAP).find(([, d]) => d.tvSymbol === sym)?.[0] || sym;
           return (
-            <div key={`${sym}-${i}-${chartTheme}-${chartInterval}-${chartSettings.chartStyle}`} className={`relative min-h-0 flex flex-col overflow-hidden ${chartTheme === "light" ? "bg-white" : "bg-card/50"}`}>
+            <div key={`${sym}-${i}`} className={`relative min-h-0 flex flex-col overflow-hidden ${chartTheme === "light" ? "bg-white" : "bg-card/50"}`}>
               <div className={`flex items-center justify-between px-2 py-1 border-b shrink-0 ${chartTheme === "light" ? "border-gray-100" : "border-border/20"}`}>
                 <button
                   className="text-[11px] font-semibold opacity-80 hover:text-primary transition-colors"
