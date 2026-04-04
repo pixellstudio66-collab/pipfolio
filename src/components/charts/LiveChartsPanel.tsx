@@ -60,19 +60,17 @@ const CATEGORIES = ["All", "Forex", "Crypto", "Indices", "Commodities"];
 
 export function TradingViewWidget({ symbol, height = 400, theme = "dark", interval = "60", chartStyle = "1" }: { symbol: string; height?: number; theme?: string; interval?: string; chartStyle?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const currentSrcRef = useRef<string>("");
 
-  useEffect(() => {
-    if (!containerRef.current) return;
-    containerRef.current.innerHTML = "";
-
-    // Use the full TradingView chart iframe which includes drawing tools
-    const iframe = document.createElement("iframe");
+  // Build iframe src
+  const buildSrc = (sym: string, intv: string, thm: string, style: string) => {
     const params = new URLSearchParams({
-      symbol,
-      interval: interval,
+      symbol: sym,
+      interval: intv,
       timezone: "Etc/UTC",
-      theme: theme,
-      style: chartStyle,
+      theme: thm,
+      style: style,
       locale: "en",
       toolbar_bg: "rgba(0,0,0,0)",
       enable_publishing: "false",
@@ -89,13 +87,26 @@ export function TradingViewWidget({ symbol, height = 400, theme = "dark", interv
       studies: "RSI@tv-basicstudies,MACD@tv-basicstudies,BB@tv-basicstudies,MAExp@tv-basicstudies",
       hide_volume: "false",
     });
+    const frameId = `tradingview_chart_${sym.replace(/[^a-zA-Z0-9]/g, '')}`;
+    return `https://s.tradingview.com/widgetembed/?${params.toString()}#%7B%22frameElementId%22%3A%22${frameId}%22%2C%22symbol%22%3A%22${encodeURIComponent(sym)}%22%2C%22interval%22%3A%22${intv}%22%2C%22hidetoptoolbar%22%3A%220%22%2C%22hidesidetoolbar%22%3A%220%22%2C%22symboledit%22%3A%221%22%2C%22saveimage%22%3A%221%22%2C%22toolbarbg%22%3A%22rgba(0%2C0%2C0%2C0)%22%2C%22studies%22%3A%22RSI%40tv-basicstudies%2CMACD%40tv-basicstudies%22%2C%22theme%22%3A%22${thm}%22%2C%22style%22%3A%22${style}%22%2C%22timezone%22%3A%22Etc%2FUTC%22%2C%22withdateranges%22%3A%221%22%2C%22showpopupbutton%22%3A%221%22%2C%22studies_overrides%22%3A%22%7B%7D%22%2C%22overrides%22%3A%22%7B%7D%22%2C%22enabled_features%22%3A%22%5B%5D%22%2C%22disabled_features%22%3A%22%5B%5D%22%2C%22locale%22%3A%22en%22%7D`;
+  };
 
-    iframe.src = `https://s.tradingview.com/widgetembed/?${params.toString()}#%7B%22frameElementId%22%3A%22tradingview_chart_${symbol.replace(/[^a-zA-Z0-9]/g, '')}%22%2C%22symbol%22%3A%22${encodeURIComponent(symbol)}%22%2C%22interval%22%3A%22${interval}%22%2C%22hidetoptoolbar%22%3A%220%22%2C%22hidesidetoolbar%22%3A%220%22%2C%22symboledit%22%3A%221%22%2C%22saveimage%22%3A%221%22%2C%22toolbarbg%22%3A%22rgba(0%2C0%2C0%2C0)%22%2C%22studies%22%3A%22RSI%40tv-basicstudies%2CMACD%40tv-basicstudies%22%2C%22theme%22%3A%22${theme}%22%2C%22style%22%3A%221%22%2C%22timezone%22%3A%22Etc%2FUTC%22%2C%22withdateranges%22%3A%221%22%2C%22showpopupbutton%22%3A%221%22%2C%22studies_overrides%22%3A%22%7B%7D%22%2C%22overrides%22%3A%22%7B%7D%22%2C%22enabled_features%22%3A%22%5B%5D%22%2C%22disabled_features%22%3A%22%5B%5D%22%2C%22showpopupbutton%22%3A%221%22%2C%22locale%22%3A%22en%22%7D`;
+  // Only recreate iframe when symbol changes (drawings are per-symbol anyway)
+  useEffect(() => {
+    if (!containerRef.current) return;
+    containerRef.current.innerHTML = "";
+
+    const src = buildSrc(symbol, interval, theme, chartStyle);
+    currentSrcRef.current = src;
+
+    const iframe = document.createElement("iframe");
+    iframe.src = src;
     iframe.style.width = "100%";
     iframe.style.height = `${height}px`;
     iframe.style.border = "none";
     iframe.allowFullscreen = true;
     iframe.id = `tradingview_chart_${symbol.replace(/[^a-zA-Z0-9]/g, '')}`;
+    iframeRef.current = iframe;
 
     containerRef.current.appendChild(iframe);
 
@@ -103,8 +114,28 @@ export function TradingViewWidget({ symbol, height = 400, theme = "dark", interv
       if (containerRef.current) {
         containerRef.current.innerHTML = "";
       }
+      iframeRef.current = null;
     };
-  }, [symbol, height, theme, interval, chartStyle]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [symbol]);
+
+  // Update height without recreating iframe
+  useEffect(() => {
+    if (iframeRef.current) {
+      iframeRef.current.style.height = `${height}px`;
+    }
+  }, [height]);
+
+  // For theme/interval/style changes, update src only if they change (will lose drawings but unavoidable)
+  useEffect(() => {
+    if (!iframeRef.current) return;
+    const newSrc = buildSrc(symbol, interval, theme, chartStyle);
+    if (newSrc !== currentSrcRef.current) {
+      currentSrcRef.current = newSrc;
+      iframeRef.current.src = newSrc;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interval, theme, chartStyle]);
 
   return (
     <div

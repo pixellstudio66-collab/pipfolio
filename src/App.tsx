@@ -28,7 +28,7 @@ import TradingRules from "./pages/TradingRules";
 import NotFound from "./pages/NotFound";
 import AdvancedAnalytics from "./pages/AdvancedAnalytics";
 import MarketScreener from "./pages/MarketScreener";
-import Charts from "./pages/Charts";
+import { PersistentCharts } from "@/components/PersistentCharts";
 import TradeImporter from "./pages/TradeImporter";
 import StatsCenter from "./pages/StatsCenter";
 
@@ -60,7 +60,7 @@ function AppRoutes() {
         <Route path="/trading-rules" element={<ProtectedRoute><TradingRules /></ProtectedRoute>} />
         <Route path="/analytics" element={<ProtectedRoute><AdvancedAnalytics /></ProtectedRoute>} />
         <Route path="/screener" element={<ProtectedRoute><MarketScreener /></ProtectedRoute>} />
-        <Route path="/charts" element={<ProtectedRoute><Charts /></ProtectedRoute>} />
+        <Route path="/charts" element={<ProtectedRoute><div /></ProtectedRoute>} />
         <Route path="/import" element={<ProtectedRoute><TradeImporter /></ProtectedRoute>} />
         <Route path="/stats" element={<ProtectedRoute><StatsCenter /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
@@ -78,6 +78,7 @@ function AppContent() {
       <Sonner />
       <BrowserRouter>
         <AppRoutes />
+        <PersistentCharts />
         <AgentChatBubble />
       </BrowserRouter>
     </>
