@@ -18,6 +18,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
 import { ChartSettingsDialog, DEFAULT_CHART_SETTINGS, type ChartSettings } from "@/components/charts/ChartSettingsDialog";
+import { ChartAnalysisDashboard } from "@/components/charts/ChartAnalysisDashboard";
 
 type Layout = "1" | "2h" | "2v" | "3" | "4";
 
@@ -58,6 +59,7 @@ export default function Charts() {
       return saved ? { ...DEFAULT_CHART_SETTINGS, ...JSON.parse(saved) } : DEFAULT_CHART_SETTINGS;
     } catch { return DEFAULT_CHART_SETTINGS; }
   });
+  const [analysisPanelOpen, setAnalysisPanelOpen] = useState(false);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
   const [saveAsDefault, setSaveAsDefault] = useState(false);
