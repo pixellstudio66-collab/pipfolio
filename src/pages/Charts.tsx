@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
   ArrowLeft, Plus, X, Search, Columns2, Columns3, Square, Grid2X2,
-  Settings, Save, FolderOpen, Trash2, Sun, Moon, Star, CandlestickChart
+  Settings, Save, FolderOpen, Trash2, Sun, Moon, Star, CandlestickChart, Zap
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { TradingViewWidget, INSTRUMENT_MAP } from "@/components/charts/LiveChartsPanel";
