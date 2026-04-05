@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
   ArrowLeft, Plus, X, Search, Columns2, Columns3, Square, Grid2X2,
-  Settings, Save, FolderOpen, Trash2, Sun, Moon, Star, CandlestickChart
+  Settings, Save, FolderOpen, Trash2, Sun, Moon, Star, CandlestickChart, Zap
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { TradingViewWidget, INSTRUMENT_MAP } from "@/components/charts/LiveChartsPanel";
@@ -18,6 +18,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
 import { ChartSettingsDialog, DEFAULT_CHART_SETTINGS, type ChartSettings } from "@/components/charts/ChartSettingsDialog";
+import { ChartAnalysisDashboard } from "@/components/charts/ChartAnalysisDashboard";
 
 type Layout = "1" | "2h" | "2v" | "3" | "4";
 
@@ -58,6 +59,7 @@ export default function Charts() {
       return saved ? { ...DEFAULT_CHART_SETTINGS, ...JSON.parse(saved) } : DEFAULT_CHART_SETTINGS;
     } catch { return DEFAULT_CHART_SETTINGS; }
   });
+  const [analysisPanelOpen, setAnalysisPanelOpen] = useState(false);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
   const [saveAsDefault, setSaveAsDefault] = useState(false);
@@ -231,6 +233,17 @@ export default function Charts() {
           <CandlestickChart className="w-4 h-4" />
         </Button>
 
+        {/* AI Analysis */}
+        <Button
+          variant={analysisPanelOpen ? "default" : "ghost"}
+          size="icon"
+          className="h-8 w-8"
+          onClick={() => setAnalysisPanelOpen(!analysisPanelOpen)}
+          title="AI Analysis"
+        >
+          <Zap className="w-4 h-4" />
+        </Button>
+
         {/* Settings */}
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSettingsOpen(!settingsOpen)} title="Settings">
           <Settings className="w-4 h-4" />
@@ -324,50 +337,63 @@ export default function Charts() {
         </div>
       )}
 
-      {/* Chart Panels */}
-      <div className={`flex-1 grid ${gridClass} gap-0.5 min-h-0 ${chartTheme === "light" ? "bg-gray-200" : "bg-border/20"}`}>
-        {panels.map((sym, i) => {
-          const name = Object.entries(INSTRUMENT_MAP).find(([, d]) => d.tvSymbol === sym)?.[0] || sym;
-          return (
-            <div key={`${sym}-${i}`} className={`relative min-h-0 flex flex-col overflow-hidden ${chartTheme === "light" ? "bg-white" : "bg-card/50"}`}>
-              <div className={`flex items-center justify-between px-2 py-1 border-b shrink-0 ${chartTheme === "light" ? "border-gray-100" : "border-border/20"}`}>
-                <button
-                  className="text-[11px] font-semibold opacity-80 hover:text-primary transition-colors"
-                  onClick={() => setSearchOpen(i)}
-                >
-                  {name}
-                </button>
-                {panels.length > 1 && (
-                  <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => removePanel(i)}>
-                    <X className="w-3 h-3" />
-                  </Button>
-                )}
+      {/* Chart Panels + Analysis Sidebar */}
+      <div className="flex-1 flex min-h-0">
+        <div className={`flex-1 grid ${gridClass} gap-0.5 min-h-0 ${chartTheme === "light" ? "bg-gray-200" : "bg-border/20"}`}>
+          {panels.map((sym, i) => {
+            const name = Object.entries(INSTRUMENT_MAP).find(([, d]) => d.tvSymbol === sym)?.[0] || sym;
+            return (
+              <div key={`${sym}-${i}`} className={`relative min-h-0 flex flex-col overflow-hidden ${chartTheme === "light" ? "bg-white" : "bg-card/50"}`}>
+                <div className={`flex items-center justify-between px-2 py-1 border-b shrink-0 ${chartTheme === "light" ? "border-gray-100" : "border-border/20"}`}>
+                  <button
+                    className="text-[11px] font-semibold opacity-80 hover:text-primary transition-colors"
+                    onClick={() => setSearchOpen(i)}
+                  >
+                    {name}
+                  </button>
+                  {panels.length > 1 && (
+                    <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => removePanel(i)}>
+                      <X className="w-3 h-3" />
+                    </Button>
+                  )}
+                </div>
+                <div className="flex-1 min-h-0">
+                  <TradingViewWidget
+                    symbol={sym}
+                    height={
+                      layout === "1" ? window.innerHeight - 90
+                      : layout === "2v" || layout === "4" ? Math.floor((window.innerHeight - 90) / 2)
+                      : window.innerHeight - 90
+                    }
+                    theme={chartTheme}
+                    interval={chartInterval}
+                    chartStyle={
+                      chartSettings.chartStyle === "candles" ? "1"
+                      : chartSettings.chartStyle === "bars" ? "0"
+                      : chartSettings.chartStyle === "hollow" ? "9"
+                      : chartSettings.chartStyle === "heikinashi" ? "8"
+                      : chartSettings.chartStyle === "line" ? "2"
+                      : chartSettings.chartStyle === "area" ? "3"
+                      : chartSettings.chartStyle === "baseline" ? "10"
+                      : "1"
+                    }
+                  />
+                </div>
               </div>
-              <div className="flex-1 min-h-0">
-                <TradingViewWidget
-                  symbol={sym}
-                  height={
-                    layout === "1" ? window.innerHeight - 90
-                    : layout === "2v" || layout === "4" ? Math.floor((window.innerHeight - 90) / 2)
-                    : window.innerHeight - 90
-                  }
-                  theme={chartTheme}
-                  interval={chartInterval}
-                  chartStyle={
-                    chartSettings.chartStyle === "candles" ? "1"
-                    : chartSettings.chartStyle === "bars" ? "0"
-                    : chartSettings.chartStyle === "hollow" ? "9"
-                    : chartSettings.chartStyle === "heikinashi" ? "8"
-                    : chartSettings.chartStyle === "line" ? "2"
-                    : chartSettings.chartStyle === "area" ? "3"
-                    : chartSettings.chartStyle === "baseline" ? "10"
-                    : "1"
-                  }
-                />
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
+
+        {/* AI Analysis Panel */}
+        {analysisPanelOpen && (
+          <div className="w-80 shrink-0 border-l border-border/30">
+            <ChartAnalysisDashboard
+              symbol={panels[0]}
+              interval={chartInterval}
+              onClose={() => setAnalysisPanelOpen(false)}
+            />
+          </div>
+        )}
       </div>
 
       {/* Save Layout Dialog */}
