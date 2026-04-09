@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Grid3x3, List, Search, Star, FolderPlus, ArrowLeft } from "lucide-react";
+import { Plus, Grid3x3, List, Search, Star, FolderPlus, ArrowLeft, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,8 @@ import { FolderDialog } from "@/components/FolderDialog";
 import { useStrategies, Strategy } from "@/hooks/useStrategies";
 import { useFolders, Folder } from "@/hooks/useFolders";
 import { Card } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { downloadAllFiles } from "@/utils/downloadAll";
 
 export default function StrategyVault() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -25,8 +27,11 @@ export default function StrategyVault() {
   const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
   const [currentFolderId, setCurrentFolderId] = useState<string | null>(null);
   const [viewingStrategy, setViewingStrategy] = useState<Strategy | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState("");
 
   const { strategies, isLoading, createStrategy, updateStrategy, deleteStrategy } = useStrategies();
+  const { toast } = useToast();
   const { folders, createFolder, updateFolder, deleteFolder } = useFolders();
 
   const currentFolder = folders.find((f) => f.id === currentFolderId);
@@ -108,6 +113,25 @@ export default function StrategyVault() {
 
   const categories = Array.from(new Set(strategies.map((s) => s.category).filter(Boolean)));
 
+  const handleDownloadAll = async () => {
+    const downloadable = filteredStrategies.filter((s) => s.file_url);
+    if (downloadable.length === 0) {
+      toast({ title: "Nothing to download", description: "No files found to download.", variant: "destructive" });
+      return;
+    }
+    setIsDownloading(true);
+    const items = downloadable.map((s) => ({ title: s.title, file_url: s.file_url, bucket: "strategy-files" }));
+    const result = await downloadAllFiles(items, (current, total) => {
+      setDownloadProgress(`${current}/${total}`);
+    });
+    setIsDownloading(false);
+    setDownloadProgress("");
+    toast({
+      title: "Download Complete",
+      description: `${result.success} files downloaded${result.failed > 0 ? `, ${result.failed} failed` : ""}`,
+    });
+  };
+
   return (
     <div className="container mx-auto p-6 space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -140,6 +164,15 @@ export default function StrategyVault() {
           </div>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={handleDownloadAll}
+            disabled={isDownloading}
+            className="gap-2"
+          >
+            <Download className="w-4 h-4" />
+            {isDownloading ? `Downloading ${downloadProgress}...` : "Download All"}
+          </Button>
           {!currentFolderId && (
             <Button variant="outline" onClick={handleCreateFolder} className="gap-2">
               <FolderPlus className="w-4 h-4" />

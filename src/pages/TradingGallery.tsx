@@ -10,11 +10,17 @@ import { GalleryUploadDialog } from "@/components/gallery/GalleryUploadDialog";
 import { GalleryFilters } from "@/components/gallery/GalleryFilters";
 import { GalleryCard } from "@/components/gallery/GalleryCard";
 import { GalleryLightbox } from "@/components/gallery/GalleryLightbox";
-import { ImageIcon, ArrowLeft } from "lucide-react";
+import { ImageIcon, ArrowLeft, Download } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { downloadAllFiles } from "@/utils/downloadAll";
 
 const TradingGallery = () => {
   const { signOut } = useAuth();
   const { galleryItems, isLoading, userLikes, toggleLike } = useGallery();
+  const { toast } = useToast();
+
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState("");
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState("All");
@@ -69,6 +75,25 @@ const TradingGallery = () => {
 
   const handleLike = (itemId: string) => {
     toggleLike.mutate(itemId);
+  };
+
+  const handleDownloadAll = async () => {
+    const downloadable = filteredItems.filter((i) => i.file_url);
+    if (downloadable.length === 0) {
+      toast({ title: "Nothing to download", description: "No files found.", variant: "destructive" });
+      return;
+    }
+    setIsDownloading(true);
+    const items = downloadable.map((i) => ({ title: i.title, file_url: i.file_url, bucket: "gallery-media" }));
+    const result = await downloadAllFiles(items, (current, total) => {
+      setDownloadProgress(`${current}/${total}`);
+    });
+    setIsDownloading(false);
+    setDownloadProgress("");
+    toast({
+      title: "Download Complete",
+      description: `${result.success} files downloaded${result.failed > 0 ? `, ${result.failed} failed` : ""}`,
+    });
   };
 
   if (isLoading) {
@@ -128,7 +153,18 @@ const TradingGallery = () => {
               Showcase your trading journey with charts, screenshots, and inspiration
             </p>
           </div>
-          <GalleryUploadDialog />
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={handleDownloadAll}
+              disabled={isDownloading}
+              className="gap-2"
+            >
+              <Download className="w-4 h-4" />
+              {isDownloading ? `Downloading ${downloadProgress}...` : "Download All"}
+            </Button>
+            <GalleryUploadDialog />
+          </div>
         </div>
 
         {/* Filters */}
