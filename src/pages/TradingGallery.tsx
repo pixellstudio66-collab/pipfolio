@@ -10,7 +10,9 @@ import { GalleryUploadDialog } from "@/components/gallery/GalleryUploadDialog";
 import { GalleryFilters } from "@/components/gallery/GalleryFilters";
 import { GalleryCard } from "@/components/gallery/GalleryCard";
 import { GalleryLightbox } from "@/components/gallery/GalleryLightbox";
-import { ImageIcon, ArrowLeft } from "lucide-react";
+import { ImageIcon, ArrowLeft, Download } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { downloadAllFiles } from "@/utils/downloadAll";
 
 const TradingGallery = () => {
   const { signOut } = useAuth();

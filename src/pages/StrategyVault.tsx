@@ -164,6 +164,15 @@ export default function StrategyVault() {
           </div>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={handleDownloadAll}
+            disabled={isDownloading}
+            className="gap-2"
+          >
+            <Download className="w-4 h-4" />
+            {isDownloading ? `Downloading ${downloadProgress}...` : "Download All"}
+          </Button>
           {!currentFolderId && (
             <Button variant="outline" onClick={handleCreateFolder} className="gap-2">
               <FolderPlus className="w-4 h-4" />
