@@ -17,6 +17,11 @@ import { downloadAllFiles } from "@/utils/downloadAll";
 const TradingGallery = () => {
   const { signOut } = useAuth();
   const { galleryItems, isLoading, userLikes, toggleLike } = useGallery();
+  const { toast } = useToast();
+
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState("");
+  const { galleryItems, isLoading, userLikes, toggleLike } = useGallery();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState("All");
@@ -71,6 +76,25 @@ const TradingGallery = () => {
 
   const handleLike = (itemId: string) => {
     toggleLike.mutate(itemId);
+  };
+
+  const handleDownloadAll = async () => {
+    const downloadable = filteredItems.filter((i) => i.file_url);
+    if (downloadable.length === 0) {
+      toast({ title: "Nothing to download", description: "No files found.", variant: "destructive" });
+      return;
+    }
+    setIsDownloading(true);
+    const items = downloadable.map((i) => ({ title: i.title, file_url: i.file_url, bucket: "gallery-media" }));
+    const result = await downloadAllFiles(items, (current, total) => {
+      setDownloadProgress(`${current}/${total}`);
+    });
+    setIsDownloading(false);
+    setDownloadProgress("");
+    toast({
+      title: "Download Complete",
+      description: `${result.success} files downloaded${result.failed > 0 ? `, ${result.failed} failed` : ""}`,
+    });
   };
 
   if (isLoading) {
