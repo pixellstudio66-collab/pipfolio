@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Grid3x3, List, Search, Star, FolderPlus, ArrowLeft } from "lucide-react";
+import { Plus, Grid3x3, List, Search, Star, FolderPlus, ArrowLeft, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,8 @@ import { FolderDialog } from "@/components/FolderDialog";
 import { useStrategies, Strategy } from "@/hooks/useStrategies";
 import { useFolders, Folder } from "@/hooks/useFolders";
 import { Card } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { downloadAllFiles } from "@/utils/downloadAll";
 
 export default function StrategyVault() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
