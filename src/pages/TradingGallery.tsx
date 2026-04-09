@@ -153,7 +153,18 @@ const TradingGallery = () => {
               Showcase your trading journey with charts, screenshots, and inspiration
             </p>
           </div>
-          <GalleryUploadDialog />
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={handleDownloadAll}
+              disabled={isDownloading}
+              className="gap-2"
+            >
+              <Download className="w-4 h-4" />
+              {isDownloading ? `Downloading ${downloadProgress}...` : "Download All"}
+            </Button>
+            <GalleryUploadDialog />
+          </div>
         </div>
 
         {/* Filters */}
