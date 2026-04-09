@@ -21,7 +21,6 @@ const TradingGallery = () => {
 
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState("");
-  const { galleryItems, isLoading, userLikes, toggleLike } = useGallery();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState("All");
