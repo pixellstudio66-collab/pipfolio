@@ -16,12 +16,8 @@ export function ParticleEffect() {
   const { particleMultiplier, isPageHidden, prefersReducedMotion } =
     usePerformanceMode();
 
-  // If reduced motion, render nothing
-  if (prefersReducedMotion || particleMultiplier === 0) {
-    return null;
-  }
-
-  const count = Math.max(5, Math.round(30 * particleMultiplier));
+  const disabled = prefersReducedMotion || particleMultiplier === 0;
+  const count = disabled ? 0 : Math.max(5, Math.round(30 * particleMultiplier));
 
   const particles = useMemo<Particle[]>(
     () =>
@@ -37,6 +33,7 @@ export function ParticleEffect() {
   );
 
   useEffect(() => {
+    if (disabled) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d", { alpha: true });
@@ -48,7 +45,7 @@ export function ParticleEffect() {
       canvas.height = window.innerHeight * dpr;
       canvas.style.width = `${window.innerWidth}px`;
       canvas.style.height = `${window.innerHeight}px`;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -86,7 +83,9 @@ export function ParticleEffect() {
       cancelAnimationFrame(animationRef.current);
       window.removeEventListener("resize", resize);
     };
-  }, [particles, isPageHidden]);
+  }, [particles, isPageHidden, disabled]);
+
+  if (disabled) return null;
 
   return (
     <canvas
