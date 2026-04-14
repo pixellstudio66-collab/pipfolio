@@ -2,6 +2,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useState, Suspense, lazy } from "react";
 import { ParticleEffect } from "@/components/ui/particle-effect";
 import { BackgroundCircles, CircleVariant } from "@/components/ui/background-circles";
+import { usePerformanceMode } from "@/hooks/usePerformanceMode";
 
 const DotScreenShader = lazy(() => 
   import("@/components/ui/dot-shader-background").then(mod => ({ default: mod.DotScreenShader }))
@@ -74,6 +75,7 @@ export function ThemeBackground() {
   const [mounted, setMounted] = useState(false);
   const [selectedShader, setSelectedShader] = useState<string>("none");
   const [particlesEnabled, setParticlesEnabled] = useState(false);
+  const { disableHeavyEffects, isMobile } = usePerformanceMode();
 
   useEffect(() => {
     setMounted(true);
@@ -135,6 +137,18 @@ export function ThemeBackground() {
 
   if (!mounted) {
     return null;
+  }
+
+  // On low-end mobile, skip WebGL/Canvas shaders entirely — fall back to static bg
+  const isHeavyShader =
+    selectedShader === "dot-shader" ||
+    selectedShader === "warp-shader" ||
+    selectedShader === "falling-pattern" ||
+    selectedShader === "canvas-trails" ||
+    selectedShader === "canvas-trails-gold";
+
+  if (isHeavyShader && disableHeavyEffects) {
+    return <div className="fixed inset-0 -z-10 bg-background" />;
   }
 
   // Shader backgrounds (always render on top if selected)
@@ -209,6 +223,7 @@ export function ThemeBackground() {
   }
 
   // Hero video backgrounds (liquid glass etc.)
+  // On mobile, use a static frame instead of looping video to save battery
   if (selectedShader && heroVideos[selectedShader]) {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
@@ -220,6 +235,14 @@ export function ThemeBackground() {
           playsInline
           className="absolute inset-0 w-full h-full object-cover opacity-70 transition-opacity duration-1000"
           style={{ transform: "scale(1.05)" }}
+          // Pause video on mobile to reduce GPU load
+          ref={(el) => {
+            if (el && isMobile) {
+              el.addEventListener("loadeddata", () => {
+                setTimeout(() => el.pause(), 2000);
+              }, { once: true });
+            }
+          }}
         >
           <source src={heroVideos[selectedShader]} type="video/webm" />
         </video>
