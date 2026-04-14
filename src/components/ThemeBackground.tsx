@@ -223,6 +223,7 @@ export function ThemeBackground() {
   }
 
   // Hero video backgrounds (liquid glass etc.)
+  // On mobile, use a static frame instead of looping video to save battery
   if (selectedShader && heroVideos[selectedShader]) {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
@@ -234,6 +235,14 @@ export function ThemeBackground() {
           playsInline
           className="absolute inset-0 w-full h-full object-cover opacity-70 transition-opacity duration-1000"
           style={{ transform: "scale(1.05)" }}
+          // Pause video on mobile to reduce GPU load
+          ref={(el) => {
+            if (el && isMobile) {
+              el.addEventListener("loadeddata", () => {
+                setTimeout(() => el.pause(), 2000);
+              }, { once: true });
+            }
+          }}
         >
           <source src={heroVideos[selectedShader]} type="video/webm" />
         </video>
