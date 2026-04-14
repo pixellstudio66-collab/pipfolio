@@ -3,7 +3,6 @@ import { useEffect, useState, Suspense, lazy } from "react";
 import { ParticleEffect } from "@/components/ui/particle-effect";
 import { BackgroundCircles, CircleVariant } from "@/components/ui/background-circles";
 import { usePerformanceMode } from "@/hooks/usePerformanceMode";
-import { BackgroundCircles, CircleVariant } from "@/components/ui/background-circles";
 
 const DotScreenShader = lazy(() => 
   import("@/components/ui/dot-shader-background").then(mod => ({ default: mod.DotScreenShader }))
