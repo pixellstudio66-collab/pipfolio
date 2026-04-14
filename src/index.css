@@ -983,3 +983,55 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* ========================= */
+/* PERFORMANCE OPTIMIZATIONS */
+/* ========================= */
+
+/* CSS-only background circle rotation */
+@keyframes bg-circle-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* CSS-only floating dots */
+@keyframes bg-float {
+  0%, 100% { transform: translateY(0); opacity: 0.2; }
+  50% { transform: translateY(-20px); opacity: 0.6; }
+}
+
+/* Pause ALL animations when tab is hidden — saves CPU/GPU */
+.is-page-hidden *,
+.is-page-hidden *::before,
+.is-page-hidden *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
+/* Respect prefers-reduced-motion globally */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* GPU-accelerate fixed backgrounds */
+.fixed {
+  will-change: auto;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Mobile-first touch optimizations */
+@media (max-width: 767px) {
+  /* Disable blur-heavy effects on mobile for performance */
+  .backdrop-blur-xl {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+  .blur-3xl {
+    filter: blur(32px) !important;
+  }
+}
