@@ -1,8 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
 import clsx from "clsx";
-import { useState, useEffect } from "react";
 
 interface BackgroundCirclesProps {
   className?: string;
@@ -76,17 +74,6 @@ const COLOR_VARIANTS = {
   },
 } as const;
 
-const AnimatedGrid = () => (
-  <motion.div
-    className="absolute inset-0 opacity-20"
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 0.2 }}
-    transition={{ duration: 1 }}
-  >
-    <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--muted)/0.1)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted)/0.1)_1px,transparent_1px)] bg-[size:80px_80px]" />
-  </motion.div>
-);
-
 export function BackgroundCircles({
   className,
   variant = "octonary",
@@ -100,11 +87,13 @@ export function BackgroundCircles({
         className
       )}
     >
-      <AnimatedGrid />
-      
+      {/* Grid — pure CSS, no JS */}
+      <div className="absolute inset-0 opacity-20 bg-[linear-gradient(to_right,hsl(var(--muted)/0.1)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted)/0.1)_1px,transparent_1px)] bg-[size:80px_80px]" />
+
+      {/* Rotating circles — CSS animation instead of framer-motion */}
       <div className="absolute inset-0 flex items-center justify-center">
         {[0, 1, 2].map((i) => (
-          <motion.div
+          <div
             key={i}
             className={clsx(
               "absolute rounded-full border-2",
@@ -113,21 +102,8 @@ export function BackgroundCircles({
             style={{
               width: `${(i + 1) * 300}px`,
               height: `${(i + 1) * 300}px`,
-            }}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-              rotate: i % 2 === 0 ? 360 : -360,
-            }}
-            transition={{
-              opacity: { duration: 0.5, delay: i * 0.2 },
-              scale: { duration: 0.5, delay: i * 0.2 },
-              rotate: {
-                duration: 20 + i * 10,
-                repeat: Infinity,
-                ease: "linear",
-              },
+              animation: `bg-circle-spin ${20 + i * 10}s linear infinite ${i % 2 === 0 ? "" : "reverse"}`,
+              willChange: "transform",
             }}
           >
             <div
@@ -136,39 +112,27 @@ export function BackgroundCircles({
                 variantStyles.gradient
               )}
             />
-          </motion.div>
+          </div>
         ))}
       </div>
 
-      {/* Decorative floating particles */}
+      {/* 6 CSS-only floating dots instead of 20 framer-motion particles */}
       <div className="absolute inset-0 pointer-events-none">
-        {Array.from({ length: 20 }).map((_, i) => (
-          <motion.div
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div
             key={i}
-            className={clsx(
-              "absolute w-1 h-1 rounded-full",
-              i % 3 === 0 ? "bg-primary/40" : i % 3 === 1 ? "bg-secondary/40" : "bg-accent/40"
-            )}
+            className="absolute w-1 h-1 rounded-full bg-primary/30"
             style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, -30, 0],
-              opacity: [0.2, 0.8, 0.2],
-              scale: [1, 1.5, 1],
-            }}
-            transition={{
-              duration: 3 + Math.random() * 2,
-              repeat: Infinity,
-              delay: Math.random() * 2,
-              ease: "easeInOut",
+              left: `${15 + i * 14}%`,
+              top: `${10 + (i * 17) % 80}%`,
+              animation: `bg-float ${3 + i * 0.5}s ease-in-out infinite`,
+              animationDelay: `${i * 0.4}s`,
             }}
           />
         ))}
       </div>
 
-      {/* Gradient overlays */}
+      {/* Gradient overlays — static, no animation */}
       <div className="absolute inset-0 pointer-events-none">
         <div
           className={clsx(
