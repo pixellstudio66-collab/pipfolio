@@ -39,7 +39,6 @@ const heroVideos: Record<string, string> = {
 };
 
 const heroImages: Record<string, string> = {
-  "hero-mystic": "/themes/mystic-forest.jpg",
   "hero-horizon": "/themes/golden-horizon.jpg",
   "hero-meadow": "/themes/pink-meadow.jpg",
   "hero-moonlit": "/themes/moonlit-jungle.jpg",
@@ -48,23 +47,9 @@ const heroImages: Record<string, string> = {
   "hero-twilight": "/themes/twilight-forest.jpg",
   "hero-hills": "/themes/moonlit-hills.jpg",
   "hero-rainbow": "/themes/rainbow-temple.jpg",
-  "hero-journey": "/themes/golden-journey.jpg",
-  "hero-crystal": "/themes/dark-crystal.jpg",
-  "hero-mclaren": "/themes/mclaren-dark.png",
-  "hero-wolf": "/themes/wolf-moon.jpg",
-  "hero-peacock": "/themes/peacock-cosmos.jpg",
-  "hero-waves": "/themes/abstract-waves-bw.jpg",
-  "hero-synthwave": "/themes/synthwave-desert.jpg",
   "hero-temple": "/themes/asian-temple.jpg",
   "hero-anime-purple": "/themes/anime-moon-purple.jpg",
   "hero-anime-golden": "/themes/anime-moon-golden.jpg",
-  "hero-anime-violet": "/themes/anime-moon-violet.jpg",
-  "hero-anime-blue": "/themes/anime-moon-blue.jpg",
-  "hero-anime-clouds": "/themes/anime-clouds.jpg",
-  "hero-anime-city-sunset": "/themes/anime-city-sunset.jpg",
-  "hero-anime-city-green": "/themes/anime-city-green.jpg",
-  "hero-anime-tokyo": "/themes/anime-tokyo-sunset.jpg",
-  "hero-anime-street": "/themes/anime-street.jpg",
 };
 
 // Special solid background themes (no image)
