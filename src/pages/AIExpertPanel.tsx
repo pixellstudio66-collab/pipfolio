@@ -3,7 +3,7 @@ import { Brain, Rocket, BarChart3, Briefcase, BookOpen, Send, Volume2, Square, T
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useExpertChat, AgentType, ChatMessage } from "@/hooks/useExpertChat";
@@ -90,8 +90,6 @@ const AIExpertPanelContent = () => {
     sendMessage(activeAgent, input.trim(), tradeContext);
     setInput("");
   };
-
-  const agent = AGENTS.find(a => a.id === activeAgent)!;
 
   return (
     <div className="min-h-screen bg-background">

@@ -31,6 +31,8 @@ import MarketScreener from "./pages/MarketScreener";
 import { PersistentCharts } from "@/components/PersistentCharts";
 import TradeImporter from "./pages/TradeImporter";
 import StatsCenter from "./pages/StatsCenter";
+import AIExpertPanel from "./pages/AIExpertPanel";
+import StrategyLibrary from "./pages/StrategyLibrary";
 
 const queryClient = new QueryClient();
 
@@ -63,6 +65,8 @@ function AppRoutes() {
         <Route path="/charts" element={<ProtectedRoute><div /></ProtectedRoute>} />
         <Route path="/import" element={<ProtectedRoute><TradeImporter /></ProtectedRoute>} />
         <Route path="/stats" element={<ProtectedRoute><StatsCenter /></ProtectedRoute>} />
+        <Route path="/ai-panel" element={<ProtectedRoute><AIExpertPanel /></ProtectedRoute>} />
+        <Route path="/strategy-library" element={<ProtectedRoute><StrategyLibrary /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>
