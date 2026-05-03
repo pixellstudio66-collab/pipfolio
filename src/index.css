@@ -313,6 +313,26 @@
   .hero-theme ::-webkit-scrollbar-thumb:hover {
     background: hsl(0 0% 100% / 0.3);
   }
+
+  .hero-theme .ai-expert-panel,
+  .hero-theme .ai-expert-panel * {
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .hero-theme .ai-expert-panel h1,
+  .hero-theme .ai-expert-panel h2,
+  .hero-theme .ai-expert-panel h3,
+  .hero-theme .ai-expert-panel h4,
+  .hero-theme .ai-expert-panel h5,
+  .hero-theme .ai-expert-panel h6,
+  .hero-theme .ai-expert-panel .font-semibold,
+  .hero-theme .ai-expert-panel .font-bold {
+    background: none;
+    background-clip: initial;
+    -webkit-background-clip: initial;
+    text-shadow: none;
+    filter: none;
+  }
 }
 
 /* =================================== */
