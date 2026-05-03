@@ -64,7 +64,7 @@ export const NotionSidebar = () => {
       initial={false}
       animate={{ width: isCollapsed ? 64 : 256 }}
       transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-      className="fixed left-0 top-0 h-screen z-50 flex flex-col notion-sidebar"
+      className="fixed left-0 top-0 h-screen z-50 flex flex-col notion-sidebar max-w-[64px] md:max-w-none"
     >
       {/* Logo Section */}
       <div className="p-4 border-b border-border/20">
@@ -144,7 +144,7 @@ export const NotionSidebar = () => {
                         animate={{ opacity: 1, width: "auto" }}
                         exit={{ opacity: 0, width: 0 }}
                         transition={{ duration: 0.15 }}
-                        className="flex items-center justify-between flex-1 overflow-hidden"
+                        className="hidden md:flex items-center justify-between flex-1 overflow-hidden"
                       >
                         <span className="text-sm font-medium whitespace-nowrap">
                           {item.label}
