@@ -1,11 +1,9 @@
-import { useState, useRef, useEffect } from "react";
-import { Brain, Rocket, BarChart3, Briefcase, BookOpen, Send, Volume2, Square, Trash2, Calculator, Mic, MicOff, Headphones } from "lucide-react";
+import { useState, useRef, useEffect, type ComponentType } from "react";
+import { Brain, Rocket, BarChart3, Briefcase, BookOpen, Send, Volume2, Square, Trash2, Calculator, Mic, MicOff, Headphones, MessageSquare, Waves, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useExpertChat, AgentType, ChatMessage } from "@/hooks/useExpertChat";
 import { useVoiceSpeech } from "@/hooks/useVoiceSpeech";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
@@ -15,13 +13,25 @@ import { SidebarStateProvider, useSidebarState } from "@/hooks/useSidebarState";
 import { NotionSidebar } from "@/components/dashboard/NotionSidebar";
 import { PipCalculatorInline } from "@/components/expert-panel/PipCalculatorInline";
 import ReactMarkdown from "react-markdown";
+import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
 
-const AGENTS = [
-  { id: "strategist" as AgentType, label: "AI Strategist", icon: Brain, color: "text-cyan-400", desc: "Strategy blueprints & trade setup analysis" },
-  { id: "advanced_strategist" as AgentType, label: "Advanced Strategist", icon: Rocket, color: "text-violet-400", desc: "SMC, ICT, institutional order flow" },
-  { id: "trading_expert" as AgentType, label: "Trading Expert", icon: BarChart3, color: "text-emerald-400", desc: "Pip calc, lot sizing, risk management" },
-  { id: "investment_expert" as AgentType, label: "Investment Expert", icon: Briefcase, color: "text-amber-400", desc: "Macro analysis, portfolio allocation" },
-  { id: "journal_expert" as AgentType, label: "Journal Expert", icon: BookOpen, color: "text-rose-400", desc: "Trade review, psychology, coaching" },
+type AgentConfig = {
+  id: AgentType;
+  label: string;
+  windowTitle: string;
+  icon: ComponentType<{ className?: string }>;
+  tone: string;
+  desc: string;
+  expertise: string[];
+};
+
+const AGENTS: AgentConfig[] = [
+  { id: "strategist", label: "AI Agent", windowTitle: "AI Agent Window", icon: Brain, tone: "text-primary bg-primary/10 border-primary/20", desc: "Clean strategy blueprints and setup decisions.", expertise: ["Strategy Builder", "Setup Rules", "Execution Plan"] },
+  { id: "advanced_strategist", label: "Advanced Strategist", windowTitle: "Advanced Strategist Window", icon: Rocket, tone: "text-accent-foreground bg-accent/40 border-accent", desc: "ICT, SMC, liquidity, FVG and institutional order-flow logic.", expertise: ["ICT / SMC", "Liquidity Mapping", "Order Flow"] },
+  { id: "trading_expert", label: "Trading Expert", windowTitle: "Trading Expert Window", icon: BarChart3, tone: "text-success bg-success/10 border-success/20", desc: "Pip value, lot size, margin, risk and execution calculations.", expertise: ["Lot Sizing", "Risk Engine", "Pip Calculator"] },
+  { id: "investment_expert", label: "Investment Expert", windowTitle: "Investment Expert Window", icon: Briefcase, tone: "text-secondary-foreground bg-secondary border-border", desc: "Macro outlook, portfolio construction and asset allocation.", expertise: ["Macro", "Portfolio", "Asset Allocation"] },
+  { id: "journal_expert", label: "Journal Expert", windowTitle: "Journal Expert Window", icon: BookOpen, tone: "text-destructive bg-destructive/10 border-destructive/20", desc: "Trade review, psychology, mistake tracking and discipline coaching.", expertise: ["Trade Review", "Psychology", "Performance Leaks"] },
 ];
 
 const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: string) => void; stop: () => void }) => {
@@ -44,15 +54,15 @@ const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: stri
   };
 
   return (
-    <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} mb-3`}>
-      <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${
+    <div className={cn("flex mb-4", msg.role === "user" ? "justify-end" : "justify-start")}>
+      <div className={cn("max-w-[92%] sm:max-w-[82%] rounded-lg px-4 py-3 shadow-sm",
         msg.role === "user"
           ? "bg-primary text-primary-foreground"
           : "bg-card border border-border/50"
-      }`}>
+      )}>
         {msg.role === "assistant" ? (
           <>
-            <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:text-foreground prose-p:text-foreground/90 prose-li:text-foreground/90">
+            <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:text-foreground prose-p:text-foreground/90 prose-li:text-foreground/90 prose-strong:text-foreground">
               <ReactMarkdown>{msg.content}</ReactMarkdown>
             </div>
             <div className="flex items-center gap-1 mt-2 pt-2 border-t border-border/30">
@@ -73,16 +83,23 @@ const AIExpertPanelContent = () => {
   const { speak, stop } = useVoiceSpeech();
   const [autoSpeak, setAutoSpeak] = useState(false);
   const [voiceMode, setVoiceMode] = useState(false);
-  const { messages, isStreaming, sendMessage, clearChat, stopStreaming } = useExpertChat(
+  const { messages, isStreaming, streamingAgent, sendMessage, clearChat, stopStreaming } = useExpertChat(
     (_agent, text) => { if (autoSpeak) speak(text); }
   );
   const { trades } = useTrades();
-  const { isCollapsed } = useSidebarState();
+  const { isCollapsed, setIsCollapsed } = useSidebarState();
+  const isMobile = useIsMobile();
   const [activeAgent, setActiveAgent] = useState<AgentType>("strategist");
   const [input, setInput] = useState("");
   const [showCalc, setShowCalc] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const sidebarWidth = isCollapsed ? "64px" : "256px";
+  const sidebarWidth = isMobile ? "0px" : isCollapsed ? "64px" : "256px";
+  const activeConfig = AGENTS.find(agent => agent.id === activeAgent) ?? AGENTS[0];
+  const ActiveIcon = activeConfig.icon;
+
+  useEffect(() => {
+    if (isMobile) setIsCollapsed(true);
+  }, [isMobile, setIsCollapsed]);
 
   const voiceInput = useVoiceInput((finalText) => {
     if (!finalText) return;
@@ -111,7 +128,7 @@ const AIExpertPanelContent = () => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, activeAgent]);
+  }, [messages[activeAgent]?.length, activeAgent, isStreaming]);
 
   const handleSend = () => {
     if (!input.trim() || isStreaming) return;
@@ -121,175 +138,203 @@ const AIExpertPanelContent = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       <NotionSidebar />
-      <main style={{ marginLeft: sidebarWidth }} className="transition-all duration-300 flex flex-col h-screen">
-        {/* Header */}
-        <div className="border-b border-border/50 bg-card/60 backdrop-blur-xl px-6 py-4">
-          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div>
-              <h1 className="text-2xl font-bold">🤖 AI Expert Panel</h1>
-              <p className="text-sm text-muted-foreground">5 specialized AI trading agents at your service</p>
+      <main style={{ marginLeft: sidebarWidth }} className="transition-all duration-300 min-h-screen flex flex-col overflow-hidden">
+        <header className="shrink-0 border-b border-border/60 bg-background/95 backdrop-blur-xl px-4 sm:px-6 py-4">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                <Sparkles className="h-4 w-4" />
+                Lucerra AI Command Center
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-normal">AI Expert Panel</h1>
+              <p className="text-sm text-muted-foreground max-w-2xl">Five separate expert windows. Pick one specialist, talk by text or voice, and keep every conversation isolated.</p>
             </div>
-            <div className="flex items-center gap-4">
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
                 <Volume2 className="h-4 w-4 text-muted-foreground" />
-                <span className="hidden sm:inline">Auto-speak</span>
+                <span className="text-sm">Auto-speak</span>
                 <Switch checked={autoSpeak} onCheckedChange={setAutoSpeak} />
-              </label>
-              <Button
-                variant={voiceMode ? "premium" : "outline"}
-                size="sm"
-                onClick={toggleVoiceMode}
-                className="gap-2"
-              >
+              </div>
+              <Button variant={voiceMode ? "premium" : "outline"} size="sm" onClick={toggleVoiceMode} className="gap-2 h-10">
                 <Headphones className="h-4 w-4" />
                 {voiceMode ? "Voice Mode ON" : "Voice Mode"}
               </Button>
             </div>
           </div>
-        </div>
+        </header>
 
-        {/* Tabs */}
-        <Tabs value={activeAgent} onValueChange={(v) => setActiveAgent(v as AgentType)} className="flex-1 flex flex-col overflow-hidden">
-          <div className="border-b border-border/50 bg-card/40 px-4">
-            <TabsList className="bg-transparent h-auto p-0 gap-0">
-              {AGENTS.map(a => (
-                <TabsTrigger
-                  key={a.id}
-                  value={a.id}
-                  className="data-[state=active]:bg-primary/10 data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 py-3 gap-2"
-                >
-                  <a.icon className={`h-4 w-4 ${a.color}`} />
-                  <span className="hidden md:inline text-sm">{a.label}</span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
+        <section className="grid flex-1 min-h-0 grid-cols-1 xl:grid-cols-[340px_minmax(0,1fr)] bg-muted/20">
+          <aside className="border-b xl:border-b-0 xl:border-r border-border/60 bg-card/55 p-3 sm:p-4 overflow-x-auto xl:overflow-y-auto">
+            <div className="flex xl:flex-col gap-3 min-w-max xl:min-w-0">
+              {AGENTS.map(agent => {
+                const Icon = agent.icon;
+                const isActive = activeAgent === agent.id;
+                const count = messages[agent.id]?.length ?? 0;
+                return (
+                  <button
+                    key={agent.id}
+                    type="button"
+                    onClick={() => setActiveAgent(agent.id)}
+                    className={cn(
+                      "w-[260px] xl:w-full text-left rounded-lg border p-4 transition-all duration-200",
+                      isActive ? "border-primary bg-background shadow-sm" : "border-border/70 bg-background/60 hover:bg-background hover:border-primary/30"
+                    )}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className={cn("rounded-lg border p-2", agent.tone)}>
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h2 className="truncate text-sm font-semibold">{agent.windowTitle}</h2>
+                          {streamingAgent === agent.id && <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />}
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{agent.desc}</p>
+                        <div className="mt-3 flex items-center gap-2 text-[11px] text-muted-foreground">
+                          <MessageSquare className="h-3.5 w-3.5" />
+                          {count === 0 ? "Ready" : `${count} messages`}
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
 
-          {AGENTS.map(a => (
-            <TabsContent key={a.id} value={a.id} className="flex-1 flex flex-col overflow-hidden m-0 p-0">
-              {/* Agent header */}
-              <div className="px-6 py-3 flex items-center justify-between bg-card/30">
-                <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-xl bg-card border border-border/50`}>
-                    <a.icon className={`h-5 w-5 ${a.color}`} />
+          <div className="min-h-0 flex flex-col">
+            <div className="shrink-0 border-b border-border/60 bg-background px-4 sm:px-6 py-4">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className={cn("rounded-lg border p-3", activeConfig.tone)}>
+                    <ActiveIcon className="h-6 w-6" />
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-sm">{a.label}</h3>
-                    <p className="text-xs text-muted-foreground">{a.desc}</p>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-xl sm:text-2xl font-semibold tracking-normal">{activeConfig.windowTitle}</h2>
+                      <Badge variant="outline" className="rounded-md">Separate Workspace</Badge>
+                    </div>
+                    <p className="mt-1 text-sm text-muted-foreground">{activeConfig.desc}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {activeConfig.expertise.map(item => <Badge key={item} variant="secondary" className="rounded-md">{item}</Badge>)}
+                    </div>
                   </div>
                 </div>
-                <div className="flex gap-2">
-                  {a.id === "trading_expert" && (
-                    <Button variant="outline" size="sm" onClick={() => setShowCalc(!showCalc)} className="gap-1">
-                      <Calculator className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Pip Calculator</span>
+                <div className="flex flex-wrap gap-2">
+                  {activeAgent === "trading_expert" && (
+                    <Button variant="outline" size="sm" onClick={() => setShowCalc(prev => !prev)} className="gap-2">
+                      <Calculator className="h-4 w-4" />
+                      Pip Calculator
                     </Button>
                   )}
-                  <Button variant="ghost" size="sm" onClick={() => clearChat(a.id)}>
-                    <Trash2 className="h-3.5 w-3.5" />
+                  <Button variant="outline" size="sm" onClick={() => clearChat(activeAgent)} className="gap-2">
+                    <Trash2 className="h-4 w-4" />
+                    Clear Window
                   </Button>
                 </div>
               </div>
+            </div>
 
-              {/* Pip Calculator */}
-              {a.id === "trading_expert" && showCalc && (
-                <div className="px-6 pb-3">
-                  <PipCalculatorInline />
-                </div>
-              )}
+            {activeAgent === "trading_expert" && showCalc && (
+              <div className="shrink-0 border-b border-border/60 bg-background px-4 sm:px-6 py-4">
+                <PipCalculatorInline />
+              </div>
+            )}
 
-              {/* Messages */}
-              <ScrollArea className="flex-1 px-6 py-4" ref={scrollRef}>
-                {messages[a.id].length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full text-center py-20">
-                    <a.icon className={`h-16 w-16 ${a.color} opacity-30 mb-4`} />
-                    <h3 className="text-lg font-semibold text-muted-foreground mb-2">Chat with {a.label}</h3>
-                    <p className="text-sm text-muted-foreground max-w-md">{a.desc}</p>
-                    <div className="flex flex-wrap gap-2 mt-6 justify-center">
-                      {getQuickPrompts(a.id).map((prompt, i) => (
-                        <Badge
-                          key={i}
-                          variant="outline"
-                          className="cursor-pointer hover:bg-primary/10 transition-colors py-1.5 px-3"
-                          onClick={() => {
-                            setActiveAgent(a.id);
-                            setInput(prompt);
-                          }}
-                        >
-                          {prompt.slice(0, 50)}{prompt.length > 50 ? "..." : ""}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  messages[a.id].map((msg, i) => (
-                    <MessageBubble key={i} msg={msg} speak={speak} stop={stop} />
-                  ))
-                )}
-                {isStreaming && activeAgent === a.id && (
-                  <div className="flex justify-start mb-3">
-                    <div className="bg-card border border-border/50 rounded-2xl px-4 py-3">
-                      <div className="flex gap-1">
-                        <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                        <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                        <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+            <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5">
+              {messages[activeAgent].length === 0 ? (
+                <div className="mx-auto flex min-h-full max-w-4xl items-center justify-center py-8">
+                  <div className="w-full rounded-lg border border-border bg-card p-5 sm:p-8 shadow-sm">
+                    <div className="flex flex-col gap-5 md:flex-row md:items-start">
+                      <div className={cn("rounded-lg border p-4", activeConfig.tone)}>
+                        <ActiveIcon className="h-10 w-10" />
+                      </div>
+                      <div className="flex-1 space-y-4">
+                        <div>
+                          <h3 className="text-2xl font-semibold tracking-normal">Start with {activeConfig.label}</h3>
+                          <p className="mt-2 text-sm leading-6 text-muted-foreground">Use this separate window for focused, expert-level guidance. Voice mode and text chat both send to the selected specialist only.</p>
+                        </div>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {getQuickPrompts(activeAgent).map((prompt, i) => (
+                            <button
+                              key={i}
+                              type="button"
+                              onClick={() => setInput(prompt)}
+                              className="rounded-lg border border-border bg-background p-3 text-left text-sm transition-colors hover:border-primary/50 hover:bg-muted/40"
+                            >
+                              {prompt}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
-                )}
-              </ScrollArea>
-
-              {/* Input */}
-              <div className="border-t border-border/50 bg-card/60 backdrop-blur-xl p-4">
-                <div className="max-w-4xl mx-auto space-y-2">
-                  {voiceInput.isListening && (
-                    <div className="flex items-center gap-2 text-xs text-primary animate-pulse">
-                      <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
-                      </span>
-                      Listening… {voiceInput.transcript && <span className="text-muted-foreground">"{voiceInput.transcript}"</span>}
+                </div>
+              ) : (
+                <div className="mx-auto max-w-5xl">
+                  {messages[activeAgent].map((msg, i) => (
+                    <MessageBubble key={`${activeAgent}-${i}`} msg={msg} speak={speak} stop={stop} />
+                  ))}
+                </div>
+              )}
+              {isStreaming && streamingAgent === activeAgent && (
+                <div className="mx-auto max-w-5xl flex justify-start mb-4">
+                  <div className="bg-card border border-border/50 rounded-lg px-4 py-3 shadow-sm">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Waves className="h-4 w-4 animate-pulse text-primary" />
+                      {activeConfig.label} is thinking
+                      <span className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                      <span className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                      <span className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
                     </div>
-                  )}
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={toggleMic}
-                      size="icon"
-                      variant={voiceInput.isListening ? "destructive" : "outline"}
-                      className="shrink-0 h-[44px] w-[44px]"
-                      title={voiceInput.supported ? "Voice input" : "Not supported in this browser"}
-                    >
-                      {voiceInput.isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                    </Button>
-                    <Textarea
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      placeholder={voiceInput.isListening ? "Speak now…" : `Ask ${a.label}...`}
-                      className="min-h-[44px] max-h-[120px] resize-none bg-background"
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.shiftKey) {
-                          e.preventDefault();
-                          handleSend();
-                        }
-                      }}
-                    />
-                    {isStreaming ? (
-                      <Button onClick={stopStreaming} size="icon" variant="destructive" className="shrink-0 h-[44px] w-[44px]">
-                        <Square className="h-4 w-4" />
-                      </Button>
-                    ) : (
-                      <Button onClick={handleSend} disabled={!input.trim()} size="icon" className="shrink-0 h-[44px] w-[44px]">
-                        <Send className="h-4 w-4" />
-                      </Button>
-                    )}
                   </div>
                 </div>
+              )}
+            </div>
+
+            <div className="shrink-0 border-t border-border/60 bg-background/95 p-3 sm:p-4 backdrop-blur-xl">
+              <div className="mx-auto max-w-5xl space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <span>Active window: <strong className="text-foreground">{activeConfig.label}</strong></span>
+                  {voiceInput.isListening && (
+                    <span className="flex items-center gap-2 text-primary animate-pulse">
+                      <span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" /><span className="relative inline-flex rounded-full h-2 w-2 bg-primary" /></span>
+                      Listening{voiceInput.transcript ? `: ${voiceInput.transcript}` : "…"}
+                    </span>
+                  )}
+                </div>
+                <div className="flex gap-2 rounded-lg border border-border bg-card p-2 shadow-sm">
+                  <Button onClick={toggleMic} size="icon" variant={voiceInput.isListening ? "destructive" : "outline"} className="shrink-0 h-11 w-11" title={voiceInput.supported ? "Voice input" : "Voice input needs Chrome or Edge"}>
+                    {voiceInput.isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                  </Button>
+                  <Textarea
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder={voiceInput.isListening ? "Speak now…" : `Ask ${activeConfig.label}...`}
+                    className="min-h-11 max-h-32 resize-none border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSend();
+                      }
+                    }}
+                  />
+                  {isStreaming ? (
+                    <Button onClick={stopStreaming} size="icon" variant="destructive" className="shrink-0 h-11 w-11">
+                      <Square className="h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button onClick={handleSend} disabled={!input.trim()} size="icon" className="shrink-0 h-11 w-11">
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
               </div>
-            </TabsContent>
-          ))}
-        </Tabs>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );
