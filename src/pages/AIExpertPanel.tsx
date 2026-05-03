@@ -1,13 +1,15 @@
 import { useState, useRef, useEffect } from "react";
-import { Brain, Rocket, BarChart3, Briefcase, BookOpen, Send, Volume2, Square, Trash2, Calculator } from "lucide-react";
+import { Brain, Rocket, BarChart3, Briefcase, BookOpen, Send, Volume2, Square, Trash2, Calculator, Mic, MicOff, Headphones } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-
+import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useExpertChat, AgentType, ChatMessage } from "@/hooks/useExpertChat";
 import { useVoiceSpeech } from "@/hooks/useVoiceSpeech";
+import { useVoiceInput } from "@/hooks/useVoiceInput";
+import { toast } from "sonner";
 import { useTrades } from "@/hooks/useTrades";
 import { SidebarStateProvider, useSidebarState } from "@/hooks/useSidebarState";
 import { NotionSidebar } from "@/components/dashboard/NotionSidebar";
@@ -68,8 +70,12 @@ const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: stri
 };
 
 const AIExpertPanelContent = () => {
-  const { messages, isStreaming, sendMessage, clearChat } = useExpertChat();
   const { speak, stop } = useVoiceSpeech();
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const [voiceMode, setVoiceMode] = useState(false);
+  const { messages, isStreaming, sendMessage, clearChat, stopStreaming } = useExpertChat(
+    (_agent, text) => { if (autoSpeak) speak(text); }
+  );
   const { trades } = useTrades();
   const { isCollapsed } = useSidebarState();
   const [activeAgent, setActiveAgent] = useState<AgentType>("strategist");
@@ -77,6 +83,29 @@ const AIExpertPanelContent = () => {
   const [showCalc, setShowCalc] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const sidebarWidth = isCollapsed ? "64px" : "256px";
+
+  const voiceInput = useVoiceInput((finalText) => {
+    if (!finalText) return;
+    const tradeContext = activeAgent === "journal_expert" ? trades.slice(0, 20) : undefined;
+    sendMessage(activeAgent, finalText, tradeContext);
+    setInput("");
+  });
+
+  const toggleMic = () => {
+    if (!voiceInput.supported) {
+      toast.error("Voice input not supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+    if (voiceInput.isListening) voiceInput.stop();
+    else { stop(); voiceInput.start(); }
+  };
+
+  const toggleVoiceMode = () => {
+    const next = !voiceMode;
+    setVoiceMode(next);
+    setAutoSpeak(next);
+    if (next) toast.success("Voice Conversation mode enabled — speak after each reply");
+  };
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -97,8 +126,28 @@ const AIExpertPanelContent = () => {
       <main style={{ marginLeft: sidebarWidth }} className="transition-all duration-300 flex flex-col h-screen">
         {/* Header */}
         <div className="border-b border-border/50 bg-card/60 backdrop-blur-xl px-6 py-4">
-          <h1 className="text-2xl font-bold">🤖 AI Expert Panel</h1>
-          <p className="text-sm text-muted-foreground">5 specialized AI trading agents at your service</p>
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <h1 className="text-2xl font-bold">🤖 AI Expert Panel</h1>
+              <p className="text-sm text-muted-foreground">5 specialized AI trading agents at your service</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <Volume2 className="h-4 w-4 text-muted-foreground" />
+                <span className="hidden sm:inline">Auto-speak</span>
+                <Switch checked={autoSpeak} onCheckedChange={setAutoSpeak} />
+              </label>
+              <Button
+                variant={voiceMode ? "premium" : "outline"}
+                size="sm"
+                onClick={toggleVoiceMode}
+                className="gap-2"
+              >
+                <Headphones className="h-4 w-4" />
+                {voiceMode ? "Voice Mode ON" : "Voice Mode"}
+              </Button>
+            </div>
+          </div>
         </div>
 
         {/* Tabs */}
