@@ -243,22 +243,48 @@ const AIExpertPanelContent = () => {
 
               {/* Input */}
               <div className="border-t border-border/50 bg-card/60 backdrop-blur-xl p-4">
-                <div className="flex gap-2 max-w-4xl mx-auto">
-                  <Textarea
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder={`Ask ${a.label}...`}
-                    className="min-h-[44px] max-h-[120px] resize-none bg-background"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSend();
-                      }
-                    }}
-                  />
-                  <Button onClick={handleSend} disabled={isStreaming || !input.trim()} size="icon" className="shrink-0 h-[44px] w-[44px]">
-                    <Send className="h-4 w-4" />
-                  </Button>
+                <div className="max-w-4xl mx-auto space-y-2">
+                  {voiceInput.isListening && (
+                    <div className="flex items-center gap-2 text-xs text-primary animate-pulse">
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+                      </span>
+                      Listening… {voiceInput.transcript && <span className="text-muted-foreground">"{voiceInput.transcript}"</span>}
+                    </div>
+                  )}
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={toggleMic}
+                      size="icon"
+                      variant={voiceInput.isListening ? "destructive" : "outline"}
+                      className="shrink-0 h-[44px] w-[44px]"
+                      title={voiceInput.supported ? "Voice input" : "Not supported in this browser"}
+                    >
+                      {voiceInput.isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                    </Button>
+                    <Textarea
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      placeholder={voiceInput.isListening ? "Speak now…" : `Ask ${a.label}...`}
+                      className="min-h-[44px] max-h-[120px] resize-none bg-background"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey) {
+                          e.preventDefault();
+                          handleSend();
+                        }
+                      }}
+                    />
+                    {isStreaming ? (
+                      <Button onClick={stopStreaming} size="icon" variant="destructive" className="shrink-0 h-[44px] w-[44px]">
+                        <Square className="h-4 w-4" />
+                      </Button>
+                    ) : (
+                      <Button onClick={handleSend} disabled={!input.trim()} size="icon" className="shrink-0 h-[44px] w-[44px]">
+                        <Send className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             </TabsContent>
