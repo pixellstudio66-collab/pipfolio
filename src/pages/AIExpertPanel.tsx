@@ -140,7 +140,7 @@ const AIExpertPanelContent = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <NotionSidebar />
-      <main style={{ marginLeft: sidebarWidth }} className="transition-all duration-300 min-h-screen flex flex-col overflow-hidden">
+      <main style={{ marginLeft: sidebarWidth }} className="ai-expert-panel transition-all duration-300 min-h-screen flex flex-col overflow-hidden">
         <header className="shrink-0 border-b border-border/60 bg-background/95 backdrop-blur-xl px-4 sm:px-6 py-4">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="space-y-1">
