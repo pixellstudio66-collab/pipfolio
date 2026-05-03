@@ -93,7 +93,7 @@ const AIExpertPanelContent = () => {
   const [input, setInput] = useState("");
   const [showCalc, setShowCalc] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const sidebarWidth = isMobile ? "0px" : isCollapsed ? "64px" : "256px";
+  const sidebarWidth = isMobile ? "64px" : isCollapsed ? "64px" : "256px";
   const activeConfig = AGENTS.find(agent => agent.id === activeAgent) ?? AGENTS[0];
   const ActiveIcon = activeConfig.icon;
 
@@ -144,7 +144,7 @@ const AIExpertPanelContent = () => {
         <header className="shrink-0 border-b border-border/60 bg-background/95 backdrop-blur-xl px-4 sm:px-6 py-4">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-normal text-muted-foreground">
                 <Sparkles className="h-4 w-4" />
                 Lucerra AI Command Center
               </div>
@@ -167,7 +167,7 @@ const AIExpertPanelContent = () => {
 
         <section className="grid flex-1 min-h-0 grid-cols-1 xl:grid-cols-[340px_minmax(0,1fr)] bg-muted/20">
           <aside className="border-b xl:border-b-0 xl:border-r border-border/60 bg-card/55 p-3 sm:p-4 overflow-x-auto xl:overflow-y-auto">
-            <div className="flex xl:flex-col gap-3 min-w-max xl:min-w-0">
+            <div className="flex xl:flex-col gap-3 min-w-max xl:min-w-0 pb-1">
               {AGENTS.map(agent => {
                 const Icon = agent.icon;
                 const isActive = activeAgent === agent.id;
@@ -178,7 +178,7 @@ const AIExpertPanelContent = () => {
                     type="button"
                     onClick={() => setActiveAgent(agent.id)}
                     className={cn(
-                      "w-[260px] xl:w-full text-left rounded-lg border p-4 transition-all duration-200",
+                      "w-[230px] sm:w-[260px] xl:w-full text-left rounded-lg border p-4 transition-all duration-200",
                       isActive ? "border-primary bg-background shadow-sm" : "border-border/70 bg-background/60 hover:bg-background hover:border-primary/30"
                     )}
                   >
@@ -191,7 +191,7 @@ const AIExpertPanelContent = () => {
                           <h2 className="truncate text-sm font-semibold">{agent.windowTitle}</h2>
                           {streamingAgent === agent.id && <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />}
                         </div>
-                        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{agent.desc}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{agent.desc}</p>
                         <div className="mt-3 flex items-center gap-2 text-[11px] text-muted-foreground">
                           <MessageSquare className="h-3.5 w-3.5" />
                           {count === 0 ? "Ready" : `${count} messages`}
@@ -218,7 +218,7 @@ const AIExpertPanelContent = () => {
                     </div>
                     <p className="mt-1 text-sm text-muted-foreground">{activeConfig.desc}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {activeConfig.expertise.map(item => <Badge key={item} variant="secondary" className="rounded-md">{item}</Badge>)}
+                      {activeConfig.expertise.map(item => <Badge key={item} variant="secondary" className="rounded-md bg-secondary text-secondary-foreground">{item}</Badge>)}
                     </div>
                   </div>
                 </div>
