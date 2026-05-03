@@ -21,9 +21,17 @@ const EMPTY_STATE: Record<AgentType, ChatMessage[]> = {
 export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: string) => void) => {
   const [messages, setMessages] = useState<Record<AgentType, ChatMessage[]>>(EMPTY_STATE);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [streamingAgent, setStreamingAgent] = useState<AgentType | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const messagesRef = useRef<Record<AgentType, ChatMessage[]>>(EMPTY_STATE);
   const onCompleteRef = useRef(onAssistantComplete);
   onCompleteRef.current = onAssistantComplete;
+
+  const updateMessages = useCallback((updater: (prev: Record<AgentType, ChatMessage[]>) => Record<AgentType, ChatMessage[]>) => {
+    const next = updater(messagesRef.current);
+    messagesRef.current = next;
+    setMessages(next);
+  }, []);
 
   const sendMessage = useCallback(async (
     agent: AgentType,
@@ -31,17 +39,16 @@ export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: str
     tradeContext?: any
   ) => {
     const userMsg: ChatMessage = { role: "user", content: userInput, timestamp: new Date() };
+    const priorHistory = messagesRef.current[agent] ?? [];
+    const requestId = crypto.randomUUID();
 
-    // Snapshot prior history synchronously, then add user message
-    let priorHistory: ChatMessage[] = [];
-    setMessages(prev => {
-      priorHistory = prev[agent];
-      return { ...prev, [agent]: [...prev[agent], userMsg] };
-    });
+    updateMessages(prev => ({ ...prev, [agent]: [...prev[agent], userMsg] }));
 
     setIsStreaming(true);
+    setStreamingAgent(agent);
     abortRef.current?.abort();
     const controller = new AbortController();
+    (controller as AbortController & { requestId?: string }).requestId = requestId;
     abortRef.current = controller;
 
     let assistantSoFar = "";
@@ -52,6 +59,7 @@ export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: str
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
         body: JSON.stringify({ messages: apiMessages, agent_type: agent, trade_context: tradeContext }),
@@ -69,7 +77,7 @@ export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: str
 
       const upsertAssistant = (chunk: string) => {
         assistantSoFar += chunk;
-        setMessages(prev => {
+        updateMessages(prev => {
           const agentMsgs = [...prev[agent]];
           const last = agentMsgs[agentMsgs.length - 1];
           if (last?.role === "assistant") {
@@ -127,7 +135,7 @@ export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: str
       }
     } catch (err: any) {
       if (err.name === "AbortError") return;
-      setMessages(prev => ({
+      updateMessages(prev => ({
         ...prev,
         [agent]: [...prev[agent], {
           role: "assistant",
@@ -136,18 +144,21 @@ export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: str
         }],
       }));
     } finally {
-      setIsStreaming(false);
+      if ((abortRef.current as (AbortController & { requestId?: string }) | null)?.requestId === requestId) {
+        setIsStreaming(false);
+        setStreamingAgent(null);
+      }
     }
-  }, []);
+  }, [updateMessages]);
 
   const clearChat = useCallback((agent: AgentType) => {
-    setMessages(prev => ({ ...prev, [agent]: [] }));
-  }, []);
+    updateMessages(prev => ({ ...prev, [agent]: [] }));
+  }, [updateMessages]);
 
   const stopStreaming = useCallback(() => {
     abortRef.current?.abort();
     setIsStreaming(false);
   }, []);
 
-  return { messages, isStreaming, sendMessage, clearChat, stopStreaming };
+  return { messages, isStreaming, streamingAgent, sendMessage, clearChat, stopStreaming };
 };
