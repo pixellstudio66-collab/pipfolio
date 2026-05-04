@@ -313,7 +313,7 @@ const AIExpertPanelContent = () => {
               ) : (
                 <div className="mx-auto max-w-5xl">
                   {messages[activeAgent].map((msg, i) => (
-                    <MessageBubble key={`${activeAgent}-${i}`} msg={msg} speak={speak} stop={stop} />
+                    <MessageBubble key={`${activeAgent}-${i}`} msg={msg} speak={(t) => speak(t, lockedVoice)} stop={stop} />
                   ))}
                 </div>
               )}
