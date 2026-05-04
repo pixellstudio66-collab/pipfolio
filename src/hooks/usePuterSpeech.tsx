@@ -68,7 +68,7 @@ export const usePuterSpeech = () => {
     speakingRef.current = false;
   }, []);
 
-  const speak = useCallback(async (text: string) => {
+  const speak = useCallback(async (text: string, lockedVoiceId?: LockedVoiceId) => {
     if (!text?.trim()) return;
     stop();
 
@@ -81,7 +81,10 @@ export const usePuterSpeech = () => {
       .trim();
     if (!cleaned) return;
 
-    const pick = VOICE_POOL[Math.floor(Math.random() * VOICE_POOL.length)];
+    const locked = lockedVoiceId && lockedVoiceId !== "random"
+      ? VOICE_POOL.find(v => v.voice === lockedVoiceId)
+      : undefined;
+    const pick = locked ?? VOICE_POOL[Math.floor(Math.random() * VOICE_POOL.length)];
 
     try {
       await loadPuter();
