@@ -34,22 +34,18 @@ const AGENTS: AgentConfig[] = [
   { id: "journal_expert", label: "Journal Expert", windowTitle: "Journal Expert Window", icon: BookOpen, tone: "text-destructive bg-destructive/10 border-destructive/20", desc: "Trade review, psychology, mistake tracking and discipline coaching.", expertise: ["Trade Review", "Psychology", "Performance Leaks"] },
 ];
 
-const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: string) => void; stop: () => void }) => {
+const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: string) => void | Promise<void>; stop: () => void }) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  const handleSpeak = () => {
+  const handleSpeak = async () => {
     if (isSpeaking) {
       stop();
       setIsSpeaking(false);
     } else {
-      speak(msg.content);
       setIsSpeaking(true);
-      const check = setInterval(() => {
-        if (!window.speechSynthesis.speaking) {
-          setIsSpeaking(false);
-          clearInterval(check);
-        }
-      }, 300);
+      try { await speak(msg.content); } finally {
+        setTimeout(() => setIsSpeaking(false), 500);
+      }
     }
   };
 
