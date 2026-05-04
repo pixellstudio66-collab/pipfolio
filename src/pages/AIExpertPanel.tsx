@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useExpertChat, AgentType, ChatMessage } from "@/hooks/useExpertChat";
-import { useVoiceSpeech } from "@/hooks/useVoiceSpeech";
+import { usePuterSpeech } from "@/hooks/usePuterSpeech";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { toast } from "sonner";
 import { useTrades } from "@/hooks/useTrades";
