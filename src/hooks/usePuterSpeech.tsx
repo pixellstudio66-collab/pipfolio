@@ -12,7 +12,7 @@ type VoiceConfig = {
   engine?: "neural";
 };
 
-const VOICE_POOL: VoiceConfig[] = [
+export const VOICE_POOL: VoiceConfig[] = [
   { voice: "alloy", provider: "openai" },
   { voice: "nova", provider: "openai" },
   { voice: "echo", provider: "openai" },
@@ -21,6 +21,8 @@ const VOICE_POOL: VoiceConfig[] = [
   { voice: "Joanna", provider: "aws-polly", engine: "neural" },
   { voice: "Matthew", provider: "aws-polly", engine: "neural" },
 ];
+
+export type LockedVoiceId = "random" | string;
 
 const PUTER_SRC = "https://js.puter.com/v2/";
 
