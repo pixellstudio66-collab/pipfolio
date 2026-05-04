@@ -163,8 +163,38 @@ const AIExpertPanelContent = () => {
               <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
                 <Volume2 className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm">Auto-speak</span>
-                <Switch checked={autoSpeak} onCheckedChange={setAutoSpeak} />
+                <Switch
+                  checked={autoSpeak}
+                  onCheckedChange={(v) => {
+                    setAutoSpeak(v);
+                    try { localStorage.setItem("ai-panel-auto-speak", v ? "1" : "0"); } catch { /* noop */ }
+                    if (!v) stop();
+                  }}
+                />
               </div>
+              <Select
+                value={lockedVoice}
+                onValueChange={(v) => {
+                  setLockedVoice(v as LockedVoiceId);
+                  try { localStorage.setItem("ai-panel-locked-voice", v); } catch { /* noop */ }
+                }}
+              >
+                <SelectTrigger className="h-10 w-[180px]">
+                  <SelectValue placeholder="Voice" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="random">🎲 Random Premium</SelectItem>
+                  {VOICE_POOL.map(v => (
+                    <SelectItem key={v.voice} value={v.voice}>
+                      {v.voice} · {v.provider === "openai" ? "OpenAI" : "Polly Neural"}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button variant="outline" size="sm" onClick={() => speak("This is a preview of the selected voice for the Lucerra AI Expert Panel.", lockedVoice)} className="gap-2 h-10">
+                <Volume2 className="h-4 w-4" />
+                Preview
+              </Button>
               <Button variant={voiceMode ? "premium" : "outline"} size="sm" onClick={toggleVoiceMode} className="gap-2 h-10">
                 <Headphones className="h-4 w-4" />
                 {voiceMode ? "Voice Mode ON" : "Voice Mode"}
