@@ -76,7 +76,7 @@ const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: stri
 };
 
 const AIExpertPanelContent = () => {
-  const { speak, stop } = useVoiceSpeech();
+  const { speak, stop } = usePuterSpeech();
   const [autoSpeak, setAutoSpeak] = useState(false);
   const [voiceMode, setVoiceMode] = useState(false);
   const { messages, isStreaming, streamingAgent, sendMessage, clearChat, stopStreaming } = useExpertChat(
