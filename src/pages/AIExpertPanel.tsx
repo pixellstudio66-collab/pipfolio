@@ -186,7 +186,7 @@ const AIExpertPanelContent = () => {
                   <SelectItem value="random">🎲 Random Premium</SelectItem>
                   {VOICE_POOL.map(v => (
                     <SelectItem key={v.voice} value={v.voice}>
-                      {v.voice} · {v.provider === "openai" ? "OpenAI" : "Polly Neural"}
+                      {v.voice} · Premium
                     </SelectItem>
                   ))}
                 </SelectContent>
