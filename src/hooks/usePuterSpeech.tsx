@@ -1,75 +1,87 @@
-import { useCallback, useEffect, useRef } from "react";
-
-declare global {
-  interface Window {
-    puter?: any;
-  }
-}
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type VoiceConfig = {
+  /** Display id used in UI / localStorage */
   voice: string;
-  provider: "openai" | "aws-polly";
-  engine?: "neural";
+  provider: "browser";
+  /** Hints used to pick a matching SpeechSynthesisVoice */
+  match: { gender?: "male" | "female"; keywords: string[]; lang?: string };
+  rate: number;
+  pitch: number;
 };
-
-export const VOICE_POOL: VoiceConfig[] = [
-  { voice: "alloy", provider: "openai" },
-  { voice: "nova", provider: "openai" },
-  { voice: "echo", provider: "openai" },
-  { voice: "shimmer", provider: "openai" },
-  { voice: "onyx", provider: "openai" },
-  { voice: "Joanna", provider: "aws-polly", engine: "neural" },
-  { voice: "Matthew", provider: "aws-polly", engine: "neural" },
-];
 
 export type LockedVoiceId = "random" | string;
 
-const PUTER_SRC = "https://js.puter.com/v2/";
+/**
+ * Premium-feel voice presets mapped onto the browser's built-in
+ * SpeechSynthesis voices. No external login, no network calls.
+ */
+export const VOICE_POOL: VoiceConfig[] = [
+  { voice: "alloy",   provider: "browser", match: { gender: "male",   keywords: ["daniel", "alex", "google uk english male", "microsoft guy"] },     rate: 1.0,  pitch: 1.0 },
+  { voice: "nova",    provider: "browser", match: { gender: "female", keywords: ["samantha", "jenny", "google us english", "microsoft aria"] },    rate: 1.05, pitch: 1.15 },
+  { voice: "echo",    provider: "browser", match: { gender: "male",   keywords: ["fred", "microsoft david", "google uk english male"] },           rate: 0.95, pitch: 0.9 },
+  { voice: "shimmer", provider: "browser", match: { gender: "female", keywords: ["victoria", "karen", "microsoft zira", "google uk english female"] }, rate: 1.0,  pitch: 1.2 },
+  { voice: "onyx",    provider: "browser", match: { gender: "male",   keywords: ["alex", "microsoft mark", "daniel"] },                              rate: 0.92, pitch: 0.8 },
+  { voice: "Joanna",  provider: "browser", match: { gender: "female", keywords: ["samantha", "microsoft aria", "google us english"], lang: "en-US" }, rate: 1.0, pitch: 1.05 },
+  { voice: "Matthew", provider: "browser", match: { gender: "male",   keywords: ["alex", "microsoft guy", "daniel"], lang: "en-US" },                rate: 0.98, pitch: 0.95 },
+];
 
-const loadPuter = (): Promise<void> => {
-  if (typeof window === "undefined") return Promise.resolve();
-  if (window.puter) return Promise.resolve();
-  const existing = document.querySelector(`script[src="${PUTER_SRC}"]`) as HTMLScriptElement | null;
-  if (existing) {
-    return new Promise((resolve) => {
-      if (window.puter) return resolve();
-      existing.addEventListener("load", () => resolve(), { once: true });
-    });
-  }
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = PUTER_SRC;
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Failed to load Puter.js"));
-    document.head.appendChild(script);
+const loadVoices = (): Promise<SpeechSynthesisVoice[]> =>
+  new Promise((resolve) => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return resolve([]);
+    const existing = window.speechSynthesis.getVoices();
+    if (existing && existing.length) return resolve(existing);
+    const handler = () => {
+      window.speechSynthesis.removeEventListener("voiceschanged", handler);
+      resolve(window.speechSynthesis.getVoices());
+    };
+    window.speechSynthesis.addEventListener("voiceschanged", handler);
+    setTimeout(() => resolve(window.speechSynthesis.getVoices() ?? []), 1500);
   });
+
+const pickBrowserVoice = (
+  voices: SpeechSynthesisVoice[],
+  cfg: VoiceConfig
+): SpeechSynthesisVoice | undefined => {
+  const en = voices.filter(v => v.lang?.toLowerCase().startsWith("en"));
+  const pool = en.length ? en : voices;
+  for (const kw of cfg.match.keywords) {
+    const found = pool.find(v => v.name.toLowerCase().includes(kw.toLowerCase()));
+    if (found) return found;
+  }
+  if (cfg.match.lang) {
+    const langMatch = pool.find(v => v.lang === cfg.match.lang);
+    if (langMatch) return langMatch;
+  }
+  return pool[0];
 };
 
 export const usePuterSpeech = () => {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const utterRef = useRef<SpeechSynthesisUtterance | null>(null);
   const speakingRef = useRef(false);
+  const [voicesReady, setVoicesReady] = useState(false);
+  const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
 
   useEffect(() => {
-    loadPuter().catch((e) => console.warn("[puter] load failed", e));
+    let mounted = true;
+    loadVoices().then(v => {
+      if (!mounted) return;
+      voicesRef.current = v;
+      setVoicesReady(true);
+    });
+    return () => { mounted = false; };
   }, []);
 
   const stop = useCallback(() => {
     if (typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
-    if (audioRef.current) {
-      try {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-      } catch { /* noop */ }
-      audioRef.current = null;
-    }
+    utterRef.current = null;
     speakingRef.current = false;
   }, []);
 
   const speak = useCallback(async (text: string, lockedVoiceId?: LockedVoiceId) => {
-    if (!text?.trim()) return;
+    if (!text?.trim() || typeof window === "undefined" || !window.speechSynthesis) return;
     stop();
 
     const cleaned = text
@@ -84,36 +96,27 @@ export const usePuterSpeech = () => {
     const locked = lockedVoiceId && lockedVoiceId !== "random"
       ? VOICE_POOL.find(v => v.voice === lockedVoiceId)
       : undefined;
-    const pick = locked ?? VOICE_POOL[Math.floor(Math.random() * VOICE_POOL.length)];
+    const cfg = locked ?? VOICE_POOL[Math.floor(Math.random() * VOICE_POOL.length)];
 
-    try {
-      await loadPuter();
-      if (!window.puter?.ai?.txt2speech) throw new Error("Puter TTS unavailable");
-
-      const audio: HTMLAudioElement = await window.puter.ai.txt2speech(cleaned, {
-        provider: pick.provider,
-        voice: pick.voice,
-        model: pick.provider === "openai" ? "gpt-4o-mini-tts" : undefined,
-        engine: pick.engine,
-      });
-
-      audioRef.current = audio;
-      speakingRef.current = true;
-      audio.addEventListener("ended", () => { speakingRef.current = false; });
-      audio.addEventListener("pause", () => { speakingRef.current = false; });
-      await audio.play();
-    } catch (err) {
-      console.warn("[puter] TTS failed, falling back to browser:", err);
-      if (typeof window !== "undefined" && window.speechSynthesis) {
-        const u = new SpeechSynthesisUtterance(cleaned);
-        u.rate = 0.98;
-        u.pitch = 1.05;
-        window.speechSynthesis.speak(u);
-      }
+    if (!voicesRef.current.length) {
+      voicesRef.current = await loadVoices();
     }
+    const voice = pickBrowserVoice(voicesRef.current, cfg);
+
+    const utter = new SpeechSynthesisUtterance(cleaned);
+    if (voice) utter.voice = voice;
+    utter.rate = cfg.rate;
+    utter.pitch = cfg.pitch;
+    utter.volume = 1;
+    utter.onend = () => { speakingRef.current = false; };
+    utter.onerror = () => { speakingRef.current = false; };
+
+    utterRef.current = utter;
+    speakingRef.current = true;
+    window.speechSynthesis.speak(utter);
   }, [stop]);
 
   const isSpeaking = () => speakingRef.current || !!window.speechSynthesis?.speaking;
 
-  return { speak, stop, isSpeaking };
+  return { speak, stop, isSpeaking, voicesReady };
 };
