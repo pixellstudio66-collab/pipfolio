@@ -78,10 +78,21 @@ const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: stri
 
 const AIExpertPanelContent = () => {
   const { speak, stop } = usePuterSpeech();
-  const [autoSpeak, setAutoSpeak] = useState(false);
+  const [lockedVoice, setLockedVoice] = useState<LockedVoiceId>(() => {
+    if (typeof window === "undefined") return "random";
+    return (localStorage.getItem("ai-panel-locked-voice") as LockedVoiceId) || "random";
+  });
+  const [autoSpeak, setAutoSpeak] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("ai-panel-auto-speak") === "1";
+  });
   const [voiceMode, setVoiceMode] = useState(false);
+  const lockedRef = useRef(lockedVoice);
+  lockedRef.current = lockedVoice;
+  const autoSpeakRef = useRef(autoSpeak);
+  autoSpeakRef.current = autoSpeak;
   const { messages, isStreaming, streamingAgent, sendMessage, clearChat, stopStreaming } = useExpertChat(
-    (_agent, text) => { if (autoSpeak) speak(text); }
+    (_agent, text) => { if (autoSpeakRef.current) speak(text, lockedRef.current); }
   );
   const { trades } = useTrades();
   const { isCollapsed, setIsCollapsed } = useSidebarState();
