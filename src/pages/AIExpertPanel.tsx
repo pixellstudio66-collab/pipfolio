@@ -5,7 +5,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useExpertChat, AgentType, ChatMessage } from "@/hooks/useExpertChat";
-import { usePuterSpeech } from "@/hooks/usePuterSpeech";
+import { usePuterSpeech, VOICE_POOL, LockedVoiceId } from "@/hooks/usePuterSpeech";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { toast } from "sonner";
 import { useTrades } from "@/hooks/useTrades";
@@ -77,10 +78,21 @@ const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: stri
 
 const AIExpertPanelContent = () => {
   const { speak, stop } = usePuterSpeech();
-  const [autoSpeak, setAutoSpeak] = useState(false);
+  const [lockedVoice, setLockedVoice] = useState<LockedVoiceId>(() => {
+    if (typeof window === "undefined") return "random";
+    return (localStorage.getItem("ai-panel-locked-voice") as LockedVoiceId) || "random";
+  });
+  const [autoSpeak, setAutoSpeak] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("ai-panel-auto-speak") === "1";
+  });
   const [voiceMode, setVoiceMode] = useState(false);
+  const lockedRef = useRef(lockedVoice);
+  lockedRef.current = lockedVoice;
+  const autoSpeakRef = useRef(autoSpeak);
+  autoSpeakRef.current = autoSpeak;
   const { messages, isStreaming, streamingAgent, sendMessage, clearChat, stopStreaming } = useExpertChat(
-    (_agent, text) => { if (autoSpeak) speak(text); }
+    (_agent, text) => { if (autoSpeakRef.current) speak(text, lockedRef.current); }
   );
   const { trades } = useTrades();
   const { isCollapsed, setIsCollapsed } = useSidebarState();
@@ -151,8 +163,38 @@ const AIExpertPanelContent = () => {
               <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
                 <Volume2 className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm">Auto-speak</span>
-                <Switch checked={autoSpeak} onCheckedChange={setAutoSpeak} />
+                <Switch
+                  checked={autoSpeak}
+                  onCheckedChange={(v) => {
+                    setAutoSpeak(v);
+                    try { localStorage.setItem("ai-panel-auto-speak", v ? "1" : "0"); } catch { /* noop */ }
+                    if (!v) stop();
+                  }}
+                />
               </div>
+              <Select
+                value={lockedVoice}
+                onValueChange={(v) => {
+                  setLockedVoice(v as LockedVoiceId);
+                  try { localStorage.setItem("ai-panel-locked-voice", v); } catch { /* noop */ }
+                }}
+              >
+                <SelectTrigger className="h-10 w-[180px]">
+                  <SelectValue placeholder="Voice" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="random">🎲 Random Premium</SelectItem>
+                  {VOICE_POOL.map(v => (
+                    <SelectItem key={v.voice} value={v.voice}>
+                      {v.voice} · {v.provider === "openai" ? "OpenAI" : "Polly Neural"}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button variant="outline" size="sm" onClick={() => speak("This is a preview of the selected voice for the Lucerra AI Expert Panel.", lockedVoice)} className="gap-2 h-10">
+                <Volume2 className="h-4 w-4" />
+                Preview
+              </Button>
               <Button variant={voiceMode ? "premium" : "outline"} size="sm" onClick={toggleVoiceMode} className="gap-2 h-10">
                 <Headphones className="h-4 w-4" />
                 {voiceMode ? "Voice Mode ON" : "Voice Mode"}
@@ -271,7 +313,7 @@ const AIExpertPanelContent = () => {
               ) : (
                 <div className="mx-auto max-w-5xl">
                   {messages[activeAgent].map((msg, i) => (
-                    <MessageBubble key={`${activeAgent}-${i}`} msg={msg} speak={speak} stop={stop} />
+                    <MessageBubble key={`${activeAgent}-${i}`} msg={msg} speak={(t) => speak(t, lockedVoice)} stop={stop} />
                   ))}
                 </div>
               )}
