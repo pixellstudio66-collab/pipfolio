@@ -2,9 +2,19 @@ import { useState, useCallback, useRef } from "react";
 
 export type AgentType = "strategist" | "advanced_strategist" | "trading_expert" | "investment_expert" | "journal_expert";
 
+export type ModelId =
+  | "auto"
+  | "gemini-flash"
+  | "gemini-pro"
+  | "gpt-5"
+  | "gpt-5-reasoning"
+  | "kimi-k2.6";
+
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
+  thinking?: string;
+  model?: ModelId;
   timestamp: Date;
 }
 
@@ -36,7 +46,8 @@ export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: str
   const sendMessage = useCallback(async (
     agent: AgentType,
     userInput: string,
-    tradeContext?: any
+    tradeContext?: any,
+    model: ModelId = "auto",
   ) => {
     const userMsg: ChatMessage = { role: "user", content: userInput, timestamp: new Date() };
     const priorHistory = messagesRef.current[agent] ?? [];
@@ -52,6 +63,7 @@ export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: str
     abortRef.current = controller;
 
     let assistantSoFar = "";
+    let thinkingSoFar = "";
     const apiMessages = [...priorHistory, userMsg].map(m => ({ role: m.role, content: m.content }));
 
     try {
@@ -62,7 +74,7 @@ export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: str
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ messages: apiMessages, agent_type: agent, trade_context: tradeContext }),
+        body: JSON.stringify({ messages: apiMessages, agent_type: agent, trade_context: tradeContext, model }),
         signal: controller.signal,
       });
 
@@ -75,18 +87,40 @@ export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: str
       const decoder = new TextDecoder();
       let textBuffer = "";
 
-      const upsertAssistant = (chunk: string) => {
-        assistantSoFar += chunk;
+      const upsertAssistant = (chunk: string, kind: "content" | "thinking") => {
+        if (kind === "content") assistantSoFar += chunk;
+        else thinkingSoFar += chunk;
         updateMessages(prev => {
           const agentMsgs = [...prev[agent]];
           const last = agentMsgs[agentMsgs.length - 1];
+          const updated: ChatMessage = {
+            role: "assistant",
+            content: assistantSoFar,
+            thinking: thinkingSoFar || undefined,
+            model,
+            timestamp: last?.role === "assistant" ? last.timestamp : new Date(),
+          };
           if (last?.role === "assistant") {
-            agentMsgs[agentMsgs.length - 1] = { ...last, content: assistantSoFar };
+            agentMsgs[agentMsgs.length - 1] = updated;
           } else {
-            agentMsgs.push({ role: "assistant", content: assistantSoFar, timestamp: new Date() });
+            agentMsgs.push(updated);
           }
           return { ...prev, [agent]: agentMsgs };
         });
+      };
+
+      const handleDelta = (delta: any) => {
+        if (!delta) return;
+        // Standard text chunk
+        const c = delta.content;
+        if (typeof c === "string" && c) upsertAssistant(c, "content");
+        // Reasoning / thinking chunk — providers vary in field name
+        const r =
+          delta.reasoning_content ??
+          delta.reasoning ??
+          delta.thinking ??
+          (delta.message && (delta.message.reasoning_content || delta.message.thinking));
+        if (typeof r === "string" && r) upsertAssistant(r, "thinking");
       };
 
       let streamDone = false;
@@ -106,8 +140,7 @@ export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: str
           if (jsonStr === "[DONE]") { streamDone = true; break; }
           try {
             const parsed = JSON.parse(jsonStr);
-            const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-            if (content) upsertAssistant(content);
+            handleDelta(parsed.choices?.[0]?.delta);
           } catch {
             textBuffer = line + "\n" + textBuffer;
             break;
@@ -124,8 +157,7 @@ export const useExpertChat = (onAssistantComplete?: (agent: AgentType, text: str
           if (jsonStr === "[DONE]") continue;
           try {
             const parsed = JSON.parse(jsonStr);
-            const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-            if (content) upsertAssistant(content);
+            handleDelta(parsed.choices?.[0]?.delta);
           } catch { /* ignore */ }
         }
       }
