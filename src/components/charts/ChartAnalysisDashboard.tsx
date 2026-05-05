@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { MasterAnalyzer, ChartDataExtractor } from "@/utils/chartAnalysis";
+import { MasterAnalyzer, fetchRealOHLCV } from "@/utils/chartAnalysis";
 import type { FullAnalysis } from "@/utils/chartAnalysis/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,25 +24,24 @@ export function ChartAnalysisDashboard({ symbol, interval, onClose }: Props) {
   const [updated, setUpdated] = useState(false);
   const [confidenceThreshold, setConfidenceThreshold] = useState(0);
   const [history, setHistory] = useState<FullAnalysis[]>([]);
+  const [dataSource, setDataSource] = useState<"live" | "fallback">("live");
   const analyzerRef = useRef(new MasterAnalyzer());
 
-  const runAnalysis = useCallback(() => {
+  const runAnalysis = useCallback(async () => {
     setLoading(true);
-    // Run in next tick to not block UI
-    setTimeout(() => {
-      try {
-        const data = ChartDataExtractor.generateData(symbol, interval, 200);
-        const result = analyzerRef.current.analyze(data);
-        setAnalysis(result);
-        setHistory(prev => [result, ...prev].slice(0, 10));
-        setUpdated(true);
-        setTimeout(() => setUpdated(false), 1500);
-      } catch (e) {
-        console.error('Analysis error:', e);
-      } finally {
-        setLoading(false);
-      }
-    }, 50);
+    try {
+      const data = await fetchRealOHLCV(symbol, interval, 200);
+      setDataSource(data.source);
+      const result = analyzerRef.current.analyze(data);
+      setAnalysis(result);
+      setHistory(prev => [result, ...prev].slice(0, 10));
+      setUpdated(true);
+      setTimeout(() => setUpdated(false), 1500);
+    } catch (e) {
+      console.error('Analysis error:', e);
+    } finally {
+      setLoading(false);
+    }
   }, [symbol, interval]);
 
   useEffect(() => {
