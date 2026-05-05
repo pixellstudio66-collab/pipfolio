@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { TrendingUp, TrendingDown, Minus, RefreshCw } from "lucide-react";
+import { fetchRealQuotes } from "@/utils/chartAnalysis";
 
 interface MarketData {
   symbol: string;
@@ -9,34 +10,12 @@ interface MarketData {
   changePercent: number;
 }
 
-const SYMBOLS = [
-  { id: "bitcoin", symbol: "BTC", displayName: "BTC/USD" },
-  { id: "ethereum", symbol: "ETH", displayName: "ETH/USD" },
-  { id: "eurusd", symbol: "EUR", displayName: "EUR/USD" },
-  { id: "gold", symbol: "XAU", displayName: "GOLD" },
-];
-
-// Mock data generator for demo purposes
-const generateMockData = (): MarketData[] => {
-  const basePrices: Record<string, number> = {
-    "BTC/USD": 67500 + (Math.random() - 0.5) * 1000,
-    "ETH/USD": 3450 + (Math.random() - 0.5) * 100,
-    "EUR/USD": 1.0850 + (Math.random() - 0.5) * 0.01,
-    "GOLD": 2340 + (Math.random() - 0.5) * 20,
-  };
-
-  return SYMBOLS.map(({ displayName }) => {
-    const price = basePrices[displayName];
-    const changePercent = (Math.random() - 0.5) * 4;
-    const change = price * (changePercent / 100);
-    
-    return {
-      symbol: displayName,
-      price,
-      change,
-      changePercent,
-    };
-  });
+const SYMBOLS = ["BTC/USD", "ETH/USD", "EUR/USD", "XAU/USD"];
+const DISPLAY: Record<string, string> = {
+  "BTC/USD": "BTC/USD",
+  "ETH/USD": "ETH/USD",
+  "EUR/USD": "EUR/USD",
+  "XAU/USD": "GOLD",
 };
 
 export const LiveMarketTicker = () => {
@@ -46,11 +25,22 @@ export const LiveMarketTicker = () => {
 
   const fetchMarketData = async () => {
     try {
-      // Using mock data for demo - in production, use real API
-      // CoinGecko for crypto, Alpha Vantage/Forex API for forex/gold
-      const data = generateMockData();
-      setMarketData(data);
-      setLastUpdate(new Date());
+      const quotes = await fetchRealQuotes(SYMBOLS);
+      const next: MarketData[] = SYMBOLS
+        .filter((s) => quotes[s])
+        .map((s) => {
+          const q = quotes[s];
+          return {
+            symbol: DISPLAY[s] ?? s,
+            price: q.price,
+            change: q.price * (q.changePercent / 100),
+            changePercent: q.changePercent,
+          };
+        });
+      if (next.length) {
+        setMarketData(next);
+        setLastUpdate(new Date());
+      }
     } catch (error) {
       console.error("Failed to fetch market data:", error);
     } finally {
