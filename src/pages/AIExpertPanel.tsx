@@ -126,10 +126,16 @@ const AIExpertPanelContent = () => {
     return localStorage.getItem("ai-panel-auto-speak") === "1";
   });
   const [voiceMode, setVoiceMode] = useState(false);
+  const [model, setModel] = useState<ModelId>(() => {
+    if (typeof window === "undefined") return "auto";
+    return ((localStorage.getItem("ai-panel-model") as ModelId) || "auto");
+  });
   const lockedRef = useRef(lockedVoice);
   lockedRef.current = lockedVoice;
   const autoSpeakRef = useRef(autoSpeak);
   autoSpeakRef.current = autoSpeak;
+  const modelRef = useRef(model);
+  modelRef.current = model;
   const { messages, isStreaming, streamingAgent, sendMessage, clearChat, stopStreaming } = useExpertChat(
     (_agent, text) => { if (autoSpeakRef.current) speak(text, lockedRef.current); }
   );
