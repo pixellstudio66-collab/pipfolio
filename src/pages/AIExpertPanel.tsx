@@ -48,6 +48,7 @@ const AGENTS: AgentConfig[] = [
 
 const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: string) => void | Promise<void>; stop: () => void }) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [showThinking, setShowThinking] = useState(false);
 
   const handleSpeak = async () => {
     if (isSpeaking) {
@@ -61,6 +62,8 @@ const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: stri
     }
   };
 
+  const modelLabel = msg.model ? (MODEL_OPTIONS.find(m => m.id === msg.model)?.label ?? msg.model) : null;
+
   return (
     <div className={cn("flex mb-4", msg.role === "user" ? "justify-end" : "justify-start")}>
       <div className={cn("max-w-[92%] sm:max-w-[82%] rounded-lg px-4 py-3 shadow-sm",
@@ -70,13 +73,38 @@ const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: stri
       )}>
         {msg.role === "assistant" ? (
           <>
+            {msg.thinking && (
+              <Collapsible open={showThinking} onOpenChange={setShowThinking}>
+                <CollapsibleTrigger asChild>
+                  <button
+                    type="button"
+                    className="mb-2 flex items-center gap-1.5 rounded-md border border-border/40 bg-muted/30 px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted/60 transition"
+                  >
+                    {showThinking ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+                    <Brain className="h-3 w-3" />
+                    Reasoning trace
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <pre className="mb-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-md border border-border/40 bg-muted/30 p-2 text-[11px] leading-5 text-muted-foreground">
+                    {msg.thinking}
+                  </pre>
+                </CollapsibleContent>
+              </Collapsible>
+            )}
             <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:text-foreground prose-p:text-foreground/90 prose-li:text-foreground/90 prose-strong:text-foreground">
               <ReactMarkdown>{msg.content}</ReactMarkdown>
             </div>
-            <div className="flex items-center gap-1 mt-2 pt-2 border-t border-border/30">
+            <div className="flex items-center gap-2 mt-2 pt-2 border-t border-border/30">
               <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={handleSpeak}>
                 {isSpeaking ? <><Square className="h-3 w-3 mr-1" /> Stop</> : <><Volume2 className="h-3 w-3 mr-1" /> Speak</>}
               </Button>
+              {modelLabel && (
+                <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                  <Cpu className="h-3 w-3" />
+                  {modelLabel}
+                </span>
+              )}
             </div>
           </>
         ) : (
