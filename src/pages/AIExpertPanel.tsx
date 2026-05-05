@@ -205,6 +205,32 @@ const AIExpertPanelContent = () => {
               <p className="text-sm text-muted-foreground max-w-2xl">Five separate expert windows. Pick one specialist, talk by text or voice, and keep every conversation isolated.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <Select
+                value={model}
+                onValueChange={(v) => {
+                  setModel(v as ModelId);
+                  try { localStorage.setItem("ai-panel-model", v); } catch { /* noop */ }
+                }}
+              >
+                <SelectTrigger className="h-10 w-[210px]">
+                  <Cpu className="h-4 w-4 mr-1.5 text-muted-foreground" />
+                  <SelectValue placeholder="Model" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectLabel>Fast</SelectLabel>
+                    {MODEL_OPTIONS.filter(m => m.group === "fast").map(m => (
+                      <SelectItem key={m.id} value={m.id}>{m.label}</SelectItem>
+                    ))}
+                  </SelectGroup>
+                  <SelectGroup>
+                    <SelectLabel>Reasoning · Thinking</SelectLabel>
+                    {MODEL_OPTIONS.filter(m => m.group === "reasoning").map(m => (
+                      <SelectItem key={m.id} value={m.id}>{m.label}</SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
               <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
                 <Volume2 className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm">Auto-speak</span>
