@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect, type ComponentType } from "react";
-import { Brain, Rocket, BarChart3, Briefcase, BookOpen, Send, Volume2, Square, Trash2, Calculator, Mic, MicOff, Headphones, MessageSquare, Waves, Sparkles } from "lucide-react";
+import { Brain, Rocket, BarChart3, Briefcase, BookOpen, Send, Volume2, Square, Trash2, Calculator, Mic, MicOff, Headphones, MessageSquare, Waves, Sparkles, Cpu, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { useExpertChat, AgentType, ChatMessage } from "@/hooks/useExpertChat";
+import { useExpertChat, AgentType, ChatMessage, ModelId } from "@/hooks/useExpertChat";
 import { usePuterSpeech, VOICE_POOL, LockedVoiceId } from "@/hooks/usePuterSpeech";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from "@/components/ui/select";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { toast } from "sonner";
 import { useTrades } from "@/hooks/useTrades";
@@ -16,6 +17,16 @@ import { PipCalculatorInline } from "@/components/expert-panel/PipCalculatorInli
 import ReactMarkdown from "react-markdown";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
+
+const MODEL_OPTIONS: { id: ModelId; label: string; tag: string; group: "fast" | "reasoning" }[] = [
+  { id: "auto",            label: "Auto · Gemini Flash",     tag: "Fast",         group: "fast" },
+  { id: "gemini-flash",    label: "Gemini 3 Flash",          tag: "Fast",         group: "fast" },
+  { id: "gemini-pro",      label: "Gemini 2.5 Pro",          tag: "Reasoning",    group: "reasoning" },
+  { id: "gpt-5",           label: "GPT-5",                   tag: "Reasoning",    group: "reasoning" },
+  { id: "gpt-5-reasoning", label: "GPT-5.4 · High Reason",   tag: "Deep",         group: "reasoning" },
+  { id: "kimi-k2.6",       label: "Kimi K2.6 · Thinking",    tag: "Deep",         group: "reasoning" },
+];
+
 
 type AgentConfig = {
   id: AgentType;
