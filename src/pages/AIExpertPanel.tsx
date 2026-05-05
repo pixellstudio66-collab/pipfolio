@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect, type ComponentType } from "react";
-import { Brain, Rocket, BarChart3, Briefcase, BookOpen, Send, Volume2, Square, Trash2, Calculator, Mic, MicOff, Headphones, MessageSquare, Waves, Sparkles } from "lucide-react";
+import { Brain, Rocket, BarChart3, Briefcase, BookOpen, Send, Volume2, Square, Trash2, Calculator, Mic, MicOff, Headphones, MessageSquare, Waves, Sparkles, Cpu, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { useExpertChat, AgentType, ChatMessage } from "@/hooks/useExpertChat";
+import { useExpertChat, AgentType, ChatMessage, ModelId } from "@/hooks/useExpertChat";
 import { usePuterSpeech, VOICE_POOL, LockedVoiceId } from "@/hooks/usePuterSpeech";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from "@/components/ui/select";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { toast } from "sonner";
 import { useTrades } from "@/hooks/useTrades";
@@ -16,6 +17,16 @@ import { PipCalculatorInline } from "@/components/expert-panel/PipCalculatorInli
 import ReactMarkdown from "react-markdown";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
+
+const MODEL_OPTIONS: { id: ModelId; label: string; tag: string; group: "fast" | "reasoning" }[] = [
+  { id: "auto",            label: "Auto · Gemini Flash",     tag: "Fast",         group: "fast" },
+  { id: "gemini-flash",    label: "Gemini 3 Flash",          tag: "Fast",         group: "fast" },
+  { id: "gemini-pro",      label: "Gemini 2.5 Pro",          tag: "Reasoning",    group: "reasoning" },
+  { id: "gpt-5",           label: "GPT-5",                   tag: "Reasoning",    group: "reasoning" },
+  { id: "gpt-5-reasoning", label: "GPT-5.4 · High Reason",   tag: "Deep",         group: "reasoning" },
+  { id: "kimi-k2.6",       label: "Kimi K2.6 · Thinking",    tag: "Deep",         group: "reasoning" },
+];
+
 
 type AgentConfig = {
   id: AgentType;
@@ -37,6 +48,7 @@ const AGENTS: AgentConfig[] = [
 
 const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: string) => void | Promise<void>; stop: () => void }) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [showThinking, setShowThinking] = useState(false);
 
   const handleSpeak = async () => {
     if (isSpeaking) {
@@ -50,6 +62,8 @@ const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: stri
     }
   };
 
+  const modelLabel = msg.model ? (MODEL_OPTIONS.find(m => m.id === msg.model)?.label ?? msg.model) : null;
+
   return (
     <div className={cn("flex mb-4", msg.role === "user" ? "justify-end" : "justify-start")}>
       <div className={cn("max-w-[92%] sm:max-w-[82%] rounded-lg px-4 py-3 shadow-sm",
@@ -59,13 +73,38 @@ const MessageBubble = ({ msg, speak, stop }: { msg: ChatMessage; speak: (t: stri
       )}>
         {msg.role === "assistant" ? (
           <>
+            {msg.thinking && (
+              <Collapsible open={showThinking} onOpenChange={setShowThinking}>
+                <CollapsibleTrigger asChild>
+                  <button
+                    type="button"
+                    className="mb-2 flex items-center gap-1.5 rounded-md border border-border/40 bg-muted/30 px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted/60 transition"
+                  >
+                    {showThinking ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+                    <Brain className="h-3 w-3" />
+                    Reasoning trace
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <pre className="mb-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-md border border-border/40 bg-muted/30 p-2 text-[11px] leading-5 text-muted-foreground">
+                    {msg.thinking}
+                  </pre>
+                </CollapsibleContent>
+              </Collapsible>
+            )}
             <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:text-foreground prose-p:text-foreground/90 prose-li:text-foreground/90 prose-strong:text-foreground">
               <ReactMarkdown>{msg.content}</ReactMarkdown>
             </div>
-            <div className="flex items-center gap-1 mt-2 pt-2 border-t border-border/30">
+            <div className="flex items-center gap-2 mt-2 pt-2 border-t border-border/30">
               <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={handleSpeak}>
                 {isSpeaking ? <><Square className="h-3 w-3 mr-1" /> Stop</> : <><Volume2 className="h-3 w-3 mr-1" /> Speak</>}
               </Button>
+              {modelLabel && (
+                <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                  <Cpu className="h-3 w-3" />
+                  {modelLabel}
+                </span>
+              )}
             </div>
           </>
         ) : (
@@ -87,10 +126,16 @@ const AIExpertPanelContent = () => {
     return localStorage.getItem("ai-panel-auto-speak") === "1";
   });
   const [voiceMode, setVoiceMode] = useState(false);
+  const [model, setModel] = useState<ModelId>(() => {
+    if (typeof window === "undefined") return "auto";
+    return ((localStorage.getItem("ai-panel-model") as ModelId) || "auto");
+  });
   const lockedRef = useRef(lockedVoice);
   lockedRef.current = lockedVoice;
   const autoSpeakRef = useRef(autoSpeak);
   autoSpeakRef.current = autoSpeak;
+  const modelRef = useRef(model);
+  modelRef.current = model;
   const { messages, isStreaming, streamingAgent, sendMessage, clearChat, stopStreaming } = useExpertChat(
     (_agent, text) => { if (autoSpeakRef.current) speak(text, lockedRef.current); }
   );
@@ -112,7 +157,7 @@ const AIExpertPanelContent = () => {
   const voiceInput = useVoiceInput((finalText) => {
     if (!finalText) return;
     const tradeContext = activeAgent === "journal_expert" ? trades.slice(0, 20) : undefined;
-    sendMessage(activeAgent, finalText, tradeContext);
+    sendMessage(activeAgent, finalText, tradeContext, modelRef.current);
     setInput("");
   });
 
@@ -141,7 +186,7 @@ const AIExpertPanelContent = () => {
   const handleSend = () => {
     if (!input.trim() || isStreaming) return;
     const tradeContext = activeAgent === "journal_expert" ? trades.slice(0, 20) : undefined;
-    sendMessage(activeAgent, input.trim(), tradeContext);
+    sendMessage(activeAgent, input.trim(), tradeContext, model);
     setInput("");
   };
 
@@ -160,6 +205,32 @@ const AIExpertPanelContent = () => {
               <p className="text-sm text-muted-foreground max-w-2xl">Five separate expert windows. Pick one specialist, talk by text or voice, and keep every conversation isolated.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <Select
+                value={model}
+                onValueChange={(v) => {
+                  setModel(v as ModelId);
+                  try { localStorage.setItem("ai-panel-model", v); } catch { /* noop */ }
+                }}
+              >
+                <SelectTrigger className="h-10 w-[210px]">
+                  <Cpu className="h-4 w-4 mr-1.5 text-muted-foreground" />
+                  <SelectValue placeholder="Model" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectLabel>Fast</SelectLabel>
+                    {MODEL_OPTIONS.filter(m => m.group === "fast").map(m => (
+                      <SelectItem key={m.id} value={m.id}>{m.label}</SelectItem>
+                    ))}
+                  </SelectGroup>
+                  <SelectGroup>
+                    <SelectLabel>Reasoning · Thinking</SelectLabel>
+                    {MODEL_OPTIONS.filter(m => m.group === "reasoning").map(m => (
+                      <SelectItem key={m.id} value={m.id}>{m.label}</SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
               <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
                 <Volume2 className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm">Auto-speak</span>
