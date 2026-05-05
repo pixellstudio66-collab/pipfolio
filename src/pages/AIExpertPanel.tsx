@@ -157,7 +157,7 @@ const AIExpertPanelContent = () => {
   const voiceInput = useVoiceInput((finalText) => {
     if (!finalText) return;
     const tradeContext = activeAgent === "journal_expert" ? trades.slice(0, 20) : undefined;
-    sendMessage(activeAgent, finalText, tradeContext);
+    sendMessage(activeAgent, finalText, tradeContext, modelRef.current);
     setInput("");
   });
 
@@ -186,7 +186,7 @@ const AIExpertPanelContent = () => {
   const handleSend = () => {
     if (!input.trim() || isStreaming) return;
     const tradeContext = activeAgent === "journal_expert" ? trades.slice(0, 20) : undefined;
-    sendMessage(activeAgent, input.trim(), tradeContext);
+    sendMessage(activeAgent, input.trim(), tradeContext, model);
     setInput("");
   };
 
