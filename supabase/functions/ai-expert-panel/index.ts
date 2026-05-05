@@ -17,23 +17,39 @@ const AGENT_PROMPTS: Record<string, string> = {
   journal_expert: `You are a professional trading performance coach and journal analyst. You specialize in reviewing trade journals, identifying behavioral patterns, psychological biases, and performance leaks. You give brutally honest but constructive feedback. You help traders improve their discipline, consistency, and mental edge. When reviewing trades, identify repeating mistakes, best-performing setups, worst sessions, grade each trade A/B/C/D with explanation, detect psychological patterns (revenge trading, FOMO, overtrading) from emotional state tags, and suggest personalized improvement plans. Format responses with clear structure and actionable items.`,
 };
 
+// Model registry — maps a UI model id to a provider + upstream config
+type Provider = "lovable" | "nvidia";
+interface ModelConfig {
+  provider: Provider;
+  upstreamModel: string;
+  reasoning?: boolean;       // request reasoning/thinking
+  reasoningEffort?: "minimal" | "low" | "medium" | "high" | "xhigh";
+}
+
+const MODELS: Record<string, ModelConfig> = {
+  // Lovable AI (default, fast)
+  "auto":            { provider: "lovable", upstreamModel: "google/gemini-3-flash-preview" },
+  "gemini-flash":    { provider: "lovable", upstreamModel: "google/gemini-3-flash-preview" },
+  "gemini-pro":      { provider: "lovable", upstreamModel: "google/gemini-2.5-pro", reasoning: true, reasoningEffort: "medium" },
+  "gpt-5":           { provider: "lovable", upstreamModel: "openai/gpt-5", reasoning: true, reasoningEffort: "medium" },
+  "gpt-5-reasoning": { provider: "lovable", upstreamModel: "openai/gpt-5.4", reasoning: true, reasoningEffort: "high" },
+  // NVIDIA — Kimi K2.6 with native thinking
+  "kimi-k2.6":       { provider: "nvidia", upstreamModel: "moonshotai/kimi-k2.6", reasoning: true },
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    const { messages, agent_type, trade_context } = await req.json();
+    const { messages, agent_type, trade_context, model: requestedModel } = await req.json();
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+    const modelKey = (typeof requestedModel === "string" && MODELS[requestedModel]) ? requestedModel : "auto";
+    const cfg = MODELS[modelKey];
 
     const systemPrompt = AGENT_PROMPTS[agent_type] || AGENT_PROMPTS.strategist;
-
-    const systemMessages: any[] = [
-      { role: "system", content: systemPrompt },
-    ];
-
+    const systemMessages: any[] = [{ role: "system", content: systemPrompt }];
     if (trade_context) {
       systemMessages.push({
         role: "system",
@@ -41,17 +57,51 @@ serve(async (req) => {
       });
     }
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
+    // Build upstream request
+    let upstreamUrl: string;
+    let upstreamHeaders: Record<string, string>;
+    let upstreamBody: any;
+
+    if (cfg.provider === "nvidia") {
+      const NVIDIA_API_KEY = Deno.env.get("NVIDIA_API_KEY");
+      if (!NVIDIA_API_KEY) throw new Error("NVIDIA_API_KEY is not configured");
+      upstreamUrl = "https://integrate.api.nvidia.com/v1/chat/completions";
+      upstreamHeaders = {
+        Authorization: `Bearer ${NVIDIA_API_KEY}`,
+        Accept: "text/event-stream",
+        "Content-Type": "application/json",
+      };
+      upstreamBody = {
+        model: cfg.upstreamModel,
+        messages: [...systemMessages, ...messages],
+        max_tokens: 16384,
+        temperature: 1.0,
+        top_p: 1.0,
+        stream: true,
+        chat_template_kwargs: { thinking: !!cfg.reasoning },
+      };
+    } else {
+      const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+      if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+      upstreamUrl = "https://ai.gateway.lovable.dev/v1/chat/completions";
+      upstreamHeaders = {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+      };
+      upstreamBody = {
+        model: cfg.upstreamModel,
         messages: [...systemMessages, ...messages],
         stream: true,
-      }),
+      };
+      if (cfg.reasoning) {
+        upstreamBody.reasoning = { effort: cfg.reasoningEffort ?? "medium" };
+      }
+    }
+
+    const response = await fetch(upstreamUrl, {
+      method: "POST",
+      headers: upstreamHeaders,
+      body: JSON.stringify(upstreamBody),
     });
 
     if (!response.ok) {
@@ -66,14 +116,19 @@ serve(async (req) => {
         });
       }
       const t = await response.text();
-      console.error("AI gateway error:", response.status, t);
-      return new Response(JSON.stringify({ error: "AI service error" }), {
+      console.error(`AI gateway error [${cfg.provider}/${cfg.upstreamModel}]:`, response.status, t);
+      return new Response(JSON.stringify({ error: `AI service error (${response.status})` }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     return new Response(response.body, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "text/event-stream",
+        "X-Model-Used": cfg.upstreamModel,
+        "X-Provider": cfg.provider,
+      },
     });
   } catch (e) {
     console.error("ai-expert-panel error:", e);
