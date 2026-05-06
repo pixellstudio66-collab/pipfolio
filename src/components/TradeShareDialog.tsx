@@ -47,7 +47,6 @@ export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Prop
     if (!imageUrl) return;
     try {
       const blob = await (await fetch(imageUrl)).blob();
-      // @ts-expect-error - ClipboardItem may not be in TS lib
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       setCopied(true);
       toast.success("Image copied to clipboard");
