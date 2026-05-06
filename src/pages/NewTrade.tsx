@@ -751,6 +751,13 @@ const NewTrade = () => {
           </form>
         </Card>
       </main>
+
+      <TradeShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        trade={shareTrade}
+        onContinue={() => navigate("/journal")}
+      />
     </div>
   );
 };
