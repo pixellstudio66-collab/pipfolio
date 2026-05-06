@@ -31,6 +31,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { INSTRUMENTS, INSTRUMENT_LABELS, type InstrumentCategory } from "@/data/instruments";
 import { cn } from "@/lib/utils";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
+import { TradeShareDialog } from "@/components/TradeShareDialog";
+import type { TradeCardData } from "@/components/TradeCard";
 
 const NewTrade = () => {
   const navigate = useNavigate();
@@ -41,6 +43,8 @@ const NewTrade = () => {
 
   const [open, setOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareTrade, setShareTrade] = useState<TradeCardData | null>(null);
   const [formData, setFormData] = useState({
     instrument: "",
     position_type: "",
@@ -159,19 +163,54 @@ const NewTrade = () => {
       reason: formData.reason || null,
     };
 
+    const showCard = () => {
+      if (!tradeData.exit_price) return false;
+      const entry = tradeData.entry_price;
+      const exit = tradeData.exit_price;
+      const size = tradeData.position_size;
+      const fees = tradeData.fees || 0;
+      const dirMul = tradeData.position_type === "short" ? -1 : 1;
+      const pnl = (exit - entry) * size * dirMul - fees;
+      const pnlPercent = entry !== 0 ? ((exit - entry) / entry) * 100 * dirMul : 0;
+      let rr: number | null = null;
+      if (tradeData.stop_loss != null && tradeData.target != null) {
+        const risk = Math.abs(entry - tradeData.stop_loss);
+        const reward = Math.abs(tradeData.target - entry);
+        rr = risk > 0 ? reward / risk : null;
+      }
+      setShareTrade({
+        date: tradeData.entry_date,
+        symbol: tradeData.instrument,
+        direction: tradeData.position_type ?? null,
+        entryPrice: entry,
+        exitPrice: exit,
+        stopLoss: tradeData.stop_loss,
+        target: tradeData.target,
+        positionSize: size,
+        pnl,
+        pnlPercent,
+        rr,
+        strategy: tradeData.strategy_tag,
+        emotion: tradeData.emotion_tag,
+        grade: tradeData.trade_grade,
+      });
+      setShareOpen(true);
+      return true;
+    };
+
     if (isEdit && id) {
       updateTrade.mutate(
         { id, ...tradeData },
         {
           onSuccess: () => {
-            navigate("/journal");
+            if (!showCard()) navigate("/journal");
           },
         }
       );
     } else {
       createTrade.mutate(tradeData, {
         onSuccess: () => {
-          navigate("/journal");
+          if (!showCard()) navigate("/journal");
         },
       });
     }
