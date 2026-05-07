@@ -6,6 +6,10 @@ export async function generateTradeImage(element: HTMLElement): Promise<string> 
     backgroundColor: null,
     useCORS: true,
     logging: false,
+    scrollX: 0,
+    scrollY: 0,
+    windowWidth: element.scrollWidth,
+    windowHeight: element.scrollHeight,
   });
   return canvas.toDataURL("image/png");
 }
