@@ -21,11 +21,15 @@ export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Prop
   useEffect(() => {
     if (!open || !trade) return;
     setImageUrl(null);
-    // wait a frame so card is mounted
-    const t = setTimeout(async () => {
+    let cancelled = false;
+    // Capture the visible, centered card instead of an off-screen node. Off-screen fixed
+    // captures can shift the PNG crop in some browsers/html2canvas versions.
+    const firstFrame = requestAnimationFrame(() => {
+      requestAnimationFrame(async () => {
       if (!cardRef.current) return;
       try {
         const url = await generateTradeImage(cardRef.current);
+        if (cancelled) return;
         setImageUrl(url);
         try {
           localStorage.setItem("lastTradeImage", url);
@@ -34,8 +38,12 @@ export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Prop
         console.error("Card render failed", e);
         toast.error("Could not generate trade card");
       }
-    }, 200);
-    return () => clearTimeout(t);
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(firstFrame);
+    };
   }, [open, trade]);
 
   const handleDownload = () => {
@@ -84,21 +92,14 @@ export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Prop
           <DialogTitle>Trade Card</DialogTitle>
         </DialogHeader>
 
-        <div className="flex justify-center py-2">
-          {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt="Trade card"
-              className="rounded-2xl max-w-full shadow-2xl"
-            />
+        <div className="flex justify-center overflow-x-auto py-2">
+          {trade ? (
+            <div className="shrink-0" aria-label="Trade card preview">
+              <TradeCard ref={cardRef} trade={trade} />
+            </div>
           ) : (
             <div className="text-sm text-muted-foreground py-12">Generating preview…</div>
           )}
-        </div>
-
-        {/* Hidden render target — positioned offscreen */}
-        <div style={{ position: "fixed", top: -10000, left: -10000, pointerEvents: "none" }}>
-          {trade && <TradeCard ref={cardRef} trade={trade} />}
         </div>
 
         <div className="flex gap-2 justify-end pt-2">
