@@ -14,6 +14,7 @@ import { useTrades } from "@/hooks/useTrades";
 import { SidebarStateProvider, useSidebarState } from "@/hooks/useSidebarState";
 import { NotionSidebar } from "@/components/dashboard/NotionSidebar";
 import { PipCalculatorInline } from "@/components/expert-panel/PipCalculatorInline";
+import { PromptInputBox } from "@/components/ui/ai-prompt-box";
 import ReactMarkdown from "react-markdown";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -414,32 +415,24 @@ const AIExpertPanelContent = () => {
                     </span>
                   )}
                 </div>
-                <div className="flex gap-2 rounded-lg border border-border bg-card p-2 shadow-sm">
-                  <Button onClick={toggleMic} size="icon" variant={voiceInput.isListening ? "destructive" : "outline"} className="shrink-0 h-11 w-11" title={voiceInput.supported ? "Voice input" : "Voice input needs Chrome or Edge"}>
-                    {voiceInput.isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                  </Button>
-                  <Textarea
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder={voiceInput.isListening ? "Speak now…" : `Ask ${activeConfig.label}...`}
-                    className="min-h-11 max-h-32 resize-none border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSend();
-                      }
-                    }}
-                  />
-                  {isStreaming ? (
-                    <Button onClick={stopStreaming} size="icon" variant="destructive" className="shrink-0 h-11 w-11">
-                      <Square className="h-4 w-4" />
+                <PromptInputBox
+                  isLoading={isStreaming}
+                  placeholder={voiceInput.isListening ? "Speak now…" : `Ask ${activeConfig.label}...`}
+                  onSend={(message) => {
+                    const text = message.trim();
+                    if (!text) return;
+                    const tradeContext = activeAgent === "journal_expert" ? trades.slice(0, 20) : undefined;
+                    sendMessage(activeAgent, text, tradeContext, model);
+                    setInput("");
+                  }}
+                />
+                {isStreaming && (
+                  <div className="flex justify-end">
+                    <Button onClick={stopStreaming} size="sm" variant="destructive" className="gap-2">
+                      <Square className="h-3 w-3" /> Stop
                     </Button>
-                  ) : (
-                    <Button onClick={handleSend} disabled={!input.trim()} size="icon" className="shrink-0 h-11 w-11">
-                      <Send className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
