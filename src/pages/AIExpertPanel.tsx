@@ -14,6 +14,7 @@ import { useTrades } from "@/hooks/useTrades";
 import { SidebarStateProvider, useSidebarState } from "@/hooks/useSidebarState";
 import { NotionSidebar } from "@/components/dashboard/NotionSidebar";
 import { PipCalculatorInline } from "@/components/expert-panel/PipCalculatorInline";
+import { PromptInputBox } from "@/components/ui/ai-prompt-box";
 import ReactMarkdown from "react-markdown";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
