@@ -33,7 +33,9 @@ export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Prop
         setImageUrl(url);
         try {
           localStorage.setItem("lastTradeImage", url);
-        } catch {}
+        } catch (storageError) {
+          console.warn("Could not cache trade card image", storageError);
+        }
       } catch (e) {
         console.error("Card render failed", e);
         toast.error("Could not generate trade card");
