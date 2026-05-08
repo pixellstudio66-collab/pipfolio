@@ -418,6 +418,17 @@ const AIExpertPanelContent = () => {
                 <PromptInputBox
                   isLoading={isStreaming}
                   placeholder={voiceInput.isListening ? "Speak now…" : `Ask ${activeConfig.label}...`}
+                  models={MODEL_OPTIONS.map(m => ({
+                    id: m.id,
+                    label: m.label,
+                    tag: m.tag,
+                    group: m.group === "fast" ? "Fast" : "Reasoning · Thinking",
+                  }))}
+                  selectedModel={model}
+                  onModelChange={(id) => {
+                    setModel(id as ModelId);
+                    try { localStorage.setItem("ai-panel-model", id); } catch { /* noop */ }
+                  }}
                   onSend={(message) => {
                     const text = message.trim();
                     if (!text) return;
