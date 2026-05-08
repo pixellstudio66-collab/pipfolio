@@ -1,4 +1,5 @@
 import { Trade } from "@/hooks/useTrades";
+import { calculatePnL } from "@/utils/pnlCalculator";
 
 export interface TradeMetrics {
   pnl: number;
@@ -9,48 +10,22 @@ export interface TradeMetrics {
 }
 
 export const calculateTradeMetrics = (trade: Trade): TradeMetrics => {
-  const { 
-    entry_price, 
-    exit_price, 
-    position_size, 
-    fees, 
-    position_type,
-    stop_loss,
-    target 
-  } = trade;
-
-  // Calculate gross PnL
-  let pnl = 0;
-  if (exit_price) {
-    if (position_type === 'long') {
-      pnl = (exit_price - entry_price) * position_size;
-    } else if (position_type === 'short') {
-      pnl = (entry_price - exit_price) * position_size;
-    }
-  }
-
-  // Calculate net PnL (after fees)
-  const pnlNet = pnl - (fees || 0);
-
-  // Calculate % Gain/Loss
-  const percentGain = ((pnl / (entry_price * position_size)) * 100);
-
-  // Calculate Risk-Reward Ratio
-  let riskReward: number | null = null;
-  if (stop_loss && target && exit_price) {
-    const risk = Math.abs(entry_price - stop_loss) * position_size;
-    const reward = Math.abs(target - entry_price) * position_size;
-    riskReward = risk > 0 ? reward / risk : null;
-  }
-
-  const isWin = pnlNet > 0;
-
+  const r = calculatePnL({
+    instrument: trade.instrument,
+    direction: (trade.position_type as any) || "long",
+    entryPrice: trade.entry_price,
+    exitPrice: trade.exit_price ?? null,
+    stopLoss: trade.stop_loss ?? null,
+    target: trade.target ?? null,
+    lots: trade.position_size,
+    fees: trade.fees || 0,
+  });
   return {
-    pnl,
-    pnlNet,
-    riskReward,
-    percentGain,
-    isWin,
+    pnl: r.grossPnL,
+    pnlNet: r.netPnL,
+    riskReward: r.rrPlanned,
+    percentGain: r.percentGain,
+    isWin: r.isWin,
   };
 };
 
