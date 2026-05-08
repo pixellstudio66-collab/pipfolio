@@ -1,7 +1,7 @@
 import React from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowUp, Paperclip, Square, X, StopCircle, Mic, Globe, BrainCog, FolderCode } from "lucide-react";
+import { ArrowUp, Paperclip, Square, X, StopCircle, Mic, Globe, BrainCog, FolderCode, Cpu, Check, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(" ");
@@ -277,14 +277,44 @@ const CustomDivider: React.FC = () => (
   </div>
 );
 
+export interface PromptInputModelOption {
+  id: string;
+  label: string;
+  group?: string;
+  tag?: string;
+}
 interface PromptInputBoxProps {
   onSend?: (message: string, files?: File[]) => void;
   isLoading?: boolean;
   placeholder?: string;
   className?: string;
+  models?: PromptInputModelOption[];
+  selectedModel?: string;
+  onModelChange?: (id: string) => void;
 }
 export const PromptInputBox = React.forwardRef((props: PromptInputBoxProps, ref: React.Ref<HTMLDivElement>) => {
-  const { onSend = () => {}, isLoading = false, placeholder = "Type your message here...", className } = props;
+  const { onSend = () => {}, isLoading = false, placeholder = "Type your message here...", className, models, selectedModel, onModelChange } = props;
+  const [modelMenuOpen, setModelMenuOpen] = React.useState(false);
+  const modelMenuRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (!modelMenuOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (modelMenuRef.current && !modelMenuRef.current.contains(e.target as Node)) setModelMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, [modelMenuOpen]);
+  const selectedModelLabel = models?.find(m => m.id === selectedModel)?.label ?? "Model";
+  const groupedModels = React.useMemo(() => {
+    if (!models) return [] as { group: string; items: PromptInputModelOption[] }[];
+    const map = new Map<string, PromptInputModelOption[]>();
+    models.forEach(m => {
+      const g = m.group || "Models";
+      if (!map.has(g)) map.set(g, []);
+      map.get(g)!.push(m);
+    });
+    return Array.from(map.entries()).map(([group, items]) => ({ group, items }));
+  }, [models]);
   const [input, setInput] = React.useState("");
   const [files, setFiles] = React.useState<File[]>([]);
   const [filePreviews, setFilePreviews] = React.useState<{ [key: string]: string }>({});
