@@ -25,7 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronsUpDown, Upload, Star } from "lucide-react";
+import { ArrowLeft, Check, ChevronsUpDown, Upload, Star, Zap, Settings2 } from "lucide-react";
 import { useTrades } from "@/hooks/useTrades";
 import { supabase } from "@/integrations/supabase/client";
 import { INSTRUMENTS, INSTRUMENT_LABELS, type InstrumentCategory } from "@/data/instruments";
@@ -33,6 +33,10 @@ import { cn } from "@/lib/utils";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
 import { TradeShareDialog } from "@/components/TradeShareDialog";
 import type { TradeCardData } from "@/components/TradeCard";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { QuickTradeEntry } from "@/components/QuickTradeEntry";
+import { PositionSizerDialog } from "@/components/PositionSizerDialog";
+import { calculatePnL } from "@/utils/pnlCalculator";
 
 const NewTrade = () => {
   const navigate = useNavigate();
@@ -165,31 +169,28 @@ const NewTrade = () => {
 
     const showCard = () => {
       if (!tradeData.exit_price) return false;
-      const entry = tradeData.entry_price;
-      const exit = tradeData.exit_price;
-      const size = tradeData.position_size;
-      const fees = tradeData.fees || 0;
-      const dirMul = tradeData.position_type === "short" ? -1 : 1;
-      const pnl = (exit - entry) * size * dirMul - fees;
-      const pnlPercent = entry !== 0 ? ((exit - entry) / entry) * 100 * dirMul : 0;
-      let rr: number | null = null;
-      if (tradeData.stop_loss != null && tradeData.target != null) {
-        const risk = Math.abs(entry - tradeData.stop_loss);
-        const reward = Math.abs(tradeData.target - entry);
-        rr = risk > 0 ? reward / risk : null;
-      }
+      const r = calculatePnL({
+        instrument: tradeData.instrument,
+        direction: (tradeData.position_type as any) || "long",
+        entryPrice: tradeData.entry_price,
+        exitPrice: tradeData.exit_price,
+        stopLoss: tradeData.stop_loss,
+        target: tradeData.target,
+        lots: tradeData.position_size,
+        fees: tradeData.fees || 0,
+      });
       setShareTrade({
         date: tradeData.entry_date,
         symbol: tradeData.instrument,
         direction: tradeData.position_type ?? null,
-        entryPrice: entry,
-        exitPrice: exit,
+        entryPrice: tradeData.entry_price,
+        exitPrice: tradeData.exit_price,
         stopLoss: tradeData.stop_loss,
         target: tradeData.target,
-        positionSize: size,
-        pnl,
-        pnlPercent,
-        rr,
+        positionSize: tradeData.position_size,
+        pnl: r.netPnL,
+        pnlPercent: r.percentGain,
+        rr: r.rrPlanned,
         strategy: tradeData.strategy_tag,
         emotion: tradeData.emotion_tag,
         grade: tradeData.trade_grade,
@@ -241,11 +242,47 @@ const NewTrade = () => {
       <main className="container mx-auto px-4 py-8 max-w-3xl">
         <MotivationalQuote />
         
-        <div className="mb-8 mt-6">
-          <h1 className="text-4xl font-bold mb-2">{isEdit ? "Edit" : "New"} Trade Entry</h1>
-          <p className="text-muted-foreground">Log your trade details and performance</p>
+        <div className="mb-6 mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-4xl font-bold mb-1">{isEdit ? "Edit" : "New"} Trade Entry</h1>
+            <p className="text-muted-foreground">Log your trade — Quick for speed, Pro for full analysis</p>
+          </div>
+          <PositionSizerDialog
+            defaultInstrument={formData.instrument || "EURUSD"}
+            defaultEntry={parseFloat(formData.entry_price) || undefined}
+            defaultStop={parseFloat(formData.stop_loss) || undefined}
+            onApply={(lots) => setFormData({ ...formData, position_size: lots.toFixed(2) })}
+          />
         </div>
 
+        {!isEdit ? (
+          <Tabs defaultValue="pro" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 max-w-sm mb-4">
+              <TabsTrigger value="quick" className="gap-2"><Zap className="w-4 h-4" /> Quick</TabsTrigger>
+              <TabsTrigger value="pro" className="gap-2"><Settings2 className="w-4 h-4" /> Pro</TabsTrigger>
+            </TabsList>
+            <TabsContent value="quick">
+              <QuickTradeEntry onSaved={() => navigate("/journal")} />
+            </TabsContent>
+            <TabsContent value="pro">
+              <ProForm />
+            </TabsContent>
+          </Tabs>
+        ) : (
+          <ProForm />
+        )}
+      </main>
+
+      <TradeShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        trade={shareTrade}
+        onContinue={() => navigate("/journal")}
+      />
+    </div>
+  );
+
+  function ProForm() { return (
         <Card className="p-8 bg-card border-border">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Trade Details */}
@@ -437,59 +474,47 @@ const NewTrade = () => {
             </div>
 
             {/* Trade P&L Summary */}
-            {formData.exit_price && (
-              <div className="space-y-4 pt-4 border-t border-border">
-                <h2 className="text-xl font-semibold">Trade Result</h2>
-                <Card className={`p-6 ${
-                  parseFloat(formData.exit_price) > parseFloat(formData.entry_price) 
-                    ? 'bg-success/10 border-success/50' 
-                    : parseFloat(formData.exit_price) < parseFloat(formData.entry_price)
-                    ? 'bg-destructive/10 border-destructive/50'
-                    : 'bg-muted border-border'
-                }`}>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Status</p>
-                      <p className="text-lg font-bold">
-                        {parseFloat(formData.exit_price) > parseFloat(formData.entry_price) 
-                          ? '✅ Profit' 
-                          : parseFloat(formData.exit_price) < parseFloat(formData.entry_price)
-                          ? '❌ Loss'
-                          : '➖ Breakeven'}
-                      </p>
+            {formData.exit_price && formData.entry_price && formData.position_size && formData.instrument && (() => {
+              const r = calculatePnL({
+                instrument: formData.instrument,
+                direction: (formData.position_type as any) || "long",
+                entryPrice: parseFloat(formData.entry_price),
+                exitPrice: parseFloat(formData.exit_price),
+                stopLoss: parseFloat(formData.stop_loss) || null,
+                target: parseFloat(formData.target) || null,
+                lots: parseFloat(formData.position_size),
+                fees: parseFloat(formData.fees) || 0,
+              });
+              return (
+                <div className="space-y-4 pt-4 border-t border-border">
+                  <h2 className="text-xl font-semibold">Trade Result</h2>
+                  <Card className={`p-6 ${r.netPnL > 0 ? 'bg-success/10 border-success/50' : r.netPnL < 0 ? 'bg-destructive/10 border-destructive/50' : 'bg-muted border-border'}`}>
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Status</p>
+                        <p className="text-lg font-bold">{r.netPnL > 0 ? '✅ Profit' : r.netPnL < 0 ? '❌ Loss' : '➖ Breakeven'}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Gross P&L</p>
+                        <p className={`text-lg font-bold ${r.grossPnL > 0 ? 'text-success' : r.grossPnL < 0 ? 'text-destructive' : ''}`}>${r.grossPnL.toFixed(2)}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Fees</p>
+                        <p className="text-lg font-bold text-destructive">-${(parseFloat(formData.fees) || 0).toFixed(2)}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Net P&L</p>
+                        <p className={`text-lg font-bold ${r.netPnL > 0 ? 'text-success' : r.netPnL < 0 ? 'text-destructive' : ''}`}>${r.netPnL.toFixed(2)}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Pips · R:R</p>
+                        <p className="text-lg font-bold">{r.pips != null ? `${r.pips.toFixed(1)}` : '—'} {r.rrRealized != null && <span className="text-xs text-muted-foreground">· {r.rrRealized.toFixed(2)}R</span>}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Gross P&L</p>
-                      <p className={`text-lg font-bold ${
-                        (parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) > 0
-                          ? 'text-success'
-                          : (parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) < 0
-                          ? 'text-destructive'
-                          : ''
-                      }`}>
-                        ${((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size)).toFixed(2)}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Fees</p>
-                      <p className="text-lg font-bold text-destructive">-${parseFloat(formData.fees || '0').toFixed(2)}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Net P&L</p>
-                      <p className={`text-lg font-bold ${
-                        ((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) - parseFloat(formData.fees || '0')) > 0
-                          ? 'text-success'
-                          : ((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) - parseFloat(formData.fees || '0')) < 0
-                          ? 'text-destructive'
-                          : ''
-                      }`}>
-                        ${((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) - parseFloat(formData.fees || '0')).toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              </div>
-            )}
+                  </Card>
+                </div>
+              );
+            })()}
 
             {/* Trade Context */}
             <div className="space-y-4 pt-4 border-t border-border">
@@ -750,16 +775,7 @@ const NewTrade = () => {
             </div>
           </form>
         </Card>
-      </main>
-
-      <TradeShareDialog
-        open={shareOpen}
-        onOpenChange={setShareOpen}
-        trade={shareTrade}
-        onContinue={() => navigate("/journal")}
-      />
-    </div>
-  );
+  ); }
 };
 
 export default NewTrade;
