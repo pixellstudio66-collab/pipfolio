@@ -571,6 +571,7 @@ export const PromptInputBox = React.forwardRef((props: PromptInputBoxProps, ref:
                 </div>
               </>
             )}
+          </div>
 
           <PromptInputAction tooltip={isLoading ? "Stop generation" : isRecording ? "Stop recording" : hasContent ? "Send message" : "Voice message"}>
             <Button
