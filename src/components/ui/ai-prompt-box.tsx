@@ -516,7 +516,61 @@ export const PromptInputBox = React.forwardRef((props: PromptInputBoxProps, ref:
                 </AnimatePresence>
               </button>
             </div>
-          </div>
+
+            {models && models.length > 0 && (
+              <>
+                <CustomDivider />
+                <div className="relative" ref={modelMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setModelMenuOpen((o) => !o)}
+                    className="rounded-full transition-all flex items-center gap-1 px-2 py-1 border h-8 bg-transparent border-transparent text-[#9CA3AF] hover:text-[#D1D5DB] hover:bg-gray-600/20"
+                    title="Select AI model"
+                  >
+                    <Cpu className="w-4 h-4" />
+                    <span className="text-xs whitespace-nowrap max-w-[140px] truncate">{selectedModelLabel}</span>
+                    <ChevronDown className="w-3 h-3 opacity-70" />
+                  </button>
+                  <AnimatePresence>
+                    {modelMenuOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 6 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute bottom-full left-0 mb-2 z-50 min-w-[240px] rounded-xl border border-[#444] bg-[#1F2023] shadow-2xl p-1.5"
+                      >
+                        {groupedModels.map(({ group, items }) => (
+                          <div key={group} className="mb-1 last:mb-0">
+                            <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-[#6B7280]">{group}</div>
+                            {items.map((m) => {
+                              const active = m.id === selectedModel;
+                              return (
+                                <button
+                                  key={m.id}
+                                  type="button"
+                                  onClick={() => { onModelChange?.(m.id); setModelMenuOpen(false); }}
+                                  className={cn(
+                                    "w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-sm text-left transition-colors",
+                                    active ? "bg-white/10 text-white" : "text-[#D1D5DB] hover:bg-white/5"
+                                  )}
+                                >
+                                  <span className="truncate">{m.label}</span>
+                                  <span className="flex items-center gap-1.5 shrink-0">
+                                    {m.tag && <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-[#9CA3AF]">{m.tag}</span>}
+                                    {active && <Check className="w-3.5 h-3.5 text-[#1EAEDB]" />}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </>
+            )}
 
           <PromptInputAction tooltip={isLoading ? "Stop generation" : isRecording ? "Stop recording" : hasContent ? "Send message" : "Voice message"}>
             <Button
