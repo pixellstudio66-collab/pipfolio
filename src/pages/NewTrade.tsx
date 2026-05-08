@@ -242,12 +242,53 @@ const NewTrade = () => {
       <main className="container mx-auto px-4 py-8 max-w-3xl">
         <MotivationalQuote />
         
-        <div className="mb-8 mt-6">
-          <h1 className="text-4xl font-bold mb-2">{isEdit ? "Edit" : "New"} Trade Entry</h1>
-          <p className="text-muted-foreground">Log your trade details and performance</p>
+        <div className="mb-6 mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-4xl font-bold mb-1">{isEdit ? "Edit" : "New"} Trade Entry</h1>
+            <p className="text-muted-foreground">Log your trade — Quick for speed, Pro for full analysis</p>
+          </div>
+          <PositionSizerDialog
+            defaultInstrument={formData.instrument || "EURUSD"}
+            defaultEntry={parseFloat(formData.entry_price) || undefined}
+            defaultStop={parseFloat(formData.stop_loss) || undefined}
+            onApply={(lots) => setFormData({ ...formData, position_size: lots.toFixed(2) })}
+          />
         </div>
 
+        {!isEdit ? (
+          <Tabs defaultValue="pro" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 max-w-sm mb-4">
+              <TabsTrigger value="quick" className="gap-2"><Zap className="w-4 h-4" /> Quick</TabsTrigger>
+              <TabsTrigger value="pro" className="gap-2"><Settings2 className="w-4 h-4" /> Pro</TabsTrigger>
+            </TabsList>
+            <TabsContent value="quick">
+              <QuickTradeEntry onSaved={() => navigate("/journal")} />
+            </TabsContent>
+            <TabsContent value="pro">
+              <ProForm />
+            </TabsContent>
+          </Tabs>
+        ) : (
+          <ProForm />
+        )}
+      </main>
+
+      <TradeShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        trade={shareTrade}
+        onContinue={() => navigate("/journal")}
+      />
+    </div>
+  );
+
+  function ProForm() { return (
         <Card className="p-8 bg-card border-border">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Trade Details */}
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold">Trade Details</h2>
+              
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Trade Details */}
             <div className="space-y-4">
