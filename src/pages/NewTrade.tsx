@@ -775,16 +775,7 @@ const NewTrade = () => {
             </div>
           </form>
         </Card>
-      </main>
-
-      <TradeShareDialog
-        open={shareOpen}
-        onOpenChange={setShareOpen}
-        trade={shareTrade}
-        onContinue={() => navigate("/journal")}
-      />
-    </div>
-  );
+  ); }
 };
 
 export default NewTrade;
