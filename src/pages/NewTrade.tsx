@@ -438,59 +438,47 @@ const NewTrade = () => {
             </div>
 
             {/* Trade P&L Summary */}
-            {formData.exit_price && (
-              <div className="space-y-4 pt-4 border-t border-border">
-                <h2 className="text-xl font-semibold">Trade Result</h2>
-                <Card className={`p-6 ${
-                  parseFloat(formData.exit_price) > parseFloat(formData.entry_price) 
-                    ? 'bg-success/10 border-success/50' 
-                    : parseFloat(formData.exit_price) < parseFloat(formData.entry_price)
-                    ? 'bg-destructive/10 border-destructive/50'
-                    : 'bg-muted border-border'
-                }`}>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Status</p>
-                      <p className="text-lg font-bold">
-                        {parseFloat(formData.exit_price) > parseFloat(formData.entry_price) 
-                          ? '✅ Profit' 
-                          : parseFloat(formData.exit_price) < parseFloat(formData.entry_price)
-                          ? '❌ Loss'
-                          : '➖ Breakeven'}
-                      </p>
+            {formData.exit_price && formData.entry_price && formData.position_size && formData.instrument && (() => {
+              const r = calculatePnL({
+                instrument: formData.instrument,
+                direction: (formData.position_type as any) || "long",
+                entryPrice: parseFloat(formData.entry_price),
+                exitPrice: parseFloat(formData.exit_price),
+                stopLoss: parseFloat(formData.stop_loss) || null,
+                target: parseFloat(formData.target) || null,
+                lots: parseFloat(formData.position_size),
+                fees: parseFloat(formData.fees) || 0,
+              });
+              return (
+                <div className="space-y-4 pt-4 border-t border-border">
+                  <h2 className="text-xl font-semibold">Trade Result</h2>
+                  <Card className={`p-6 ${r.netPnL > 0 ? 'bg-success/10 border-success/50' : r.netPnL < 0 ? 'bg-destructive/10 border-destructive/50' : 'bg-muted border-border'}`}>
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Status</p>
+                        <p className="text-lg font-bold">{r.netPnL > 0 ? '✅ Profit' : r.netPnL < 0 ? '❌ Loss' : '➖ Breakeven'}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Gross P&L</p>
+                        <p className={`text-lg font-bold ${r.grossPnL > 0 ? 'text-success' : r.grossPnL < 0 ? 'text-destructive' : ''}`}>${r.grossPnL.toFixed(2)}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Fees</p>
+                        <p className="text-lg font-bold text-destructive">-${(parseFloat(formData.fees) || 0).toFixed(2)}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Net P&L</p>
+                        <p className={`text-lg font-bold ${r.netPnL > 0 ? 'text-success' : r.netPnL < 0 ? 'text-destructive' : ''}`}>${r.netPnL.toFixed(2)}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Pips · R:R</p>
+                        <p className="text-lg font-bold">{r.pips != null ? `${r.pips.toFixed(1)}` : '—'} {r.rrRealized != null && <span className="text-xs text-muted-foreground">· {r.rrRealized.toFixed(2)}R</span>}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Gross P&L</p>
-                      <p className={`text-lg font-bold ${
-                        (parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) > 0
-                          ? 'text-success'
-                          : (parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) < 0
-                          ? 'text-destructive'
-                          : ''
-                      }`}>
-                        ${((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size)).toFixed(2)}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Fees</p>
-                      <p className="text-lg font-bold text-destructive">-${parseFloat(formData.fees || '0').toFixed(2)}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Net P&L</p>
-                      <p className={`text-lg font-bold ${
-                        ((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) - parseFloat(formData.fees || '0')) > 0
-                          ? 'text-success'
-                          : ((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) - parseFloat(formData.fees || '0')) < 0
-                          ? 'text-destructive'
-                          : ''
-                      }`}>
-                        ${((parseFloat(formData.exit_price) - parseFloat(formData.entry_price)) * parseFloat(formData.position_size) - parseFloat(formData.fees || '0')).toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              </div>
-            )}
+                  </Card>
+                </div>
+              );
+            })()}
 
             {/* Trade Context */}
             <div className="space-y-4 pt-4 border-t border-border">
