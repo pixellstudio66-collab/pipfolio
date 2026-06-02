@@ -274,7 +274,43 @@ const NewTrade = () => {
               <TabsTrigger value="pro" className="gap-2"><Settings2 className="w-4 h-4" /> Pro</TabsTrigger>
             </TabsList>
             <TabsContent value="quick">
-              <QuickTradeEntry onSaved={() => navigate("/journal")} />
+              <QuickTradeEntry onSaved={(p) => {
+                if (p && p.exit_price != null) {
+                  const r = calculatePnL({
+                    instrument: p.instrument,
+                    direction: p.direction,
+                    entryPrice: p.entry_price,
+                    exitPrice: p.exit_price,
+                    stopLoss: p.stop_loss,
+                    target: p.target,
+                    lots: p.lots,
+                    fees: p.fees,
+                  });
+                  const today = new Date();
+                  setShareTrade({
+                    date: today.toISOString().split("T")[0],
+                    symbol: p.instrument,
+                    direction: p.direction,
+                    entryPrice: p.entry_price,
+                    exitPrice: p.exit_price,
+                    stopLoss: p.stop_loss,
+                    target: p.target,
+                    positionSize: p.lots,
+                    pnl: r.netPnL,
+                    pnlPercent: r.percentGain,
+                    rr: r.rrPlanned,
+                    username,
+                    openTime: today.toLocaleString(),
+                    closeTime: today.toLocaleString(),
+                    balance: accountBalance,
+                    equity: accountBalance != null ? accountBalance + r.netPnL : null,
+                    margin: p.lots * p.entry_price,
+                  });
+                  setShareOpen(true);
+                } else {
+                  navigate("/journal");
+                }
+              }} />
             </TabsContent>
             <TabsContent value="pro">
               <ProForm />
