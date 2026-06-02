@@ -304,7 +304,7 @@ const NewTrade = () => {
                     closeTime: today.toLocaleString(),
                     balance: accountBalance,
                     equity: accountBalance != null ? accountBalance + r.netPnL : null,
-                    margin: p.lots * p.entry_price,
+                    margin: (p.lots * p.entry_price * r.contractSize) / 100,
                   });
                   setShareOpen(true);
                 } else {
