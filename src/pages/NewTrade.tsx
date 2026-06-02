@@ -205,7 +205,7 @@ const NewTrade = () => {
         closeTime: tradeData.exit_date ? `${tradeData.exit_date}${tradeData.exit_time ? " " + tradeData.exit_time : ""}` : null,
         balance: accountBalance,
         equity: accountBalance != null ? accountBalance + r.netPnL : null,
-        margin: tradeData.position_size && tradeData.entry_price ? (tradeData.position_size * tradeData.entry_price * 100) / 100 : null,
+        margin: tradeData.position_size && tradeData.entry_price ? (tradeData.position_size * tradeData.entry_price * r.contractSize) / 100 : null,
       });
       setShareOpen(true);
       return true;
