@@ -44,6 +44,10 @@ const NewTrade = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { trades, createTrade, updateTrade } = useTrades();
+  const { user } = useAuth();
+  const { settings: riskSettings } = useRiskSettings();
+  const username = (user?.user_metadata as any)?.full_name || (user?.user_metadata as any)?.username || user?.email?.split("@")[0] || "Trader";
+  const accountBalance = riskSettings?.account_balance ?? null;
   const isEdit = !!id;
   const editTrade = trades.find(t => t.id === id);
 
