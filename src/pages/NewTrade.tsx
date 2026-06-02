@@ -37,6 +37,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { QuickTradeEntry } from "@/components/QuickTradeEntry";
 import { PositionSizerDialog } from "@/components/PositionSizerDialog";
 import { calculatePnL } from "@/utils/pnlCalculator";
+import { useAuth } from "@/hooks/useAuth";
+import { useRiskSettings } from "@/hooks/useRiskSettings";
 
 const NewTrade = () => {
   const navigate = useNavigate();
