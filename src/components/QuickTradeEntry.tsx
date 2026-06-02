@@ -10,7 +10,18 @@ import { PositionSizerDialog } from "@/components/PositionSizerDialog";
 import { useTrades } from "@/hooks/useTrades";
 import { supabase } from "@/integrations/supabase/client";
 
-export const QuickTradeEntry = ({ onSaved }: { onSaved?: () => void }) => {
+type QuickSavedPayload = {
+  instrument: string;
+  direction: "long" | "short";
+  entry_price: number;
+  exit_price: number | null;
+  stop_loss: number | null;
+  target: number | null;
+  lots: number;
+  fees: number;
+};
+
+export const QuickTradeEntry = ({ onSaved }: { onSaved?: (payload?: QuickSavedPayload) => void }) => {
   const { createTrade } = useTrades();
   const [form, setForm] = useState({
     instrument: "",
