@@ -10,7 +10,18 @@ import { PositionSizerDialog } from "@/components/PositionSizerDialog";
 import { useTrades } from "@/hooks/useTrades";
 import { supabase } from "@/integrations/supabase/client";
 
-export const QuickTradeEntry = ({ onSaved }: { onSaved?: () => void }) => {
+type QuickSavedPayload = {
+  instrument: string;
+  direction: "long" | "short";
+  entry_price: number;
+  exit_price: number | null;
+  stop_loss: number | null;
+  target: number | null;
+  lots: number;
+  fees: number;
+};
+
+export const QuickTradeEntry = ({ onSaved }: { onSaved?: (payload?: QuickSavedPayload) => void }) => {
   const { createTrade } = useTrades();
   const [form, setForm] = useState({
     instrument: "",
@@ -54,18 +65,28 @@ export const QuickTradeEntry = ({ onSaved }: { onSaved?: () => void }) => {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.instrument || !form.entry_price || !form.lots) return;
-    createTrade.mutate({
+    const payload: QuickSavedPayload = {
       instrument: form.instrument,
-      position_type: form.direction as "long" | "short",
-      entry_date: new Date().toISOString().split("T")[0],
+      direction: form.direction as "long" | "short",
       entry_price: parseFloat(form.entry_price),
       exit_price: form.exit_price ? parseFloat(form.exit_price) : null,
       stop_loss: form.stop_loss ? parseFloat(form.stop_loss) : null,
       target: form.target ? parseFloat(form.target) : null,
-      position_size: parseFloat(form.lots),
+      lots: parseFloat(form.lots),
       fees: parseFloat(form.fees) || 0,
+    };
+    createTrade.mutate({
+      instrument: payload.instrument,
+      position_type: payload.direction,
+      entry_date: new Date().toISOString().split("T")[0],
+      entry_price: payload.entry_price,
+      exit_price: payload.exit_price,
+      stop_loss: payload.stop_loss,
+      target: payload.target,
+      position_size: payload.lots,
+      fees: payload.fees,
       screenshot_after: form.screenshot || null,
-    }, { onSuccess: () => { setForm({ instrument: "", direction: "long", entry_price: "", stop_loss: "", target: "", exit_price: "", lots: "", fees: "0", screenshot: "" }); onSaved?.(); } });
+    }, { onSuccess: () => { setForm({ instrument: "", direction: "long", entry_price: "", stop_loss: "", target: "", exit_price: "", lots: "", fees: "0", screenshot: "" }); onSaved?.(payload); } });
   };
 
   return (

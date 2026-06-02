@@ -37,11 +37,17 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { QuickTradeEntry } from "@/components/QuickTradeEntry";
 import { PositionSizerDialog } from "@/components/PositionSizerDialog";
 import { calculatePnL } from "@/utils/pnlCalculator";
+import { useAuth } from "@/hooks/useAuth";
+import { useRiskSettings } from "@/hooks/useRiskSettings";
 
 const NewTrade = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { trades, createTrade, updateTrade } = useTrades();
+  const { user } = useAuth();
+  const { settings: riskSettings } = useRiskSettings();
+  const username = (user?.user_metadata as any)?.full_name || (user?.user_metadata as any)?.username || user?.email?.split("@")[0] || "Trader";
+  const accountBalance = riskSettings?.account_balance ?? null;
   const isEdit = !!id;
   const editTrade = trades.find(t => t.id === id);
 
@@ -194,6 +200,12 @@ const NewTrade = () => {
         strategy: tradeData.strategy_tag,
         emotion: tradeData.emotion_tag,
         grade: tradeData.trade_grade,
+        username,
+        openTime: tradeData.entry_time ? `${tradeData.entry_date} ${tradeData.entry_time}` : tradeData.entry_date,
+        closeTime: tradeData.exit_date ? `${tradeData.exit_date}${tradeData.exit_time ? " " + tradeData.exit_time : ""}` : null,
+        balance: accountBalance,
+        equity: accountBalance != null ? accountBalance + r.netPnL : null,
+        margin: tradeData.position_size && tradeData.entry_price ? (tradeData.position_size * tradeData.entry_price * 100) / 100 : null,
       });
       setShareOpen(true);
       return true;
@@ -262,7 +274,43 @@ const NewTrade = () => {
               <TabsTrigger value="pro" className="gap-2"><Settings2 className="w-4 h-4" /> Pro</TabsTrigger>
             </TabsList>
             <TabsContent value="quick">
-              <QuickTradeEntry onSaved={() => navigate("/journal")} />
+              <QuickTradeEntry onSaved={(p) => {
+                if (p && p.exit_price != null) {
+                  const r = calculatePnL({
+                    instrument: p.instrument,
+                    direction: p.direction,
+                    entryPrice: p.entry_price,
+                    exitPrice: p.exit_price,
+                    stopLoss: p.stop_loss,
+                    target: p.target,
+                    lots: p.lots,
+                    fees: p.fees,
+                  });
+                  const today = new Date();
+                  setShareTrade({
+                    date: today.toISOString().split("T")[0],
+                    symbol: p.instrument,
+                    direction: p.direction,
+                    entryPrice: p.entry_price,
+                    exitPrice: p.exit_price,
+                    stopLoss: p.stop_loss,
+                    target: p.target,
+                    positionSize: p.lots,
+                    pnl: r.netPnL,
+                    pnlPercent: r.percentGain,
+                    rr: r.rrPlanned,
+                    username,
+                    openTime: today.toLocaleString(),
+                    closeTime: today.toLocaleString(),
+                    balance: accountBalance,
+                    equity: accountBalance != null ? accountBalance + r.netPnL : null,
+                    margin: p.lots * p.entry_price,
+                  });
+                  setShareOpen(true);
+                } else {
+                  navigate("/journal");
+                }
+              }} />
             </TabsContent>
             <TabsContent value="pro">
               <ProForm />
