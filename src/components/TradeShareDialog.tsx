@@ -89,7 +89,7 @@ export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Prop
         if (!v) onContinue?.();
       }}
     >
-      <DialogContent className="max-w-xl">
+      <DialogContent className="max-w-3xl">
         <DialogHeader>
           <DialogTitle>Trade Card</DialogTitle>
         </DialogHeader>
