@@ -1,57 +1,91 @@
 /**
- * Instrument-aware P&L + position-size calculator.
+ * Authoritative instrument-aware P&L + position-size calculator.
+ * Used by Quick Entry, Pro Entry, Risk Calculator, analytics, and the certificate.
  *
- * Handles the three quoting conventions correctly:
- *  - Forex pairs (1 standard lot = 100,000 units of base currency)
- *  - Metals (XAUUSD = 100 oz/lot, XAGUSD = 5,000 oz/lot)
- *  - Indices / Crypto / Stocks (1 unit = 1 contract; size is in units)
- *
- * Also exposes a position-sizing helper that returns the lot size for a
- * given account balance, risk % and stop-loss distance.
+ * Rules:
+ *  - Forex non-JPY: contract 100,000; pip = 0.0001; pip value (USD-quoted) = 10 USD per 1 lot
+ *  - Forex JPY:     contract 100,000; pip = 0.01;  pip value (USD-quoted) ≈ 1000/price per lot
+ *  - XAUUSD:        contract 100 oz;   pip = 0.1;   pip value = $10 per 1 lot (0.1 move × 100)
+ *  - XAGUSD:        contract 5,000 oz; pip = 0.01;  pip value = $50 per 1 lot
+ *  - Indices/Crypto/Stocks: contract 1; pip = 1 price unit; pnl = (move) × size
+ *  - Oil/Gas:       contract 1,000; pip = 0.01
  */
 
-export type InstrumentClass = "forex" | "forex_jpy" | "metal_gold" | "metal_silver" | "index" | "crypto" | "stock" | "generic";
+export type InstrumentClass =
+  | "forex" | "forex_jpy"
+  | "metal_gold" | "metal_silver" | "metal_platinum" | "metal_palladium" | "metal_copper"
+  | "oil" | "gas" | "ag"
+  | "index" | "crypto" | "stock" | "generic";
 
-const norm = (s: string) => s.toUpperCase().replace(/[\/\s\-_]/g, "");
+const norm = (s: string) => (s || "").toUpperCase().replace(/[\/\s\-_&]/g, "");
 
-const FOREX_MAJORS = ["EURUSD", "GBPUSD", "AUDUSD", "NZDUSD", "USDCHF", "USDCAD", "EURGBP", "EURCHF", "GBPCHF", "GBPAUD", "EURAUD", "GBPCAD", "GBPNZD"];
-const FOREX_JPY = ["USDJPY", "EURJPY", "GBPJPY", "AUDJPY", "CHFJPY", "CADJPY", "NZDJPY"];
-const INDICES = ["SP500", "S&P500", "NASDAQ100", "DOWJONES", "DAX40", "FTSE100", "CAC40", "NIKKEI225", "HANGSENG", "ASX200", "IBEX35", "KOSPI", "NIFTY50", "RUSSELL2000", "EUROSTOXX50", "SMI", "TSX", "MIB", "SHANGHAICOMPOSITE"];
+const FOREX_NON_JPY = new Set([
+  "EURUSD","GBPUSD","AUDUSD","NZDUSD","USDCHF","USDCAD",
+  "EURGBP","EURCHF","EURAUD","EURCAD","EURNZD",
+  "GBPCHF","GBPAUD","GBPCAD","GBPNZD",
+  "AUDCAD","AUDCHF","AUDNZD","NZDCAD","NZDCHF","CADCHF",
+]);
+const FOREX_JPY = new Set([
+  "USDJPY","EURJPY","GBPJPY","AUDJPY","CHFJPY","CADJPY","NZDJPY",
+]);
+const INDICES = new Set([
+  "SP500","SPX500","US500","NAS100","NASDAQ100","NASDAQ","NDX","USTEC",
+  "DOWJONES","DJ30","US30","DAX40","DAX30","GER40","GER30",
+  "FTSE100","UK100","CAC40","FRA40","NIKKEI225","JPN225","NI225",
+  "HANGSENG","HK50","ASX200","AUS200","IBEX35","SPA35",
+  "KOSPI","NIFTY50","SHANGHAICOMPOSITE","SHA50","RUSSELL2000","US2000",
+  "EUROSTOXX50","STOXX50","SMI","SUI20","TSX","CA60","MIB","ITA40",
+]);
+const CRYPTO_PREFIX = ["BTC","ETH","BNB","XRP","ADA","SOL","DOGE","DOT","MATIC","LTC","AVAX","LINK","UNI","ATOM","XLM","ALGO","VET","FIL","TRX","ETC","SHIB","NEAR","ARB","OP","SUI","APT"];
 
 export const classifyInstrument = (instrument: string): InstrumentClass => {
   const i = norm(instrument);
+  if (!i) return "generic";
   if (i.includes("XAU") || i === "GOLD") return "metal_gold";
   if (i.includes("XAG") || i === "SILVER") return "metal_silver";
-  if (FOREX_JPY.includes(i)) return "forex_jpy";
-  if (FOREX_MAJORS.includes(i)) return "forex";
-  if (INDICES.includes(i)) return "index";
-  if (i.endsWith("USD") && (i.startsWith("BTC") || i.startsWith("ETH") || i.startsWith("XRP") || i.startsWith("SOL") || i.startsWith("ADA") || i.startsWith("DOGE") || i.startsWith("DOT") || i.startsWith("MATIC") || i.startsWith("LTC") || i.startsWith("AVAX") || i.startsWith("LINK") || i.startsWith("UNI") || i.startsWith("ATOM") || i.startsWith("BNB") || i.startsWith("XLM") || i.startsWith("ALGO") || i.startsWith("VET") || i.startsWith("FIL") || i.startsWith("TRX") || i.startsWith("ETC"))) return "crypto";
+  if (i.includes("XPT") || i === "PLATINUM") return "metal_platinum";
+  if (i.includes("XPD") || i === "PALLADIUM") return "metal_palladium";
+  if (i === "COPPER" || i.includes("XCU")) return "metal_copper";
+  if (i.includes("WTI") || i === "CRUDEOIL" || i === "OIL" || i === "USOIL" || i === "UKOIL" || i === "BRENT") return "oil";
+  if (i === "NATURALGAS" || i === "NGAS" || i === "NG") return "gas";
+  if (["WHEAT","CORN","SOYBEANS","COFFEE","SUGAR","COTTON","COCOA"].includes(i)) return "ag";
+  if (FOREX_JPY.has(i)) return "forex_jpy";
+  if (FOREX_NON_JPY.has(i)) return "forex";
+  if (INDICES.has(i)) return "index";
+  if (CRYPTO_PREFIX.some((p) => i.startsWith(p)) && (i.endsWith("USD") || i.endsWith("USDT"))) return "crypto";
+  // Heuristic: 6-letter ABC/XYZ with known currency codes
+  if (/^[A-Z]{6}$/.test(i)) {
+    if (i.endsWith("JPY")) return "forex_jpy";
+    return "forex";
+  }
   return "generic";
 };
 
-/** Contract size = how many quote-currency units one "lot" represents. */
+/** Contract size: quote-currency units per 1 lot. */
 export const getContractSize = (cls: InstrumentClass): number => {
   switch (cls) {
-    case "forex":
-    case "forex_jpy": return 100_000;
+    case "forex": case "forex_jpy": return 100_000;
     case "metal_gold": return 100;
     case "metal_silver": return 5_000;
-    case "crypto":
-    case "index":
-    case "stock":
-    case "generic":
-    default: return 1;
+    case "metal_platinum": case "metal_palladium": return 50;
+    case "metal_copper": return 25_000;
+    case "oil": return 1_000;
+    case "gas": return 10_000;
+    case "ag": return 5_000;
+    default: return 1; // indices, crypto, stocks treated as 1 unit per "lot"
   }
 };
 
-/** Pip size in price terms (e.g. 0.0001 for EURUSD, 0.01 for USDJPY, 0.1 for XAUUSD). */
+/** Pip size in price terms. */
 export const getPipSize = (cls: InstrumentClass): number => {
   switch (cls) {
     case "forex_jpy": return 0.01;
     case "forex": return 0.0001;
     case "metal_gold": return 0.1;
     case "metal_silver": return 0.01;
-    default: return 1; // for indices/crypto we treat 1 price unit = 1 "pip"
+    case "metal_platinum": case "metal_palladium": case "metal_copper": return 0.01;
+    case "oil": case "gas": case "ag": return 0.01;
+    default: return 1;
   }
 };
 
@@ -62,9 +96,11 @@ export interface PnLInput {
   exitPrice?: number | null;
   stopLoss?: number | null;
   target?: number | null;
-  /** Position size in LOTS (forex/metals) or units/contracts (others). */
+  /** Lots (forex/metals/commodities) or units/contracts (indices/crypto/stocks). */
   lots: number;
   fees?: number;
+  /** Optional account leverage for margin calc. e.g. 100 for 1:100. */
+  leverage?: number | null;
 }
 
 export interface PnLResult {
@@ -78,6 +114,10 @@ export interface PnLResult {
   isWin: boolean;
   contractSize: number;
   pipSize: number;
+  notional: number;
+  /** Required margin in quote currency; null when leverage unknown. */
+  margin: number | null;
+  instrumentClass: InstrumentClass;
 }
 
 export const calculatePnL = (i: PnLInput): PnLResult => {
@@ -87,14 +127,14 @@ export const calculatePnL = (i: PnLInput): PnLResult => {
   const dir = i.direction === "short" || i.direction === "sell" ? -1 : 1;
   const lots = Number(i.lots) || 0;
   const entry = Number(i.entryPrice) || 0;
-  const exit = i.exitPrice != null ? Number(i.exitPrice) : null;
+  const exit = i.exitPrice != null && !isNaN(Number(i.exitPrice)) ? Number(i.exitPrice) : null;
   const fees = Number(i.fees) || 0;
 
-  const pipValuePerLot = pipSize * contractSize; // value of 1 pip move per 1 lot, in quote currency
+  const pipValuePerLot = pipSize * contractSize;
 
   let grossPnL = 0;
   let pips: number | null = null;
-  if (exit != null && !isNaN(exit)) {
+  if (exit != null) {
     const move = (exit - entry) * dir;
     grossPnL = move * contractSize * lots;
     pips = pipSize > 0 ? move / pipSize : null;
@@ -120,21 +160,19 @@ export const calculatePnL = (i: PnLInput): PnLResult => {
       })()
     : null;
 
+  const leverage = i.leverage && i.leverage > 0 ? i.leverage : null;
+  const margin = leverage ? notional / leverage : null;
+
   return {
-    grossPnL,
-    netPnL,
-    pips,
-    pipValuePerLot,
-    rrPlanned,
-    rrRealized,
-    percentGain,
+    grossPnL, netPnL, pips, pipValuePerLot,
+    rrPlanned, rrRealized, percentGain,
     isWin: netPnL > 0,
-    contractSize,
-    pipSize,
+    contractSize, pipSize, notional, margin,
+    instrumentClass: cls,
   };
 };
 
-/** Returns the lot size that risks `riskPercent`% of `balance` over `slDistancePrice`. */
+/** Lot size that risks `riskPercent`% of `balance` over the stop-loss distance. */
 export const calcLotSize = (
   instrument: string,
   balance: number,
