@@ -48,6 +48,7 @@ const NewTrade = () => {
   const { settings: riskSettings } = useRiskSettings();
   const username = (user?.user_metadata as any)?.full_name || (user?.user_metadata as any)?.username || user?.email?.split("@")[0] || "Trader";
   const accountBalance = riskSettings?.account_balance ?? null;
+  const accountLeverage = riskSettings?.leverage ?? null;
   const isEdit = !!id;
   const editTrade = trades.find(t => t.id === id);
 
@@ -184,6 +185,7 @@ const NewTrade = () => {
         target: tradeData.target,
         lots: tradeData.position_size,
         fees: tradeData.fees || 0,
+        leverage: accountLeverage,
       });
       setShareTrade({
         date: tradeData.entry_date,
@@ -205,7 +207,7 @@ const NewTrade = () => {
         closeTime: tradeData.exit_date ? `${tradeData.exit_date}${tradeData.exit_time ? " " + tradeData.exit_time : ""}` : null,
         balance: accountBalance,
         equity: accountBalance != null ? accountBalance + r.netPnL : null,
-        margin: tradeData.position_size && tradeData.entry_price ? (tradeData.position_size * tradeData.entry_price * r.contractSize) / 100 : null,
+        margin: r.margin,
       });
       setShareOpen(true);
       return true;
@@ -285,6 +287,7 @@ const NewTrade = () => {
                     target: p.target,
                     lots: p.lots,
                     fees: p.fees,
+                    leverage: accountLeverage,
                   });
                   const today = new Date();
                   setShareTrade({
@@ -304,7 +307,7 @@ const NewTrade = () => {
                     closeTime: today.toLocaleString(),
                     balance: accountBalance,
                     equity: accountBalance != null ? accountBalance + r.netPnL : null,
-                    margin: (p.lots * p.entry_price * r.contractSize) / 100,
+                    margin: r.margin,
                   });
                   setShareOpen(true);
                 } else {

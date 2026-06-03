@@ -1,0 +1,1 @@
+ALTER TABLE public.risk_settings ADD COLUMN IF NOT EXISTS leverage numeric NOT NULL DEFAULT 100;

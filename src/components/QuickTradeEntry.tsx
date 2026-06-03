@@ -8,6 +8,7 @@ import { Zap, Upload, Plus } from "lucide-react";
 import { calculatePnL } from "@/utils/pnlCalculator";
 import { PositionSizerDialog } from "@/components/PositionSizerDialog";
 import { useTrades } from "@/hooks/useTrades";
+import { useRiskSettings } from "@/hooks/useRiskSettings";
 import { supabase } from "@/integrations/supabase/client";
 
 type QuickSavedPayload = {
@@ -23,6 +24,7 @@ type QuickSavedPayload = {
 
 export const QuickTradeEntry = ({ onSaved }: { onSaved?: (payload?: QuickSavedPayload) => void }) => {
   const { createTrade } = useTrades();
+  const { settings: riskSettings } = useRiskSettings();
   const [form, setForm] = useState({
     instrument: "",
     direction: "long",
@@ -48,8 +50,9 @@ export const QuickTradeEntry = ({ onSaved }: { onSaved?: (payload?: QuickSavedPa
       target: parseFloat(form.target) || null,
       lots: l,
       fees: parseFloat(form.fees) || 0,
+      leverage: riskSettings?.leverage ?? null,
     });
-  }, [form]);
+  }, [form, riskSettings?.leverage]);
 
   const upload = async (file: File) => {
     setUploading(true);

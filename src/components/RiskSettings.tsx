@@ -13,6 +13,7 @@ export const RiskSettings = () => {
     max_risk_per_trade_percent: 2,
     daily_loss_limit_percent: 5,
     max_position_size_percent: 10,
+    leverage: 100,
   });
 
   useEffect(() => {
@@ -22,6 +23,7 @@ export const RiskSettings = () => {
         max_risk_per_trade_percent: settings.max_risk_per_trade_percent,
         daily_loss_limit_percent: settings.daily_loss_limit_percent,
         max_position_size_percent: settings.max_position_size_percent,
+        leverage: settings.leverage ?? 100,
       });
     }
   }, [settings]);
@@ -97,6 +99,23 @@ export const RiskSettings = () => {
           />
           <p className="text-xs text-muted-foreground mt-1">
             Max position: ${((formData.account_balance * formData.max_position_size_percent) / 100).toFixed(2)}
+          </p>
+        </div>
+
+        <div>
+          <Label>Account Leverage (1 : N)</Label>
+          <Input
+            type="number"
+            step="1"
+            min="1"
+            value={formData.leverage}
+            onChange={(e) =>
+              setFormData({ ...formData, leverage: parseFloat(e.target.value) || 1 })
+            }
+            required
+          />
+          <p className="text-xs text-muted-foreground mt-1">
+            Used to compute real margin on the trade certificate (e.g. 100 = 1:100).
           </p>
         </div>
 

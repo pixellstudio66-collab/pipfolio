@@ -458,6 +458,7 @@ export type Database = {
           created_at: string
           daily_loss_limit_percent: number
           id: string
+          leverage: number
           max_position_size_percent: number
           max_risk_per_trade_percent: number
           updated_at: string
@@ -468,6 +469,7 @@ export type Database = {
           created_at?: string
           daily_loss_limit_percent?: number
           id?: string
+          leverage?: number
           max_position_size_percent?: number
           max_risk_per_trade_percent?: number
           updated_at?: string
@@ -478,6 +480,7 @@ export type Database = {
           created_at?: string
           daily_loss_limit_percent?: number
           id?: string
+          leverage?: number
           max_position_size_percent?: number
           max_risk_per_trade_percent?: number
           updated_at?: string
