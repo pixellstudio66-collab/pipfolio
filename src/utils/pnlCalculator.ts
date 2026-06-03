@@ -130,18 +130,35 @@ export const calculatePnL = (i: PnLInput): PnLResult => {
   const exit = i.exitPrice != null && !isNaN(Number(i.exitPrice)) ? Number(i.exitPrice) : null;
   const fees = Number(i.fees) || 0;
 
-  const pipValuePerLot = pipSize * contractSize;
+  // Account-currency (USD) conversion factor for the quoted P&L.
+  // For pairs whose quote currency is USD (EURUSD, XAUUSD, BTCUSD...) → factor 1.
+  // For pairs where USD is the BASE (USDJPY, USDCHF, USDCAD) → divide by current price.
+  // For pure crosses (EURJPY, GBPJPY, EURGBP) → approximate via exit/entry price.
+  const sym = norm(i.instrument);
+  let convDivisor = 1;
+  if (cls === "forex" || cls === "forex_jpy") {
+    const base = sym.slice(0, 3);
+    const quote = sym.slice(3, 6);
+    const ref = exit ?? entry;
+    if (quote === "USD") convDivisor = 1;
+    else if (base === "USD" && ref > 0) convDivisor = ref;
+    else if (ref > 0) convDivisor = ref; // approximation for crosses
+  }
 
-  let grossPnL = 0;
+  let grossPnLQuote = 0;
   let pips: number | null = null;
   if (exit != null) {
     const move = (exit - entry) * dir;
-    grossPnL = move * contractSize * lots;
+    grossPnLQuote = move * contractSize * lots;
     pips = pipSize > 0 ? move / pipSize : null;
   }
+  const grossPnL = grossPnLQuote / (convDivisor || 1);
   const netPnL = grossPnL - fees;
 
-  const notional = entry * contractSize * lots;
+  const pipValuePerLot = (pipSize * contractSize) / (convDivisor || 1);
+
+  const notionalQuote = entry * contractSize * lots;
+  const notional = notionalQuote / (convDivisor || 1);
   const percentGain = notional > 0 ? (grossPnL / notional) * 100 : 0;
 
   const rrPlanned = (i.stopLoss != null && i.target != null && entry)
