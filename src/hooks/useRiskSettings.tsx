@@ -9,6 +9,7 @@ export interface RiskSettings {
   max_risk_per_trade_percent: number;
   daily_loss_limit_percent: number;
   max_position_size_percent: number;
+  leverage: number;
   created_at: string;
   updated_at: string;
 }
@@ -18,6 +19,7 @@ export interface RiskSettingsInput {
   max_risk_per_trade_percent: number;
   daily_loss_limit_percent: number;
   max_position_size_percent: number;
+  leverage: number;
 }
 
 export const useRiskSettings = () => {
