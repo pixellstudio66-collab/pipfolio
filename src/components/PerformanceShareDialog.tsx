@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Download, Copy, Share2, Check } from "lucide-react";
@@ -11,13 +11,18 @@ import { toast } from "sonner";
 
 interface Props { open: boolean; onOpenChange: (v: boolean) => void; }
 
+const CARD_WIDTH = 920;
+
 export const PerformanceShareDialog = ({ open, onOpenChange }: Props) => {
   const { trades } = useTrades();
   const { user } = useAuth();
   const username = (user?.user_metadata as any)?.full_name || user?.email?.split("@")[0] || "Trader";
   const ref = useRef<HTMLDivElement>(null);
+  const fitRef = useRef<HTMLDivElement>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [scale, setScale] = useState(1);
+  const [cardH, setCardH] = useState(0);
 
   const data: PerformanceCardData = useMemo(() => {
     const closed = trades.filter((t) => t.exit_price != null);
@@ -31,14 +36,29 @@ export const PerformanceShareDialog = ({ open, onOpenChange }: Props) => {
     return {
       username, rangeLabel: "All Time",
       winPct, lossPct: 100 - winPct,
-      totalProfit, totalLoss,
-      bars,
+      totalProfit, totalLoss, bars,
       winRate: winPct,
       totalTrades: closed.length,
       bestTrade: pnls.length ? Math.max(...pnls) : 0,
       avgTrade: pnls.length ? pnls.reduce((a, b) => a + b, 0) / pnls.length : 0,
     };
   }, [trades, username]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const fit = () => {
+      const w = fitRef.current?.clientWidth ?? CARD_WIDTH;
+      const s = Math.min(1, w / CARD_WIDTH);
+      setScale(s);
+      const h = ref.current?.offsetHeight ?? 0;
+      setCardH(h * s);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    if (fitRef.current) ro.observe(fitRef.current);
+    if (ref.current) ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, [open, data]);
 
   useEffect(() => {
     if (!open) return;
@@ -72,12 +92,10 @@ export const PerformanceShareDialog = ({ open, onOpenChange }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl">
-        <DialogHeader><DialogTitle>Performance Overview Card</DialogTitle></DialogHeader>
-        <div className="flex justify-center overflow-x-auto py-2">
-          <div className="shrink-0"><PerformanceCard ref={ref} data={data} /></div>
-        </div>
-        <div className="flex gap-2 justify-end pt-2">
+      <DialogContent className="w-[min(95vw,980px)] max-w-[95vw] max-h-[90vh] p-4 sm:p-6 flex flex-col gap-3 overflow-hidden">
+        <DialogHeader className="shrink-0"><DialogTitle>Performance Overview Card</DialogTitle></DialogHeader>
+
+        <div className="flex flex-wrap gap-2 justify-center shrink-0">
           <Button variant="outline" size="sm" onClick={onCopy} disabled={!url}>
             {copied ? <Check className="w-4 h-4 mr-1" /> : <Copy className="w-4 h-4 mr-1" />}Copy
           </Button>
@@ -87,6 +105,16 @@ export const PerformanceShareDialog = ({ open, onOpenChange }: Props) => {
           <Button size="sm" onClick={onDownload} disabled={!url}>
             <Download className="w-4 h-4 mr-1" /> Download
           </Button>
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-auto">
+          <div ref={fitRef} className="w-full flex justify-center">
+            <div style={{ width: CARD_WIDTH * scale, height: cardH || undefined }}>
+              <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: CARD_WIDTH }}>
+                <PerformanceCard ref={ref} data={data} />
+              </div>
+            </div>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
