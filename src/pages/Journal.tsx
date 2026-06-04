@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Plus, LogOut, Download, Filter, Pencil, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
+import { Plus, LogOut, Download, Filter, Pencil, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight, ArrowLeft, Image as ImageIcon } from "lucide-react";
+import { PerformanceShareDialog } from "@/components/PerformanceShareDialog";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useTrades, Trade } from "@/hooks/useTrades";
@@ -31,6 +32,7 @@ const Journal = () => {
   const [endDate, setEndDate] = useState("");
   const [instrumentFilter, setInstrumentFilter] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [perfOpen, setPerfOpen] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
   const { trades, isLoading, deleteTrade } = useTrades({
@@ -119,10 +121,15 @@ const Journal = () => {
               </nav>
             </div>
             <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setPerfOpen(true)} disabled={trades.length === 0}>
+                <ImageIcon className="w-4 h-4 mr-2" />
+                Performance Card
+              </Button>
               <Button variant="outline" onClick={handleExport} disabled={trades.length === 0}>
                 <Download className="w-4 h-4 mr-2" />
                 Export CSV
               </Button>
+              <PerformanceShareDialog open={perfOpen} onOpenChange={setPerfOpen} />
               <ShaderSelector />
               <ThemeToggle />
               <Button variant="outline" onClick={signOut}>Sign Out</Button>
