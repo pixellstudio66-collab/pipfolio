@@ -13,7 +13,7 @@ interface Props {
   onContinue?: () => void;
 }
 
-const CARD_WIDTH = 780;
+const CARD_WIDTH = 1080;
 
 export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Props) => {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -79,7 +79,7 @@ export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Prop
 
   return (
     <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) onContinue?.(); }}>
-      <DialogContent className="w-[min(95vw,860px)] max-w-[95vw] max-h-[90vh] p-4 sm:p-6 flex flex-col gap-3 overflow-hidden">
+      <DialogContent className="w-[min(95vw,1180px)] max-w-[95vw] max-h-[90vh] p-4 sm:p-6 flex flex-col gap-3 overflow-hidden">
         <DialogHeader className="shrink-0">
           <DialogTitle>Trade Card</DialogTitle>
         </DialogHeader>
