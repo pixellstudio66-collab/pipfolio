@@ -80,6 +80,7 @@ export function StrategyFullscreenViewer({
               <Button
                 variant="ghost"
                 size="icon"
+                className="hidden sm:inline-flex"
                 onClick={() => onFavorite(strategy.id, !strategy.is_favorite)}
               >
                 <Star className={`w-5 h-5 ${strategy.is_favorite ? "fill-yellow-400 text-yellow-400" : ""}`} />
@@ -91,7 +92,7 @@ export function StrategyFullscreenViewer({
                   </a>
                 </Button>
               )}
-              <Button variant="ghost" size="icon" onClick={onClose}>
+              <Button variant="ghost" size="icon" className="shrink-0" onClick={onClose}>
                 <X className="w-5 h-5" />
               </Button>
             </div>
