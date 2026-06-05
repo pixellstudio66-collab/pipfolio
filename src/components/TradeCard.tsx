@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 
 export interface TradeCardData {
   date: string;
@@ -123,7 +123,7 @@ const TradePath = ({ direction }: { direction: string }) => {
   );
 };
 
-const Stat = ({ label, value, Icon, divider }: { label: string; value: string; Icon: () => JSX.Element; divider?: boolean }) => (
+const Stat = ({ label, value, Icon, divider }: { label: string; value: string; Icon: () => ReactNode; divider?: boolean }) => (
   <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "0 22px", borderLeft: divider ? "1px solid rgba(255,255,255,0.08)" : "none" }}>
     <div style={{ width: 52, height: 52, borderRadius: 13, background: "linear-gradient(145deg, #b94cff 0%, #5b14c8 72%)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 22px rgba(168,85,247,0.38), inset 0 1px 10px rgba(255,255,255,0.18)", flexShrink: 0 }}>
       <Icon />
