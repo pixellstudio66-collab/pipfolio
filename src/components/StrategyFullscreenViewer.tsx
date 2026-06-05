@@ -63,7 +63,7 @@ export function StrategyFullscreenViewer({
           {/* Header */}
           <div className="flex shrink-0 items-center justify-between gap-3 border-b bg-card/95 p-3 backdrop-blur sm:p-4">
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-base font-semibold sm:text-xl">{strategy.title}</h2>
+              <h2 className="max-w-[calc(100vw-7rem)] truncate text-base font-semibold sm:max-w-md sm:text-xl">{strategy.title}</h2>
               <div className="mt-2 hidden flex-wrap gap-2 sm:flex">
                 {strategy.category && (
                   <Badge variant="secondary">{strategy.category}</Badge>
@@ -92,7 +92,7 @@ export function StrategyFullscreenViewer({
                   </a>
                 </Button>
               )}
-              <Button variant="ghost" size="icon" className="shrink-0" onClick={onClose}>
+              <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" onClick={onClose}>
                 <X className="w-5 h-5" />
               </Button>
             </div>
