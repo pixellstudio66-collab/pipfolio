@@ -208,6 +208,11 @@ const NewTrade = () => {
         balance: accountBalance,
         equity: accountBalance != null ? accountBalance + r.netPnL : null,
         margin: r.margin,
+        freeMargin: accountBalance != null && r.margin != null ? accountBalance + r.netPnL - r.margin : null,
+        notes: tradeData.notes,
+        reason: tradeData.reason,
+        mistakes: formData.mistake_tags,
+        lesson: formData.lessons_learned,
       });
       setShareOpen(true);
       return true;
@@ -308,6 +313,7 @@ const NewTrade = () => {
                     balance: accountBalance,
                     equity: accountBalance != null ? accountBalance + r.netPnL : null,
                     margin: r.margin,
+                    freeMargin: accountBalance != null && r.margin != null ? accountBalance + r.netPnL - r.margin : null,
                   });
                   setShareOpen(true);
                 } else {
