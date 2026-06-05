@@ -135,7 +135,7 @@ export function GalleryLightbox({
         <Button
           variant="ghost"
           size="icon"
-          className="absolute top-4 right-4 z-50 text-white hover:bg-white/20"
+          className="absolute right-3 top-3 z-50 text-white hover:bg-white/20 sm:right-4 sm:top-4"
           onClick={onClose}
         >
           <X className="w-6 h-6" />
@@ -146,7 +146,7 @@ export function GalleryLightbox({
           <Button
             variant="ghost"
             size="icon"
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-50 text-white hover:bg-white/20 h-12 w-12"
+            className="absolute left-2 top-1/2 z-50 h-10 w-10 -translate-y-1/2 text-white hover:bg-white/20 sm:left-4 sm:h-12 sm:w-12"
             onClick={(e) => {
               e.stopPropagation();
               handlePrev();
@@ -159,7 +159,7 @@ export function GalleryLightbox({
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-50 text-white hover:bg-white/20 h-12 w-12"
+            className="absolute right-2 top-1/2 z-50 h-10 w-10 -translate-y-1/2 text-white hover:bg-white/20 sm:right-4 sm:h-12 sm:w-12"
             onClick={(e) => {
               e.stopPropagation();
               handleNext();
@@ -171,17 +171,17 @@ export function GalleryLightbox({
 
         {/* Main Content */}
         <div
-          className="h-full flex flex-col lg:flex-row"
+          className="flex h-dvh min-h-0 flex-col lg:flex-row"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Media Area */}
-          <div className="flex-1 flex items-center justify-center p-4 lg:p-8">
+          <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3 sm:p-4 lg:p-8">
             <motion.div
               key={item.id}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3 }}
-              className="max-h-full max-w-full"
+              className="flex h-full w-full items-center justify-center"
             >
               {signedUrl ? (
                 item.media_type === "video" ? (
@@ -193,14 +193,14 @@ export function GalleryLightbox({
                     muted
                     playsInline
                     preload="auto"
-                    className="max-h-[80vh] max-w-full rounded-lg"
+                    className="block h-auto max-h-full w-auto max-w-full rounded-lg object-contain"
                     onError={(e) => console.error("Gallery lightbox video load error:", item.file_url, e)}
                   />
                 ) : (
                   <img
                     src={signedUrl}
                     alt={item.title}
-                    className="max-h-[80vh] max-w-full object-contain rounded-lg"
+                    className="block h-auto max-h-full w-auto max-w-full rounded-lg object-contain"
                   />
                 )
               ) : (
@@ -210,7 +210,7 @@ export function GalleryLightbox({
           </div>
 
           {/* Sidebar */}
-          <div className="w-full lg:w-96 bg-card/95 backdrop-blur border-l border-border flex flex-col max-h-[50vh] lg:max-h-full">
+          <div className="flex max-h-[42dvh] w-full shrink-0 flex-col border-l border-border bg-card/95 backdrop-blur lg:h-full lg:max-h-full lg:w-96">
             <div className="p-6 border-b border-border">
               <div className="flex items-start justify-between mb-3">
                 <h2 className="text-xl font-bold text-foreground">{item.title}</h2>

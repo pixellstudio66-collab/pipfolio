@@ -65,7 +65,10 @@ export function StrategyCard({ strategy, onFavorite, onDelete, onEdit, onView }:
             variant="ghost"
             size="icon"
             className="shrink-0"
-            onClick={() => onFavorite(strategy.id, !strategy.is_favorite)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onFavorite(strategy.id, !strategy.is_favorite);
+            }}
           >
             <Star className={`w-4 h-4 ${strategy.is_favorite ? "fill-yellow-400 text-yellow-400" : ""}`} />
           </Button>
@@ -93,7 +96,10 @@ export function StrategyCard({ strategy, onFavorite, onDelete, onEdit, onView }:
               variant="ghost"
               size="icon"
               className="h-7 w-7"
-              onClick={() => onEdit(strategy)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit(strategy);
+              }}
             >
               <Edit className="w-3 h-3" />
             </Button>
@@ -103,6 +109,7 @@ export function StrategyCard({ strategy, onFavorite, onDelete, onEdit, onView }:
                 size="icon"
                 className="h-7 w-7"
                 asChild
+                onClick={(e) => e.stopPropagation()}
               >
                 <a href={fileUrl} download target="_blank" rel="noopener noreferrer">
                   <Download className="w-3 h-3" />
@@ -113,7 +120,10 @@ export function StrategyCard({ strategy, onFavorite, onDelete, onEdit, onView }:
               variant="ghost"
               size="icon"
               className="h-7 w-7 hover:text-destructive"
-              onClick={() => onDelete(strategy.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(strategy.id);
+              }}
             >
               <Trash2 className="w-3 h-3" />
             </Button>

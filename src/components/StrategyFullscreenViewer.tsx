@@ -56,15 +56,15 @@ export function StrategyFullscreenViewer({
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent
-        className="max-w-[95vw] max-h-[95vh] w-full h-full p-0 gap-0"
+        className="!left-1/2 !top-1/2 w-[calc(100vw-1rem)] h-[calc(100dvh-1rem)] sm:w-[min(96vw,1400px)] sm:h-[min(92dvh,920px)] max-w-none max-h-none !-translate-x-1/2 !-translate-y-1/2 p-0 gap-0 overflow-hidden rounded-xl [&>button]:hidden"
         onKeyDown={handleKeyDown}
       >
-        <div className="flex flex-col h-full">
+        <div className="flex h-full min-h-0 flex-col">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b bg-card/95 backdrop-blur">
-            <div className="flex items-center gap-4">
-              <h2 className="text-xl font-semibold truncate max-w-md">{strategy.title}</h2>
-              <div className="flex gap-2">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b bg-card/95 p-3 backdrop-blur sm:p-4">
+            <div className="min-w-0 flex-1">
+              <h2 className="max-w-[calc(100vw-7rem)] truncate text-base font-semibold sm:max-w-md sm:text-xl">{strategy.title}</h2>
+              <div className="mt-2 hidden flex-wrap gap-2 sm:flex">
                 {strategy.category && (
                   <Badge variant="secondary">{strategy.category}</Badge>
                 )}
@@ -73,13 +73,14 @@ export function StrategyFullscreenViewer({
                 ))}
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+              <span className="hidden text-sm text-muted-foreground sm:inline">
                 {currentIndex + 1} of {strategies.length}
               </span>
               <Button
                 variant="ghost"
                 size="icon"
+                className="hidden sm:inline-flex"
                 onClick={() => onFavorite(strategy.id, !strategy.is_favorite)}
               >
                 <Star className={`w-5 h-5 ${strategy.is_favorite ? "fill-yellow-400 text-yellow-400" : ""}`} />
@@ -91,20 +92,20 @@ export function StrategyFullscreenViewer({
                   </a>
                 </Button>
               )}
-              <Button variant="ghost" size="icon" onClick={onClose}>
+              <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" onClick={onClose}>
                 <X className="w-5 h-5" />
               </Button>
             </div>
           </div>
 
           {/* Content */}
-          <div className="flex-1 flex items-center justify-center relative overflow-auto bg-background/50">
+          <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-background/50">
             {/* Navigation buttons */}
             {hasPrev && (
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-background/80 hover:bg-background shadow-lg z-10"
+                className="absolute left-2 top-1/2 z-10 h-10 w-10 -translate-y-1/2 rounded-full bg-background/80 shadow-lg hover:bg-background sm:left-4 sm:h-12 sm:w-12"
                 onClick={handlePrev}
               >
                 <ChevronLeft className="w-6 h-6" />
@@ -114,7 +115,7 @@ export function StrategyFullscreenViewer({
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-background/80 hover:bg-background shadow-lg z-10"
+                className="absolute right-2 top-1/2 z-10 h-10 w-10 -translate-y-1/2 rounded-full bg-background/80 shadow-lg hover:bg-background sm:right-4 sm:h-12 sm:w-12"
                 onClick={handleNext}
               >
                 <ChevronRight className="w-6 h-6" />
@@ -122,12 +123,12 @@ export function StrategyFullscreenViewer({
             )}
 
             {/* Strategy content */}
-            <div className="w-full h-full p-8 flex items-center justify-center">
+            <div className="flex h-full w-full items-center justify-center p-3 sm:p-6">
               {strategy.type === "image" && displayUrl ? (
                 <img
                   src={displayUrl}
                   alt={strategy.title}
-                  className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                  className="block h-auto max-h-full w-auto max-w-full object-contain rounded-lg shadow-2xl"
                 />
               ) : strategy.type === "video" && strategy.file_url ? (
                 <div className="w-full max-w-5xl aspect-video">
@@ -154,13 +155,13 @@ export function StrategyFullscreenViewer({
           </div>
 
           {/* Footer */}
-          <div className="p-4 border-t bg-card/95 backdrop-blur">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">
+          <div className="shrink-0 border-t bg-card/95 p-3 backdrop-blur sm:p-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="truncate text-xs text-muted-foreground sm:text-sm">
                 Last updated: {format(new Date(strategy.updated_at), "MMMM d, yyyy 'at' h:mm a")}
               </span>
               {strategy.content && strategy.type !== "note" && (
-                <p className="text-sm text-muted-foreground max-w-xl truncate">
+                <p className="hidden max-w-xl truncate text-sm text-muted-foreground sm:block">
                   {strategy.content}
                 </p>
               )}
