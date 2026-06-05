@@ -56,7 +56,7 @@ export function StrategyFullscreenViewer({
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent
-        className="!left-1/2 !top-1/2 w-[calc(100vw-1rem)] h-[calc(100dvh-1rem)] sm:w-[min(96vw,1400px)] sm:h-[min(92dvh,920px)] max-w-none max-h-none !-translate-x-1/2 !-translate-y-1/2 p-0 gap-0 overflow-hidden rounded-xl"
+        className="!left-1/2 !top-1/2 w-[calc(100vw-1rem)] h-[calc(100dvh-1rem)] sm:w-[min(96vw,1400px)] sm:h-[min(92dvh,920px)] max-w-none max-h-none !-translate-x-1/2 !-translate-y-1/2 p-0 gap-0 overflow-hidden rounded-xl [&>button]:hidden"
         onKeyDown={handleKeyDown}
       >
         <div className="flex h-full min-h-0 flex-col">
