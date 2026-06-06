@@ -20,6 +20,10 @@ const CanvasTrails = lazy(() =>
   import("@/components/ui/canvas-trails").then(mod => ({ default: mod.CanvasTrails }))
 );
 
+const PipfolioBackground = lazy(() =>
+  import("@/components/ui/pipfolio-background").then(mod => ({ default: mod.PipfolioBackground }))
+);
+
 const circlesVariantMap: Record<string, CircleVariant> = {
   "circles-emerald": "primary",
   "circles-violet": "secondary",
