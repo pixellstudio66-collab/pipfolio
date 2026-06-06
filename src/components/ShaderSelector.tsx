@@ -11,6 +11,10 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useState, useEffect } from "react";
 
+const signatureThemes = [
+  { id: "pipfolio-neon", label: "💜 Pipfolio Neon (Signature)", icon: "💜" },
+];
+
 const shaders = [
   { id: "none", label: "🚫 No Effect", icon: "🚫" },
   { id: "dot-shader", label: "✨ Dot Shader (Interactive)", icon: "✨" },
