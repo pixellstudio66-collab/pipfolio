@@ -18,6 +18,7 @@ export const PerformanceShareDialog = ({ open, onOpenChange }: Props) => {
   const { user } = useAuth();
   const username = (user?.user_metadata as any)?.full_name || user?.email?.split("@")[0] || "Trader";
   const ref = useRef<HTMLDivElement>(null);
+  const exportRef = useRef<HTMLDivElement>(null);
   const fitRef = useRef<HTMLDivElement>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -64,8 +65,8 @@ export const PerformanceShareDialog = ({ open, onOpenChange }: Props) => {
     if (!open) return;
     setUrl(null);
     const id = requestAnimationFrame(() => requestAnimationFrame(async () => {
-      if (!ref.current) return;
-      try { setUrl(await generateTradeImage(ref.current)); }
+      if (!exportRef.current) return;
+      try { setUrl(await generateTradeImage(exportRef.current)); }
       catch { toast.error("Could not generate card"); }
     }));
     return () => cancelAnimationFrame(id);
@@ -107,14 +108,24 @@ export const PerformanceShareDialog = ({ open, onOpenChange }: Props) => {
           </Button>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-auto">
-          <div ref={fitRef} className="w-full flex justify-center">
-            <div style={{ width: CARD_WIDTH * scale, height: cardH || undefined }}>
-              <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: CARD_WIDTH }}>
-                <PerformanceCard ref={ref} data={data} />
+        <div className="flex-1 min-h-0 overflow-auto rounded-lg bg-background/40 p-2 sm:p-4">
+          <div className="w-full min-h-full flex justify-center">
+            {url ? (
+              <img src={url} alt="Exact downloadable performance card preview" className="block h-auto max-w-full object-contain" draggable={false} />
+            ) : (
+              <div ref={fitRef} className="w-full flex justify-center">
+                <div style={{ width: CARD_WIDTH * scale, height: cardH || undefined }}>
+                  <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: CARD_WIDTH }}>
+                    <PerformanceCard ref={ref} data={data} />
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
           </div>
+        </div>
+
+        <div aria-hidden className="pointer-events-none fixed left-[-12000px] top-0 z-[-1]" style={{ width: CARD_WIDTH }}>
+          <PerformanceCard ref={exportRef} data={data} />
         </div>
       </DialogContent>
     </Dialog>
