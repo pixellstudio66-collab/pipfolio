@@ -72,9 +72,9 @@ export function ThemeBackground() {
     if (saved) {
       setSelectedShader(saved);
     } else {
-      // Default theme
-      setSelectedShader("hero-liquid-glass-1");
-      localStorage.setItem("selected-shader", "hero-liquid-glass-1");
+      // Default theme — Pipfolio Neon
+      setSelectedShader("pipfolio-neon");
+      localStorage.setItem("selected-shader", "pipfolio-neon");
     }
     const savedParticles = localStorage.getItem("particles-enabled");
     if (savedParticles) {
