@@ -107,20 +107,24 @@ export function ThemeBackground() {
     const isCirclesShader = selectedShader && circlesVariantMap[selectedShader];
     const isSolidTheme = selectedShader && solidThemes[selectedShader];
     const isShader = selectedShader === "dot-shader" || selectedShader === "warp-shader" || selectedShader === "falling-pattern" || selectedShader?.startsWith("canvas-trails");
+    const isPipfolio = selectedShader === "pipfolio-neon";
     
     // Remove all theme classes first
-    document.documentElement.classList.remove("hero-theme", "shader-active");
+    document.documentElement.classList.remove("hero-theme", "shader-active", "pipfolio-theme");
     
-    if (isHeroTheme || isCirclesShader || isShader) {
+    if (isHeroTheme || isCirclesShader || isShader || isPipfolio) {
       // Apply glassmorphism for ALL shader types
       document.documentElement.classList.add("hero-theme");
       if (isShader) {
         document.documentElement.classList.add("shader-active");
       }
+      if (isPipfolio) {
+        document.documentElement.classList.add("pipfolio-theme");
+      }
     }
     
     return () => {
-      document.documentElement.classList.remove("hero-theme", "shader-active");
+      document.documentElement.classList.remove("hero-theme", "shader-active", "pipfolio-theme");
     };
   }, [selectedShader]);
 
