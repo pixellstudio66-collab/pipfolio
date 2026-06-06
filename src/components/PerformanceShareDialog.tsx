@@ -16,7 +16,9 @@ const CARD_WIDTH = 920;
 export const PerformanceShareDialog = ({ open, onOpenChange }: Props) => {
   const { trades } = useTrades();
   const { user } = useAuth();
-  const username = (user?.user_metadata as any)?.full_name || user?.email?.split("@")[0] || "Trader";
+  const metadata = user?.user_metadata as Record<string, unknown> | undefined;
+  const fullName = typeof metadata?.full_name === "string" ? metadata.full_name : null;
+  const username = fullName || user?.email?.split("@")[0] || "Trader";
   const ref = useRef<HTMLDivElement>(null);
   const exportRef = useRef<HTMLDivElement>(null);
   const fitRef = useRef<HTMLDivElement>(null);
