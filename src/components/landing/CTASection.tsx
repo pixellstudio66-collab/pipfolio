@@ -41,7 +41,7 @@ export const CTASection = () => {
               </h2>
 
               <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-                Join the elite traders who use Lucerra Lab to journal, analyze, and improve their trading performance. 
+                Join the elite traders who use Pipfolio to journal, analyze, and improve their trading performance. 
                 Your personal trading operating system awaits.
               </p>
 

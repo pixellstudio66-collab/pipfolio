@@ -200,7 +200,7 @@ const AIExpertPanelContent = () => {
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-normal text-muted-foreground">
                 <Sparkles className="h-4 w-4" />
-                Lucerra AI Command Center
+                Pipfolio AI Command Center
               </div>
               <h1 className="text-2xl sm:text-3xl font-semibold tracking-normal">AI Expert Panel</h1>
               <p className="text-sm text-muted-foreground max-w-2xl">Five separate expert windows. Pick one specialist, talk by text or voice, and keep every conversation isolated.</p>
@@ -263,7 +263,7 @@ const AIExpertPanelContent = () => {
                   ))}
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="sm" onClick={() => speak("This is a preview of the selected voice for the Lucerra AI Expert Panel.", lockedVoice)} className="gap-2 h-10">
+              <Button variant="outline" size="sm" onClick={() => speak("This is a preview of the selected voice for the Pipfolio AI Expert Panel.", lockedVoice)} className="gap-2 h-10">
                 <Volume2 className="h-4 w-4" />
                 Preview
               </Button>
