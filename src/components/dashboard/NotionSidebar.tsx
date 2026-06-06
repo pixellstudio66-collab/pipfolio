@@ -25,7 +25,7 @@ import {
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import lucerraLogo from "@/assets/lucerra-logo.png";
+import pipfolioLogo from "@/assets/pipfolio-logo.png";
 
 interface NavItem {
   icon: React.ReactNode;
@@ -79,7 +79,7 @@ export const NotionSidebar = () => {
                 className="flex items-center gap-3"
               >
                 <div className="relative">
-                  <img src={lucerraLogo} alt="Lucerra" className="w-9 h-9 rounded-lg shadow-md" />
+                  <img src={pipfolioLogo} alt="Pipfolio" className="w-9 h-9 rounded-lg shadow-md" />
                   <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-success rounded-full border-2 border-card" />
                 </div>
                 <div className="flex flex-col">
@@ -95,7 +95,7 @@ export const NotionSidebar = () => {
                 className="w-full flex justify-center"
               >
                 <div className="relative">
-                  <img src={lucerraLogo} alt="Lucerra" className="w-9 h-9 rounded-lg shadow-md" />
+                  <img src={pipfolioLogo} alt="Pipfolio" className="w-9 h-9 rounded-lg shadow-md" />
                   <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-success rounded-full border-2 border-card" />
                 </div>
               </motion.div>

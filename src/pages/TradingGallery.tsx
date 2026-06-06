@@ -119,7 +119,7 @@ const TradingGallery = () => {
                   <ArrowLeft className="w-5 h-5" />
                 </Button>
               </Link>
-              <h1 className="text-2xl font-bold">Trade Pro</h1>
+              <h1 className="text-2xl font-bold">Pipfolio</h1>
               <nav className="hidden md:flex gap-6">
                 <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link>
                 <Link to="/journal" className="text-muted-foreground hover:text-foreground transition-colors">Trades</Link>

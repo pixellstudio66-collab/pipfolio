@@ -20,6 +20,10 @@ const CanvasTrails = lazy(() =>
   import("@/components/ui/canvas-trails").then(mod => ({ default: mod.CanvasTrails }))
 );
 
+const PipfolioBackground = lazy(() =>
+  import("@/components/ui/pipfolio-background").then(mod => ({ default: mod.PipfolioBackground }))
+);
+
 const circlesVariantMap: Record<string, CircleVariant> = {
   "circles-emerald": "primary",
   "circles-violet": "secondary",
@@ -68,9 +72,9 @@ export function ThemeBackground() {
     if (saved) {
       setSelectedShader(saved);
     } else {
-      // Default theme
-      setSelectedShader("hero-liquid-glass-1");
-      localStorage.setItem("selected-shader", "hero-liquid-glass-1");
+      // Default theme — Pipfolio Neon
+      setSelectedShader("pipfolio-neon");
+      localStorage.setItem("selected-shader", "pipfolio-neon");
     }
     const savedParticles = localStorage.getItem("particles-enabled");
     if (savedParticles) {
@@ -103,20 +107,24 @@ export function ThemeBackground() {
     const isCirclesShader = selectedShader && circlesVariantMap[selectedShader];
     const isSolidTheme = selectedShader && solidThemes[selectedShader];
     const isShader = selectedShader === "dot-shader" || selectedShader === "warp-shader" || selectedShader === "falling-pattern" || selectedShader?.startsWith("canvas-trails");
+    const isPipfolio = selectedShader === "pipfolio-neon";
     
     // Remove all theme classes first
-    document.documentElement.classList.remove("hero-theme", "shader-active");
+    document.documentElement.classList.remove("hero-theme", "shader-active", "pipfolio-theme");
     
-    if (isHeroTheme || isCirclesShader || isShader) {
+    if (isHeroTheme || isCirclesShader || isShader || isPipfolio) {
       // Apply glassmorphism for ALL shader types
       document.documentElement.classList.add("hero-theme");
       if (isShader) {
         document.documentElement.classList.add("shader-active");
       }
+      if (isPipfolio) {
+        document.documentElement.classList.add("pipfolio-theme");
+      }
     }
     
     return () => {
-      document.documentElement.classList.remove("hero-theme", "shader-active");
+      document.documentElement.classList.remove("hero-theme", "shader-active", "pipfolio-theme");
     };
   }, [selectedShader]);
 
@@ -134,6 +142,15 @@ export function ThemeBackground() {
 
   if (isHeavyShader && disableHeavyEffects) {
     return <div className="fixed inset-0 -z-10 bg-background" />;
+  }
+
+  // Pipfolio Neon signature theme
+  if (selectedShader === "pipfolio-neon") {
+    return (
+      <Suspense fallback={<div className="fixed inset-0 -z-10 bg-background" />}>
+        <PipfolioBackground />
+      </Suspense>
+    );
   }
 
   // Shader backgrounds (always render on top if selected)

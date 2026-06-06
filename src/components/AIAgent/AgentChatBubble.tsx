@@ -196,7 +196,7 @@ export function AgentChatBubble() {
         const { data: { session } } = await supabase.auth.getSession();
         const token = session?.access_token;
         if (!token) {
-          updateAssistant("⚠️ Please sign in to use Lucerra AI.");
+          updateAssistant("⚠️ Please sign in to use Pipfolio AI.");
           setIsLoading(false);
           return;
         }
@@ -397,7 +397,7 @@ export function AgentChatBubble() {
                   <Bot className="h-4 w-4 text-foreground" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold">Lucerra AI</p>
+                  <p className="text-sm font-semibold">Pipfolio AI</p>
                   <p className="text-[10px] text-muted-foreground">
                     {isRecording ? (
                       <span className="text-destructive font-medium flex items-center gap-1">

@@ -17,7 +17,7 @@ import {
   X
 } from "lucide-react";
 import { useState } from "react";
-import lucerraLogo from "@/assets/lucerra-logo.png";
+import pipfolioLogo from "@/assets/pipfolio-logo.png";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
@@ -40,7 +40,7 @@ export const LandingNavbar = () => {
       {/* Desktop Sidebar Preview */}
       <div className="hidden lg:flex fixed left-0 top-0 bottom-0 w-16 bg-card/80 backdrop-blur-xl border-r border-border/50 flex-col items-center py-6 z-50 group hover:w-64 transition-all duration-300">
         <div className="mb-8">
-          <img src={lucerraLogo} alt="Lucerra" className="w-10 h-10 rounded-lg" />
+          <img src={pipfolioLogo} alt="Pipfolio" className="w-10 h-10 rounded-lg" />
         </div>
         
         <nav className="flex-1 w-full px-2 space-y-1 overflow-hidden">

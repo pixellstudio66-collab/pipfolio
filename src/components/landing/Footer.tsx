@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import lucerraLogo from "@/assets/lucerra-logo.png";
+import pipfolioLogo from "@/assets/pipfolio-logo.png";
 
 export const Footer = () => {
   return (
@@ -9,8 +9,8 @@ export const Footer = () => {
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <img src={lucerraLogo} alt="Lucerra Lab" className="w-10 h-10 rounded-lg" />
-              <span className="text-xl font-bold">Lucerra Lab</span>
+              <img src={pipfolioLogo} alt="Pipfolio" className="w-10 h-10 rounded-lg" />
+              <span className="text-xl font-bold">Pipfolio</span>
             </div>
             <p className="text-sm text-muted-foreground">
               Trade Like a System. Think Like a Pro.
@@ -50,7 +50,7 @@ export const Footer = () => {
         </div>
 
         <div className="mt-12 pt-8 border-t border-border/30 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-          <p>© 2024 Lucerra Lab. All rights reserved.</p>
+          <p>© 2024 Pipfolio. All rights reserved.</p>
           <p>Built for serious traders.</p>
         </div>
       </div>

@@ -11,6 +11,10 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useState, useEffect } from "react";
 
+const signatureThemes = [
+  { id: "pipfolio-neon", label: "💜 Pipfolio Neon (Signature)", icon: "💜" },
+];
+
 const shaders = [
   { id: "none", label: "🚫 No Effect", icon: "🚫" },
   { id: "dot-shader", label: "✨ Dot Shader (Interactive)", icon: "✨" },
@@ -94,7 +98,19 @@ export function ShaderSelector() {
           <span className="sr-only">Select background</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-56 max-h-[70vh] overflow-y-auto">
+        <DropdownMenuLabel>Signature Theme</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {signatureThemes.map((t) => (
+          <DropdownMenuItem
+            key={t.id}
+            onClick={() => handleShaderChange(t.id)}
+            className={selectedShader === t.id ? "bg-accent" : ""}
+          >
+            {t.label}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
         <DropdownMenuLabel>Shader Effects</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {shaders.map((shader) => (

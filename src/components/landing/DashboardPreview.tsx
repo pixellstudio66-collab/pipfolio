@@ -54,7 +54,7 @@ export const DashboardPreview = () => {
                 <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
                 <div className="w-3 h-3 rounded-full bg-green-500/80" />
               </div>
-              <span className="text-xs text-muted-foreground ml-2">Lucerra Lab — Dashboard</span>
+              <span className="text-xs text-muted-foreground ml-2">Pipfolio — Dashboard</span>
             </div>
 
             {/* KPI Cards Grid */}
