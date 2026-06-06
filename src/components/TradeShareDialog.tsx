@@ -50,7 +50,7 @@ export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Prop
         const url = await generateTradeImage(exportRef.current);
         if (cancelled) return;
         setImageUrl(url);
-        try { localStorage.setItem("lastTradeImage", url); } catch {}
+        try { localStorage.setItem("lastTradeImage", url); } catch { void 0; }
       } catch (e) {
         console.error("Card render failed", e);
         toast.error("Could not generate trade card");
