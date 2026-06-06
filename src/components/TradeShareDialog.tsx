@@ -17,6 +17,7 @@ const CARD_WIDTH = 1080;
 
 export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Props) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const exportRef = useRef<HTMLDivElement>(null);
   const fitRef = useRef<HTMLDivElement>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -44,9 +45,9 @@ export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Prop
     setImageUrl(null);
     let cancelled = false;
     const id = requestAnimationFrame(() => requestAnimationFrame(async () => {
-      if (!cardRef.current) return;
+      if (!exportRef.current) return;
       try {
-        const url = await generateTradeImage(cardRef.current);
+        const url = await generateTradeImage(exportRef.current);
         if (cancelled) return;
         setImageUrl(url);
         try { localStorage.setItem("lastTradeImage", url); } catch {}
@@ -97,19 +98,29 @@ export const TradeShareDialog = ({ open, onOpenChange, trade, onContinue }: Prop
           </Button>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-auto">
-          <div ref={fitRef} className="w-full flex justify-center">
-            {trade ? (
+        <div className="flex-1 min-h-0 overflow-auto rounded-lg bg-background/40 p-2 sm:p-4">
+          <div className="w-full min-h-full flex justify-center">
+            {imageUrl ? (
+              <img src={imageUrl} alt="Exact downloadable trade card preview" className="block h-auto max-w-full object-contain" draggable={false} />
+            ) : trade ? (
+              <div ref={fitRef} className="w-full flex justify-center">
               <div style={{ width: CARD_WIDTH * scale, height: cardH || undefined }}>
                 <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: CARD_WIDTH }}>
                   <TradeCard ref={cardRef} trade={trade} />
                 </div>
+              </div>
               </div>
             ) : (
               <div className="text-sm text-muted-foreground py-12">Generating preview…</div>
             )}
           </div>
         </div>
+
+        {trade && (
+          <div aria-hidden className="pointer-events-none fixed left-[-12000px] top-0 z-[-1]" style={{ width: CARD_WIDTH }}>
+            <TradeCard ref={exportRef} trade={trade} />
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );
