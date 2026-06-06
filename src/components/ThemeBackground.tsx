@@ -144,6 +144,15 @@ export function ThemeBackground() {
     return <div className="fixed inset-0 -z-10 bg-background" />;
   }
 
+  // Pipfolio Neon signature theme
+  if (selectedShader === "pipfolio-neon") {
+    return (
+      <Suspense fallback={<div className="fixed inset-0 -z-10 bg-background" />}>
+        <PipfolioBackground />
+      </Suspense>
+    );
+  }
+
   // Shader backgrounds (always render on top if selected)
   if (selectedShader === "dot-shader") {
     return (
