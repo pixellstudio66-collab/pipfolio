@@ -1,74 +1,10 @@
-import { useEffect, useRef } from "react";
-
 /**
  * Pipfolio Neon — signature theme background.
- * Deep luxury purple radial gradient + animated drifting glows + floating particles.
+ * Deep luxury purple radial gradient + soft drifting glows.
  * Premium fintech / Apple Vision Pro / Arc Browser aesthetic.
+ * Particles intentionally disabled per design — pure glass + glow only.
  */
 export function PipfolioBackground() {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let raf = 0;
-    let w = (canvas.width = window.innerWidth);
-    let h = (canvas.height = window.innerHeight);
-
-    const PARTICLE_COUNT = Math.min(
-      70,
-      Math.floor((w * h) / 28000)
-    );
-
-    type P = { x: number; y: number; vx: number; vy: number; r: number; a: number };
-    const particles: P[] = Array.from({ length: PARTICLE_COUNT }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.15,
-      vy: -0.05 - Math.random() * 0.12,
-      r: 0.6 + Math.random() * 1.6,
-      a: 0.25 + Math.random() * 0.5,
-    }));
-
-    const onResize = () => {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-    };
-    window.addEventListener("resize", onResize);
-
-    const tick = () => {
-      ctx.clearRect(0, 0, w, h);
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.y < -10) {
-          p.y = h + 10;
-          p.x = Math.random() * w;
-        }
-        if (p.x < -10) p.x = w + 10;
-        if (p.x > w + 10) p.x = -10;
-
-        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 6);
-        g.addColorStop(0, `rgba(216, 180, 254, ${p.a})`);
-        g.addColorStop(1, `rgba(168, 85, 247, 0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", onResize);
-    };
-  }, []);
-
   return (
     <div className="fixed inset-0 -z-10 overflow-hidden">
       {/* Layer 1: deep purple radial gradient */}
@@ -111,9 +47,7 @@ export function PipfolioBackground() {
           backgroundSize: "3px 3px",
         }}
       />
-      {/* Layer 5: animated particles */}
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-      {/* Layer 6: top vignette for content readability */}
+      {/* Layer 5: top vignette for content readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/30" />
     </div>
   );
