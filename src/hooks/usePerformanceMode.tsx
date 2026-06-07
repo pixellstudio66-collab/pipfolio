@@ -35,21 +35,20 @@ export function usePerformanceMode(): PerformanceProfile {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    // Detect low-end devices
+    // Detect low-end devices (be conservative — cheap laptops have 4 cores too)
     const nav = navigator as any;
     const cores = nav.hardwareConcurrency || 4;
     const memory = nav.deviceMemory || 4; // GB
-    const isLowEnd = cores <= 2 || memory <= 2;
+    const isLowEnd = cores <= 4 || memory <= 4;
 
+    // Disable heavy effects on: reduced motion, ANY mobile, OR any low-end device
     const disableHeavyEffects =
-      prefersReducedMotion || (isMobile && isLowEnd);
+      prefersReducedMotion || isMobile || isLowEnd;
 
     let particleMultiplier = 1;
     if (prefersReducedMotion) particleMultiplier = 0;
-    else if (isMobile && isLowEnd) particleMultiplier = 0;
-    else if (isMobile) particleMultiplier = 0.3;
-    else if (isTablet) particleMultiplier = 0.5;
-    else if (isLowEnd) particleMultiplier = 0.4;
+    else if (isMobile) particleMultiplier = 0;
+    else if (isTablet || isLowEnd) particleMultiplier = 0.25;
 
     return {
       isMobile,

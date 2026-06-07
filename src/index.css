@@ -1037,23 +1037,77 @@ body {
   }
 }
 
-/* GPU-accelerate fixed backgrounds */
-.fixed {
-  will-change: auto;
+/* GPU-accelerate ONLY explicit background layers (avoid promoting every .fixed element to a layer — that hurts perf). */
+.bg-layer-promote {
   transform: translateZ(0);
   backface-visibility: hidden;
 }
 
-/* Mobile-first touch optimizations */
-@media (max-width: 767px) {
-  /* Disable blur-heavy effects on mobile for performance */
-  .backdrop-blur-xl {
+/* ============================================ */
+/* GLOBAL PERFORMANCE LIMITER                   */
+/* Cap every backdrop-filter so heavy blurs     */
+/* never destroy framerate, even on M-series.   */
+/* ============================================ */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  * {
+    /* clamp via a CSS var so we can tune per-device */
+    --glass-blur: 14px;
+  }
+}
+
+/* Tablet & below — neutralize expensive effects */
+@media (max-width: 1023px) {
+  :root { --glass-blur: 8px; }
+  .backdrop-blur-xl,
+  .backdrop-blur-2xl,
+  .backdrop-blur-3xl {
     backdrop-filter: blur(8px) !important;
     -webkit-backdrop-filter: blur(8px) !important;
   }
-  .blur-3xl {
-    filter: blur(32px) !important;
+  .blur-3xl { filter: blur(28px) !important; }
+  .blur-2xl { filter: blur(18px) !important; }
+  /* Stop drifting background animations on tablet/mobile */
+  .pipfolio-drift-a,
+  .pipfolio-drift-b { animation: none !important; }
+}
+
+/* Phones — drop blurs to nearly nothing for fluid 60fps */
+@media (max-width: 640px) {
+  :root { --glass-blur: 4px; }
+  *[style*="backdrop-filter"] {
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
   }
+  .backdrop-blur,
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-lg,
+  .backdrop-blur-xl,
+  .backdrop-blur-2xl,
+  .backdrop-blur-3xl {
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+  }
+  .blur-3xl, .blur-2xl, .blur-xl { filter: blur(16px) !important; }
+}
+
+/* ============================================ */
+/* MOBILE / TABLET TEXT SAFETY                  */
+/* Prevent any text from overflowing or         */
+/* breaking the layout on small viewports.      */
+/* ============================================ */
+@media (max-width: 1023px) {
+  html, body { overflow-x: hidden; }
+  h1, h2, h3, h4, h5, h6, p, span, a, button, div {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  /* Cap obscenely large display headings */
+  .text-7xl, .text-8xl, .text-9xl { font-size: clamp(2.25rem, 8vw, 3.75rem) !important; line-height: 1.05 !important; }
+  .text-5xl, .text-6xl { font-size: clamp(1.875rem, 6.5vw, 3rem) !important; line-height: 1.1 !important; }
+  /* Tables become scrollable instead of breaking */
+  table { display: block; overflow-x: auto; }
 }
 
 /* ============================================ */
@@ -1067,10 +1121,14 @@ body {
   0%, 100% { transform: translate(0, 0) scale(1); }
   50% { transform: translate(-6vw, -6vh) scale(1.2); }
 }
-.pipfolio-drift-a { animation: pipfolio-drift-a 18s ease-in-out infinite; }
-.pipfolio-drift-b { animation: pipfolio-drift-b 22s ease-in-out infinite; }
+.pipfolio-drift-a { animation: pipfolio-drift-a 26s ease-in-out infinite; }
+.pipfolio-drift-b { animation: pipfolio-drift-b 32s ease-in-out infinite; }
 
-/* Pipfolio theme glassmorphism enhancements */
+@media (prefers-reduced-motion: reduce) {
+  .pipfolio-drift-a, .pipfolio-drift-b { animation: none !important; }
+}
+
+/* Pipfolio theme glassmorphism — capped blur for performance */
 html.pipfolio-theme {
   --background: 260 70% 4%;
   --foreground: 0 0% 100%;
@@ -1085,11 +1143,35 @@ html.pipfolio-theme {
 }
 html.pipfolio-theme .glass-card,
 html.pipfolio-theme [class*="bg-card"] {
-  background: rgba(20, 12, 45, 0.65) !important;
-  backdrop-filter: blur(32px) saturate(140%);
-  -webkit-backdrop-filter: blur(32px) saturate(140%);
+  background: rgba(20, 12, 45, 0.7) !important;
+  backdrop-filter: blur(var(--glass-blur, 14px)) saturate(130%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 14px)) saturate(130%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
-    0 10px 40px rgba(0, 0, 0, 0.35),
-    0 0 30px rgba(168, 85, 247, 0.15);
+    0 10px 28px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(168, 85, 247, 0.12);
 }
+
+/* ============================================ */
+/* GLOBAL BLUR CEILINGS                         */
+/* Bring all in-file backdrop blurs down to the */
+/* perf-safe ceiling without rewriting them.    */
+/* ============================================ */
+.hero-theme .notion-card,
+.hero-theme .notion-card-elevated,
+.hero-theme .notion-kpi,
+.hero-theme [role="dialog"] > div,
+.shader-active .bg-card,
+.shader-active [class*="bg-card"],
+.shader-active .card,
+.shader-active .notion-sidebar,
+.shader-active .notion-kpi,
+.shader-active header,
+.shader-active .sticky,
+.hero-theme header,
+.hero-theme [class*="sticky"][class*="top-0"],
+.hero-theme .notion-sidebar {
+  backdrop-filter: blur(var(--glass-blur, 14px)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 14px)) saturate(140%) !important;
+}
+
