@@ -33,6 +33,7 @@ import TradeImporter from "./pages/TradeImporter";
 import StatsCenter from "./pages/StatsCenter";
 import AIExpertPanel from "./pages/AIExpertPanel";
 import StrategyLibrary from "./pages/StrategyLibrary";
+import TradeDetail from "./pages/TradeDetail";
 
 const queryClient = new QueryClient();
 
