@@ -88,7 +88,6 @@ const TradePath = ({ direction }: { direction: string }) => {
     : [
         [10, 74], [76, 48], [136, 59], [198, 35], [260, 47], [322, 27], [388, 35], [454, 18], [520, 26], [590, 8],
       ];
-  const candleYs = points.map((p) => p[1]);
   const path = points.map(([x, y], i) => `${i === 0 ? "M" : "C"} ${i === 0 ? `${x} ${y}` : `${x - 28} ${y + (isSell ? -12 : 12)}, ${x - 12} ${y + (isSell ? 12 : -12)}, ${x} ${y}`}`).join(" ");
   return (
     <svg viewBox="0 0 600 110" preserveAspectRatio="none" style={{ position: "absolute", left: 40, right: 40, bottom: 220, width: "calc(100% - 80px)", height: 110, opacity: 0.22, pointerEvents: "none", zIndex: 0 }}>
