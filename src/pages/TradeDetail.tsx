@@ -161,19 +161,10 @@ const TradeDetail = () => {
             <Download className="w-4 h-4 mr-2" /> Export
           </Button>
         </div>
-        <div className="w-full overflow-auto rounded-lg">
-          <div className="origin-top-left mx-auto" style={{ width: "100%", maxWidth: 1080 }}>
-            <div
-              style={{
-                width: 1080,
-                transform: `scale(min(1, 100%))`,
-                transformOrigin: "top left",
-              }}
-              className="[&>*]:max-w-full"
-            >
-              <div className="scale-[0.55] sm:scale-[0.75] lg:scale-100 origin-top-left">
-                <TradeCard trade={cardData} />
-              </div>
+        <div className="w-full overflow-x-auto rounded-lg">
+          <div className="mx-auto" style={{ width: 1080, maxWidth: "100%" }}>
+            <div className="origin-top-left scale-[0.32] sm:scale-[0.55] md:scale-[0.75] lg:scale-100" style={{ width: 1080 }}>
+              <TradeCard trade={cardData} />
             </div>
           </div>
         </div>
