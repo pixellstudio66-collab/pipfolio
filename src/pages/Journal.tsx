@@ -254,6 +254,11 @@ const Journal = () => {
                           </td>
                           <td className="p-3">
                             <div className="flex gap-2 justify-center">
+                              <Link to={`/journal/${trade.id}`}>
+                                <Button variant="ghost" size="sm" title="Certificate / Details">
+                                  <ImageIcon className="w-4 h-4" />
+                                </Button>
+                              </Link>
                               <Link to={`/journal/edit/${trade.id}`}>
                                 <Button variant="ghost" size="sm">
                                   <Pencil className="w-4 h-4" />
