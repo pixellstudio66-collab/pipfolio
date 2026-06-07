@@ -91,7 +91,7 @@ const TradePath = ({ direction }: { direction: string }) => {
   const candleYs = points.map((p) => p[1]);
   const path = points.map(([x, y], i) => `${i === 0 ? "M" : "C"} ${i === 0 ? `${x} ${y}` : `${x - 28} ${y + (isSell ? -12 : 12)}, ${x - 12} ${y + (isSell ? 12 : -12)}, ${x} ${y}`}`).join(" ");
   return (
-    <svg viewBox="0 0 600 110" preserveAspectRatio="none" style={{ position: "absolute", left: -14, right: -14, top: 210, width: "calc(100% + 28px)", height: 210, opacity: 0.72, pointerEvents: "none" }}>
+    <svg viewBox="0 0 600 110" preserveAspectRatio="none" style={{ position: "absolute", left: 40, right: 40, bottom: 220, width: "calc(100% - 80px)", height: 110, opacity: 0.22, pointerEvents: "none", zIndex: 0 }}>
       <defs>
         <linearGradient id="tradePathStroke" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#a855f7" stopOpacity="0.12" />
@@ -103,22 +103,7 @@ const TradePath = ({ direction }: { direction: string }) => {
           <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
       </defs>
-      <path d={path} fill="none" stroke="url(#tradePathStroke)" strokeWidth="2.2" filter="url(#pathGlow)" />
-      {points.map(([x, y], i) => {
-        const pullback = i % 2 === 0;
-        const bodyH = 11 + (i % 3) * 4;
-        const cy = y + (pullback ? 8 : -4);
-        return (
-          <g key={i} opacity={i < 2 || i > points.length - 3 ? 0.5 : 0.95}>
-            <line x1={x} x2={x} y1={cy - bodyH - 11} y2={cy + bodyH + 11} stroke="#c026d3" strokeWidth="1.1" />
-            <rect x={x - 4.5} y={cy - bodyH / 2} width="9" height={bodyH} rx="1.5" fill={pullback ? "rgba(88,28,135,0.75)" : "rgba(168,85,247,0.92)"} stroke="#d946ef" strokeWidth="0.9" />
-          </g>
-        );
-      })}
-      <circle cx={points[1][0]} cy={candleYs[1]} r="5" fill="#f0abfc" filter="url(#pathGlow)" />
-      <circle cx={points[points.length - 2][0]} cy={candleYs[candleYs.length - 2]} r="5" fill="#f0abfc" filter="url(#pathGlow)" />
-      <text x={points[1][0] + 10} y={candleYs[1] - 8} fill="#e9d5ff" fontSize="11" opacity="0.74">ENTRY</text>
-      <text x={points[points.length - 2][0] - 44} y={candleYs[candleYs.length - 2] - 10} fill="#e9d5ff" fontSize="11" opacity="0.74">EXIT</text>
+      <path d={path} fill="none" stroke="url(#tradePathStroke)" strokeWidth="2.4" filter="url(#pathGlow)" />
     </svg>
   );
 };
