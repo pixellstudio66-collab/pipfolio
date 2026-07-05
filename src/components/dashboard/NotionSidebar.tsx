@@ -64,8 +64,9 @@ const SECTIONS: NavSection[] = [
   {
     title: "Intelligence",
     items: [
-      { icon: <Rocket className="w-4 h-4" />, label: "AI Coach", href: "/ai-panel", badge: "NEW" },
-      { icon: <Brain className="w-4 h-4" />, label: "Market Insights", href: "/ai-insights", badge: "AI" },
+      { icon: <Rocket className="w-4 h-4" />, label: "AI Coach", href: "/ai-coach", badge: "NEW" },
+      { icon: <Brain className="w-4 h-4" />, label: "AI Expert Panel", href: "/ai-panel", badge: "AI" },
+      { icon: <Sparkles className="w-4 h-4" />, label: "Market Insights", href: "/ai-insights" },
       { icon: <Activity className="w-4 h-4" />, label: "Market Screener", href: "/screener", badge: "LIVE" },
       { icon: <CandlestickChart className="w-4 h-4" />, label: "Live Charts", href: "/charts" },
     ],
@@ -90,7 +91,8 @@ const SECTIONS: NavSection[] = [
   {
     title: "Risk & Settings",
     items: [
-      { icon: <ShieldAlert className="w-4 h-4" />, label: "Risk Command", href: "/risk" },
+      { icon: <ShieldAlert className="w-4 h-4" />, label: "Risk Command", href: "/risk-command", badge: "NEW" },
+      { icon: <ShieldCheck className="w-4 h-4" />, label: "Risk Settings", href: "/risk" },
       { icon: <Settings className="w-4 h-4" />, label: "Themes & Settings", href: "/themes" },
     ],
   },
