@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Share2, Download } from "lucide-react";
+import { ArrowLeft, Pencil, Share2, Download, Film } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useTrades } from "@/hooks/useTrades";
@@ -105,6 +105,11 @@ const TradeDetail = () => {
           </div>
         </div>
         <div className="flex gap-2">
+          <Link to={`/replay/${trade.id}`}>
+            <Button variant="outline" size="sm" className="border-[#A855F7]/40 text-[#C4B5FD] hover:bg-[#A855F7]/10">
+              <Film className="w-4 h-4 mr-2" /> Replay
+            </Button>
+          </Link>
           <Link to={`/journal/edit/${trade.id}`}>
             <Button variant="outline" size="sm">
               <Pencil className="w-4 h-4 mr-2" /> Edit

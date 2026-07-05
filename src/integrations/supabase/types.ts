@@ -452,6 +452,63 @@ export type Database = {
         }
         Relationships: []
       }
+      prop_firm_challenges: {
+        Row: {
+          account_size: number
+          created_at: string
+          current_balance: number
+          end_date: string | null
+          firm: string | null
+          id: string
+          max_daily_dd_pct: number
+          max_total_dd_pct: number
+          name: string
+          notes: string | null
+          phase: string
+          profit_target_pct: number
+          start_date: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_size?: number
+          created_at?: string
+          current_balance?: number
+          end_date?: string | null
+          firm?: string | null
+          id?: string
+          max_daily_dd_pct?: number
+          max_total_dd_pct?: number
+          name: string
+          notes?: string | null
+          phase?: string
+          profit_target_pct?: number
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_size?: number
+          created_at?: string
+          current_balance?: number
+          end_date?: string | null
+          firm?: string | null
+          id?: string
+          max_daily_dd_pct?: number
+          max_total_dd_pct?: number
+          name?: string
+          notes?: string | null
+          phase?: string
+          profit_target_pct?: number
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       risk_settings: {
         Row: {
           account_balance: number
@@ -581,6 +638,47 @@ export type Database = {
             columns: ["parent_folder_id"]
             isOneToOne: false
             referencedRelation: "strategy_folders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trade_annotations: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          note: string | null
+          timestamp_ms: number
+          trade_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          timestamp_ms?: number
+          trade_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          timestamp_ms?: number
+          trade_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_annotations_trade_id_fkey"
+            columns: ["trade_id"]
+            isOneToOne: false
+            referencedRelation: "trades"
             referencedColumns: ["id"]
           },
         ]
