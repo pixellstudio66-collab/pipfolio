@@ -21,8 +21,9 @@ import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 const DashboardContent = () => {
   const { trades, isLoading } = useTrades();
   const { settings } = useRiskSettings();
-  const { isCollapsed } = useSidebarState();
-  const sidebarWidth = isCollapsed ? "64px" : "260px";
+  const { isCollapsed, isMobile } = useSidebarState();
+  const sidebarWidth = isMobile ? "0px" : isCollapsed ? "64px" : "260px";
+
 
   if (isLoading) {
     return (
