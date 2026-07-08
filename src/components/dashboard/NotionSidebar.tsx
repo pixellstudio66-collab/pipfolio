@@ -99,22 +99,43 @@ const SECTIONS: NavSection[] = [
 ];
 
 export const NotionSidebar = () => {
-  const { isCollapsed, toggle } = useSidebarState();
+  const { isCollapsed, toggle, isMobile, mobileOpen, setMobileOpen } = useSidebarState();
   const location = useLocation();
   const { signOut } = useAuth();
 
+  // On mobile: labels always shown when drawer is open (never icon-only)
+  const collapsed = isMobile ? false : isCollapsed;
+  const width = isMobile ? 280 : collapsed ? 64 : 260;
+
   return (
-    <motion.aside
-      initial={false}
-      animate={{ width: isCollapsed ? 64 : 260 }}
-      transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-      className="fixed left-0 top-0 h-screen z-50 flex flex-col notion-sidebar max-w-[64px] md:max-w-none"
-    >
+    <>
+      {/* Mobile backdrop */}
+      <AnimatePresence>
+        {isMobile && mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          />
+        )}
+      </AnimatePresence>
+
+      <motion.aside
+        initial={false}
+        animate={{
+          width,
+          x: isMobile && !mobileOpen ? -width - 20 : 0,
+        }}
+        transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+        className="fixed left-0 top-0 h-screen z-50 flex flex-col notion-sidebar"
+      >
       {/* Brand */}
       <div className="p-4 border-b border-white/5">
         <div className="flex items-center justify-between h-10">
           <AnimatePresence mode="wait">
-            {!isCollapsed ? (
+            {!collapsed ? (
               <motion.div
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -149,19 +170,19 @@ export const NotionSidebar = () => {
       <nav className="flex-1 py-2 px-2 overflow-y-auto obsidian-scroll">
         {SECTIONS.map((section, sIdx) => (
           <div key={section.title} className="mb-1">
-            {!isCollapsed && (
+            {!collapsed && (
               <div className="obsidian-section-label">{section.title}</div>
             )}
-            {isCollapsed && sIdx > 0 && (
+            {collapsed && sIdx > 0 && (
               <div className="mx-2 my-2 h-px bg-white/5" />
             )}
             <div className="space-y-0.5">
               {section.items.map((item) => {
                 const isActive = location.pathname === item.href;
                 return (
-                  <Link key={item.href} to={item.href}>
+                  <Link key={item.href} to={item.href} onClick={() => isMobile && setMobileOpen(false)}>
                     <motion.div
-                      whileHover={{ x: isCollapsed ? 0 : 2 }}
+                      whileHover={{ x: collapsed ? 0 : 2 }}
                       transition={{ duration: 0.15 }}
                       className={`relative flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer group transition-colors duration-200 ${
                         isActive
@@ -196,13 +217,13 @@ export const NotionSidebar = () => {
                         {item.icon}
                       </span>
                       <AnimatePresence mode="wait">
-                        {!isCollapsed && (
+                        {!collapsed && (
                           <motion.div
                             initial={{ opacity: 0, width: 0 }}
                             animate={{ opacity: 1, width: "auto" }}
                             exit={{ opacity: 0, width: 0 }}
                             transition={{ duration: 0.15 }}
-                            className="hidden md:flex items-center justify-between flex-1 overflow-hidden"
+                            className="flex items-center justify-between flex-1 overflow-hidden"
                           >
                             <span className="text-[13px] font-medium whitespace-nowrap">
                               {item.label}
@@ -245,12 +266,12 @@ export const NotionSidebar = () => {
           size="sm"
           onClick={() => signOut()}
           className={`w-full justify-start gap-3 text-muted-foreground hover:text-[#FF4D6D] hover:bg-[#FF4D6D]/10 rounded-lg h-10 ${
-            isCollapsed ? "px-0 justify-center" : "px-3"
+            collapsed ? "px-0 justify-center" : "px-3"
           }`}
         >
           <LogOut className="w-4 h-4 flex-shrink-0" />
           <AnimatePresence mode="wait">
-            {!isCollapsed && (
+            {!collapsed && (
               <motion.span
                 initial={{ opacity: 0, width: 0 }}
                 animate={{ opacity: 1, width: "auto" }}
@@ -264,20 +285,23 @@ export const NotionSidebar = () => {
         </Button>
       </div>
 
-      {/* Collapse Toggle */}
-      <Button
-        variant="outline"
-        size="icon"
-        onClick={toggle}
-        className="absolute -right-3 top-20 h-6 w-6 rounded-full border border-white/10 bg-[#111827] shadow-lg hover:bg-[#1a1f36] transition-all duration-200"
-      >
-        <motion.div
-          animate={{ rotate: isCollapsed ? 0 : 180 }}
-          transition={{ duration: 0.2 }}
+      {/* Collapse Toggle (desktop only) */}
+      {!isMobile && (
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={toggle}
+          className="absolute -right-3 top-20 h-6 w-6 rounded-full border border-white/10 bg-[#111827] shadow-lg hover:bg-[#1a1f36] transition-all duration-200"
         >
-          <ChevronRight className="w-3 h-3 text-[#C4B5FD]" />
-        </motion.div>
-      </Button>
-    </motion.aside>
+          <motion.div
+            animate={{ rotate: isCollapsed ? 0 : 180 }}
+            transition={{ duration: 0.2 }}
+          >
+            <ChevronRight className="w-3 h-3 text-[#C4B5FD]" />
+          </motion.div>
+        </Button>
+      )}
+      </motion.aside>
+    </>
   );
 };

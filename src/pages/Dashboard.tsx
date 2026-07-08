@@ -21,8 +21,9 @@ import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 const DashboardContent = () => {
   const { trades, isLoading } = useTrades();
   const { settings } = useRiskSettings();
-  const { isCollapsed } = useSidebarState();
-  const sidebarWidth = isCollapsed ? "64px" : "260px";
+  const { isCollapsed, isMobile } = useSidebarState();
+  const sidebarWidth = isMobile ? "0px" : isCollapsed ? "64px" : "260px";
+
 
   if (isLoading) {
     return (
@@ -57,7 +58,7 @@ const DashboardContent = () => {
       <NotionSidebar />
       <main style={{ marginLeft: sidebarWidth }} className="transition-all duration-300">
         <DashboardHeader />
-        <div className="p-6 max-w-7xl mx-auto space-y-6">
+        <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
           {/* ============ OLD DASHBOARD ============ */}
           <KPIBlock
             monthPnL={monthPnL}
