@@ -1,14 +1,16 @@
 import { format } from "date-fns";
-import { TrendingUp, Bell, Settings, Zap, Target, Command } from "lucide-react";
+import { TrendingUp, Bell, Settings, Zap, Command, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
+import { useSidebarState } from "@/hooks/useSidebarState";
 
 import { Link } from "react-router-dom";
 
 export const DashboardHeader = () => {
   const currentDate = format(new Date(), "EEEE, MMMM d");
-  
+  const { toggleMobile, isMobile } = useSidebarState();
+
   // Trigger command palette
   const openCommandPalette = () => {
     const event = new KeyboardEvent('keydown', {
@@ -18,23 +20,35 @@ export const DashboardHeader = () => {
     });
     document.dispatchEvent(event);
   };
-  
+
   return (
     <div className="sticky top-0 z-40 border-b border-border/30 bg-background/80 backdrop-blur-xl">
-      <div className="px-6 py-4">
-        <div className="flex items-center justify-between gap-4">
+      <div className="px-4 sm:px-6 py-3 sm:py-4">
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Title & Branding */}
-          <div className="flex items-center gap-4 flex-shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-gradient-to-br from-primary/20 to-primary/5 rounded-xl border border-primary/20">
-                <TrendingUp className="w-5 h-5 text-primary" />
+          <div className="flex items-center gap-2 sm:gap-4 flex-shrink min-w-0">
+            {isMobile && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleMobile}
+                className="flex-shrink-0 hover:bg-muted/50"
+                aria-label="Open menu"
+              >
+                <Menu className="w-5 h-5" />
+              </Button>
+            )}
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="p-2 sm:p-2.5 bg-gradient-to-br from-primary/20 to-primary/5 rounded-xl border border-primary/20 flex-shrink-0">
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               </div>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight">Trading Lab OS</h1>
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-xl font-bold tracking-tight truncate">Trading Lab OS</h1>
                 <p className="text-xs text-muted-foreground/80 hidden sm:block">Trade Like a System. Think Like a Pro.</p>
               </div>
             </div>
           </div>
+
           
           
           {/* Right: Context Pills & Actions */}
