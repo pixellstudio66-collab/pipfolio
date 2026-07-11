@@ -39,12 +39,13 @@ export const DashboardHeader = () => {
               </Button>
             )}
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              <div className="p-2 sm:p-2.5 bg-gradient-to-br from-primary/20 to-primary/5 rounded-xl border border-primary/20 flex-shrink-0">
-                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+              <div className="p-2 sm:p-2.5 rounded-xl border flex-shrink-0"
+                style={{ background: "linear-gradient(135deg, rgba(139,92,246,0.25), rgba(109,40,255,0.08))", borderColor: "rgba(139,92,246,0.28)" }}>
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-[#A78BFA]" />
               </div>
               <div className="min-w-0">
-                <h1 className="text-base sm:text-xl font-bold tracking-tight truncate">Trading Lab OS</h1>
-                <p className="text-xs text-muted-foreground/80 hidden sm:block">Trade Like a System. Think Like a Pro.</p>
+                <h1 className="text-base sm:text-xl font-bold tracking-tight truncate pf-gradient-text">Pipfolio</h1>
+                <p className="text-xs text-white/50 hidden sm:block">Trade Like a System. Think Like a Pro.</p>
               </div>
             </div>
           </div>

@@ -15,15 +15,24 @@ import { MindsetRulesBlock } from "@/components/dashboard/MindsetRulesBlock";
 import { CommandKPIGrid } from "@/components/dashboard/CommandKPIGrid";
 import { InteractiveEquityCurve } from "@/components/dashboard/InteractiveEquityCurve";
 import { HeatmapSuite } from "@/components/dashboard/HeatmapSuite";
+import { PipfolioHeroKPIs } from "@/components/dashboard/PipfolioHeroKPIs";
+import { TradeScoreRadar } from "@/components/dashboard/TradeScoreRadar";
+import { TradingActivityHeatmap } from "@/components/dashboard/TradingActivityHeatmap";
+import { PipfolioKPIStrip } from "@/components/dashboard/PipfolioKPIStrip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
+import { useAuth } from "@/hooks/useAuth";
+import { motion } from "framer-motion";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 
 const DashboardContent = () => {
   const { trades, isLoading } = useTrades();
   const { settings } = useRiskSettings();
+  const { user } = useAuth();
   const { isCollapsed, isMobile } = useSidebarState();
   const sidebarWidth = isMobile ? "0px" : isCollapsed ? "64px" : "260px";
-
+  const [showLegacy, setShowLegacy] = useState(false);
 
   if (isLoading) {
     return (
@@ -53,42 +62,86 @@ const DashboardContent = () => {
   });
   const monthPnL = monthTrades.reduce((s, t) => s + calculateTradeMetrics(t).pnlNet, 0);
 
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const displayName = (user?.user_metadata?.full_name as string) || (user?.email?.split("@")[0]) || "Trader";
+
   return (
     <div className="min-h-screen bg-background">
       <NotionSidebar />
       <main style={{ marginLeft: sidebarWidth }} className="transition-all duration-300">
         <DashboardHeader />
         <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
-          {/* ============ OLD DASHBOARD ============ */}
-          <KPIBlock
-            monthPnL={monthPnL}
-            winRate={metrics.winRate}
-            disciplineScore={10}
-            maxDrawdown={metrics.maxDrawdownPercent}
-          />
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <TodayFocusBlock />
-            <QuickActionsBlock />
-            <MindsetRulesBlock />
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <DailyJournalSection />
-            <TradesSection />
-          </div>
-          <TradingCalendarSection />
-          <AnalyticsSection />
+          {/* Greeting */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="flex items-start justify-between flex-wrap gap-4"
+          >
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                <span className="text-white/95">{greeting}, </span>
+                <span className="pf-gradient-text">{displayName}</span>
+              </h1>
+              <p className="text-sm text-white/55 mt-1">Here's your trading performance overview</p>
+            </div>
+          </motion.div>
 
-          {/* ============ NEW COMMAND DASHBOARD ============ */}
-          <div className="pt-8 mt-8 border-t border-white/10">
-            <div className="mb-4">
-              <h2 className="text-2xl font-bold obsidian-gradient-text">Command Center</h2>
-              <p className="text-sm text-muted-foreground mt-1">Institutional-grade performance metrics</p>
-            </div>
-            <div className="space-y-6">
-              <CommandKPIGrid metrics={metrics} />
-              <InteractiveEquityCurve trades={trades} startingBalance={startingBalance} />
-              <HeatmapSuite trades={trades} />
-            </div>
+          {/* Hero KPIs */}
+          <PipfolioHeroKPIs metrics={metrics} trades={trades} startingBalance={startingBalance} />
+
+          {/* Trade Score + Activity */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <TradeScoreRadar metrics={metrics} />
+            <TradingActivityHeatmap trades={trades} />
+          </div>
+
+          {/* KPI strip */}
+          <PipfolioKPIStrip metrics={metrics} />
+
+          {/* Equity Curve */}
+          <InteractiveEquityCurve trades={trades} startingBalance={startingBalance} />
+
+          {/* Command KPI Grid + heatmaps */}
+          <CommandKPIGrid metrics={metrics} />
+          <HeatmapSuite trades={trades} />
+
+          {/* Legacy toggle */}
+          <div className="pt-6 mt-6 border-t border-white/5">
+            <button
+              onClick={() => setShowLegacy(v => !v)}
+              className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40 hover:text-white/70 transition-colors"
+            >
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showLegacy ? "rotate-180" : ""}`} />
+              {showLegacy ? "Hide" : "Show"} Legacy Dashboard
+            </button>
+            {showLegacy && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className="mt-6 space-y-6"
+              >
+                <KPIBlock
+                  monthPnL={monthPnL}
+                  winRate={metrics.winRate}
+                  disciplineScore={10}
+                  maxDrawdown={metrics.maxDrawdownPercent}
+                />
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  <TodayFocusBlock />
+                  <QuickActionsBlock />
+                  <MindsetRulesBlock />
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <DailyJournalSection />
+                  <TradesSection />
+                </div>
+                <TradingCalendarSection />
+                <AnalyticsSection />
+              </motion.div>
+            )}
           </div>
         </div>
       </main>
@@ -96,12 +149,10 @@ const DashboardContent = () => {
   );
 };
 
-const Dashboard = () => {
-  return (
-    <SidebarStateProvider>
-      <DashboardContent />
-    </SidebarStateProvider>
-  );
-};
+const Dashboard = () => (
+  <SidebarStateProvider>
+    <DashboardContent />
+  </SidebarStateProvider>
+);
 
 export default Dashboard;

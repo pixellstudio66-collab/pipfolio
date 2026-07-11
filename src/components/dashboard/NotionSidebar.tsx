@@ -14,9 +14,7 @@ import {
   Activity,
   CandlestickChart,
   FlaskConical,
-  Library,
   History,
-  ShieldCheck,
   BookOpen,
   Target,
   Rocket,
@@ -24,6 +22,8 @@ import {
   Settings,
   ChevronRight,
   LogOut,
+  Trophy,
+  Link2,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -44,56 +44,49 @@ type NavSection = {
 
 const SECTIONS: NavSection[] = [
   {
-    title: "Performance",
+    title: "Overview",
     items: [
-      { icon: <LayoutDashboard className="w-4 h-4" />, label: "Command Center", href: "/dashboard" },
-      { icon: <LineChart className="w-4 h-4" />, label: "Analytics Engine", href: "/analytics" },
-      { icon: <PieChart className="w-4 h-4" />, label: "Stats Center", href: "/stats", badge: "AI" },
-      { icon: <Calendar className="w-4 h-4" />, label: "Trading Calendar", href: "/calendar" },
+      { icon: <LayoutDashboard className="w-4 h-4" />, label: "Dashboard", href: "/dashboard" },
+    ],
+  },
+  {
+    title: "Analytics",
+    items: [
+      { icon: <LineChart className="w-4 h-4" />, label: "Performance", href: "/analytics" },
+      { icon: <PieChart className="w-4 h-4" />, label: "Stats Center", href: "/stats" },
+      { icon: <FileUp className="w-4 h-4" />, label: "Advanced Reports", href: "/import" },
+      { icon: <Calendar className="w-4 h-4" />, label: "Day View", href: "/calendar" },
     ],
   },
   {
     title: "Execution",
     items: [
-      { icon: <Database className="w-4 h-4" />, label: "Trade Journal", href: "/journal" },
-      { icon: <PlusSquare className="w-4 h-4" />, label: "Log Trade", href: "/journal/new" },
-      { icon: <FileUp className="w-4 h-4" />, label: "Trade Importer", href: "/import" },
-      { icon: <Camera className="w-4 h-4" />, label: "Screenshot Vault", href: "/gallery" },
+      { icon: <FlaskConical className="w-4 h-4" />, label: "Strategies", href: "/strategy-vault" },
+      { icon: <History className="w-4 h-4" />, label: "Trade Replay", href: "/backtesting" },
+      { icon: <CandlestickChart className="w-4 h-4" />, label: "Web Terminal", href: "/charts", badge: "LIVE" },
+      { icon: <Database className="w-4 h-4" />, label: "Trades", href: "/journal" },
+      { icon: <BookOpen className="w-4 h-4" />, label: "Journal", href: "/notes" },
     ],
   },
   {
     title: "Intelligence",
     items: [
-      { icon: <Rocket className="w-4 h-4" />, label: "AI Coach", href: "/ai-coach", badge: "NEW" },
-      { icon: <Brain className="w-4 h-4" />, label: "AI Expert Panel", href: "/ai-panel", badge: "AI" },
-      { icon: <Sparkles className="w-4 h-4" />, label: "Market Insights", href: "/ai-insights" },
-      { icon: <Activity className="w-4 h-4" />, label: "Market Screener", href: "/screener", badge: "LIVE" },
-      { icon: <CandlestickChart className="w-4 h-4" />, label: "Live Charts", href: "/charts" },
+      { icon: <Sparkles className="w-4 h-4" />, label: "AI Intelligence", href: "/ai-intelligence", badge: "AI" },
+      { icon: <Rocket className="w-4 h-4" />, label: "Progress Tracker", href: "/progress", badge: "NEW" },
+      { icon: <Trophy className="w-4 h-4" />, label: "Leaderboard", href: "/leaderboard", badge: "NEW" },
+      { icon: <Activity className="w-4 h-4" />, label: "Market Screener", href: "/screener" },
+      { icon: <Brain className="w-4 h-4" />, label: "AI Expert Panel", href: "/ai-panel" },
     ],
   },
   {
-    title: "Strategy",
+    title: "Account",
     items: [
-      { icon: <FlaskConical className="w-4 h-4" />, label: "Strategy Vault", href: "/strategy-vault" },
-      { icon: <Library className="w-4 h-4" />, label: "Playbook Center", href: "/strategy-library" },
-      { icon: <History className="w-4 h-4" />, label: "Backtesting Vault", href: "/backtesting" },
-      { icon: <Sparkles className="w-4 h-4" />, label: "Trading Rules", href: "/trading-rules" },
-    ],
-  },
-  {
-    title: "Mindset & Growth",
-    items: [
-      { icon: <BookOpen className="w-4 h-4" />, label: "Daily Journal", href: "/notes" },
-      { icon: <Target className="w-4 h-4" />, label: "Goals & Milestones", href: "/goals" },
-      { icon: <Rocket className="w-4 h-4" />, label: "Motivation Board", href: "/cars" },
-    ],
-  },
-  {
-    title: "Risk & Settings",
-    items: [
-      { icon: <ShieldAlert className="w-4 h-4" />, label: "Risk Command", href: "/risk-command", badge: "NEW" },
-      { icon: <ShieldCheck className="w-4 h-4" />, label: "Risk Settings", href: "/risk" },
-      { icon: <Settings className="w-4 h-4" />, label: "Themes & Settings", href: "/themes" },
+      { icon: <Link2 className="w-4 h-4" />, label: "Broker Hub", href: "/broker-hub" },
+      { icon: <Target className="w-4 h-4" />, label: "Goals", href: "/goals" },
+      { icon: <PlusSquare className="w-4 h-4" />, label: "Log Trade", href: "/journal/new" },
+      { icon: <Camera className="w-4 h-4" />, label: "Gallery", href: "/gallery" },
+      { icon: <ShieldAlert className="w-4 h-4" />, label: "Risk Command", href: "/risk-command" },
+      { icon: <Settings className="w-4 h-4" />, label: "Settings", href: "/themes" },
     ],
   },
 ];
@@ -144,12 +137,12 @@ export const NotionSidebar = () => {
                 className="flex items-center gap-3"
               >
                 <div className="relative">
-                  <img src={pipfolioLogo} alt="Pipfolio" className="w-9 h-9 rounded-lg shadow-[0_0_20px_rgba(168,85,247,0.45)]" />
-                  <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0A0A12]" style={{ background: "#00FF99", boxShadow: "0 0 8px #00FF99" }} />
+                  <img src={pipfolioLogo} alt="Pipfolio" className="w-9 h-9 rounded-lg shadow-[0_0_20px_rgba(139,92,246,0.5)]" />
+                  <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0A0A12]" style={{ background: "#10B981", boxShadow: "0 0 8px #10B981" }} />
                 </div>
                 <div className="flex flex-col leading-tight">
-                  <span className="font-bold text-sm tracking-tight obsidian-gradient-text">Obsidian Edge</span>
-                  <span className="text-[10px] text-muted-foreground tracking-wide">Trading Performance OS</span>
+                  <span className="font-bold text-base tracking-tight pf-gradient-text">Pipfolio</span>
+                  <span className="text-[10px] text-white/50 tracking-wide">Trading Performance OS</span>
                 </div>
               </motion.div>
             ) : (

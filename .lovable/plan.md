@@ -1,44 +1,88 @@
-## Obsidian Edge — Slice 2 Build Plan
 
-Four new modules built on the existing Liquid Obsidian Glass design system. Each module is a self-contained route wired into the reorganized sidebar. All calculations reuse the existing `pnlCalculator` / `tradeCalculations` utilities and pull from the existing `trades`, `risk_settings`, `journal_entries`, and `backtests` data. No fake numbers — missing data shows "—".
+# Pipfolio — Institutional Trading OS Rebuild
 
-### 1. Executive Dashboard (`/dashboard` upgrade)
-- **Command KPI Grid** — 8 glass cards with hover glow: Net Profit, Win Rate, Max Drawdown %, Sharpe, Sortino, Calmar, Expectancy, Profit Factor. Tabular numerals, delta vs previous period, sparkline.
-- **Interactive Equity Curve** — Recharts area chart with brush/zoom, drawdown shaded region overlay, optional SPX benchmark line toggle, hover crosshair.
-- **Heatmap Suite** — Day-of-week heatmap, month-of-year heatmap, session heatmap (Asia/London/NY), all with framer-motion staggered entry.
-- Metrics computed in `src/utils/advancedMetrics.ts` (extend existing file with Sharpe/Sortino/Calmar).
+Full redesign + new modules. Delivered in 3 slices so each is reviewable and shippable.
 
-### 2. Trade Replay Studio (`/replay/:tradeId` — new route, entry from TradeDetail)
-- **Step-by-step timeline** — Entry → SL/TP moves → partial closes → exit, scrubbable with a range slider.
-- **Risk timeline** — Live R-multiple + open PnL curve syncing with the scrubber.
-- **Screenshot scrubber** — If trade has multiple attached screenshots, cross-fades in sync with playback.
-- **Mistake review mode** — Overlay pins ("Late entry", "Moved SL", "Cut winner early") the user can toggle on/off per timestamp; annotations saved to a new `trade_annotations` table.
-- Playback controls: play/pause, speed (0.5x/1x/2x), reset.
+## Design system (applied globally)
 
-### 3. AI Coach (`/ai-coach` — rename existing AI Insights entry)
-- **Auto-suggested insights** — On mount, calls the existing `analyze-trades` edge function against the user's last 30 closed trades and shows 3–5 coaching cards (strengths, leaks, next focus).
-- **Guided journaling** — After picking a recent trade, coach walks through: confidence (1–10 slider), disposition (chip selector: Calm / FOMO / Revenge / Tilted / Focused), what worked, what didn't, one rule to reinforce. Saves to `journal_entries` linked to the trade.
-- **Reflection chat** — Free natural-language chat with streaming responses; full trade + rule context injected as system prompt. Uses Lovable AI Gateway (`google/gemini-2.5-flash`).
+- Background `#09090B`, surface `#0F0F12`, elevated `#141418`
+- Primary accent `#8B5CF6`, glow `#A855F7`
+- Profit `#10B981`, loss `#EF4444`, neutral `#94A3B8`
+- Glass card: `bg-white/[0.02]` + `border-white/[0.06]` + `backdrop-blur-xl` + inner highlight + soft violet outer shadow on hover
+- Fonts: Inter (body) + Instrument Serif for hero numerics (kpi-num class)
+- Motion: Framer Motion — stagger 0.04s, `[0.22,1,0.36,1]` easing, hover `y:-3`
+- All tokens in `src/index.css` + `tailwind.config.ts`; components use semantic classes only
 
-### 4. Prop Firm Tracker + Risk Command Center (`/risk-command` — new, sidebar under Risk & Settings)
-- **Prop Firm Tracker** — Table of active challenges (name, size, phase, profit target %, max daily DD, max overall DD, days remaining). Live gauges: Profit Target progress ring, Daily DD gauge, Overall DD gauge — colored green/amber/red as thresholds approach.
-- **Position Sizing Calculator** — Uses account balance + risk % + instrument + SL distance → lots + $ risk + margin required (leverage-aware, reuses `pnlCalculator`).
-- **Risk/Reward Calculator** — Entry/SL/TP → planned R, breakeven win rate, expectancy at various win rates.
-- **Monte Carlo Simulation** — Uses user's historical win rate + avg win + avg loss; runs 1,000 simulated 100-trade sequences; renders equity fan chart (p5/p50/p95) + risk of ruin %, max DD distribution histogram. Runs client-side in a worker to keep UI smooth.
-- Adds `prop_firm_challenges` table (RLS + grants) for tracker persistence.
+## Branding
 
-### Technical details
-- **New files**:
-  - `src/pages/TradeReplayStudio.tsx`, `src/pages/AICoach.tsx`, `src/pages/RiskCommand.tsx`
-  - `src/components/dashboard/CommandKPIGrid.tsx`, `InteractiveEquityCurve.tsx`, `HeatmapSuite.tsx`
-  - `src/components/replay/{PlaybackControls,RiskTimeline,ScreenshotScrubber,AnnotationLayer}.tsx`
-  - `src/components/coach/{InsightCards,GuidedJournalWizard,ReflectionChat}.tsx`
-  - `src/components/risk/{PropFirmTracker,PositionSizer,RRCalculator,MonteCarloSim}.tsx`
-  - `src/workers/monteCarlo.worker.ts`
-- **Extend**: `src/utils/advancedMetrics.ts` with Sharpe/Sortino/Calmar. `src/pages/Dashboard.tsx` swaps in new KPI grid + equity curve + heatmaps.
-- **Migrations**: `trade_annotations` (user_id, trade_id, timestamp_ms, kind, note), `prop_firm_challenges` (user_id, name, account_size, phase, profit_target_pct, max_daily_dd_pct, max_total_dd_pct, start_date, end_date, current_balance). Both with RLS `auth.uid() = user_id` and `GRANT SELECT,INSERT,UPDATE,DELETE ... TO authenticated`.
-- **Edge function**: reuse `analyze-trades` for AI Coach insights; new `ai-coach-chat` streaming function for reflection chat.
-- **Routing**: add routes in `src/App.tsx`; sidebar entries in `NotionSidebar.tsx` (AI Coach under Intelligence, Risk Command under Risk & Settings, Replay accessed from TradeDetail action).
+Rename UI from "Lucerra Lab" → **Pipfolio** everywhere (sidebar logo, header, landing, auth, page titles, meta). Keep tagline "Trade Like a System. Think Like a Pro."
 
-### Scope note
-This is a large slice — expect it to land across this turn and one follow-up for polish (worker perf, streaming chat wiring, benchmark data source). Confirm and I'll start building; otherwise tell me which of the 4 modules to prioritize first.
+---
+
+## Slice 1 — Shell rebrand + Dashboard redesign
+
+**Files**
+- `src/index.css`, `tailwind.config.ts` — new token layer, glass utilities, kpi-num class
+- `src/components/dashboard/NotionSidebar.tsx` — Pipfolio logo, reorganized nav (Dashboard, Analytics group [Performance/Reports/Advanced Reports/Day View], Strategies, Trade Replay, Web Terminal, Trades, Journal, **AI Intelligence**, **Progress Tracker**, **Leaderboard**, Broker Hub, Settings), premium collapsed/mobile drawer
+- `src/components/dashboard/DashboardHeader.tsx` — broker chip, notification bell, theme toggle, avatar dropdown matching screenshot #4
+- `src/pages/Dashboard.tsx` — REPLACE with new 3-row layout:
+  - Row 1: Today P&L / Current Balance / Total P&L (large glass cards)
+  - Row 2: Streak / Profit Factor / Biggest Win / Best Day
+  - Row 3: Trade Score radar (Recharts) + Trading Activity heatmap (year grid) with legend
+  - Row 4: KPI strip (Drawdown, Win Rate, Avg RR, Largest Loss, Worst Day, Longest Streak)
+  - Row 5: Interactive equity curve (keep existing) + Recent Trades table + Open Positions + AI Insights widget
+- Keep old dashboard sections mounted below new one under a collapsible "Legacy view" (per prior request)
+
+## Slice 2 — AI Intelligence Center (`/ai-intelligence`)
+
+New page `src/pages/AIIntelligence.tsx` with 7 tabs (top pill nav matching screenshot #4):
+
+1. **Overview** — Trader Score gauge, top 3 patterns, recent AI notes
+2. **Behavioral Score** — Radar (Discipline / Consistency / Risk / Execution / Patience / Focus / Psychology) computed client-side from trades + `trade_grade` + `emotion_tag`; progress trends line
+3. **Weekly Summary** — Week picker, KPI quad (P&L / Trades / Win Rate / PF), Win/Loss breakdown, Highlights, Patterns, AI Weekly Analysis (edge function `ai-weekly-summary`)
+4. **Patterns** — Auto-detected from trade history: revenge trading, overtrading, FOMO, early/late exits, session/day-of-week weaknesses. Rule-based detector in `src/utils/patternDetection.ts` + AI narrative overlay
+5. **Trade DNA** — Classify trader type (scalper/swing/momentum/breakout/mean-reversion) from hold-time distribution, RR profile, session skew. Strengths/weaknesses/blind spots panels
+6. **Tilt Warning** — Real-time tilt score from last 10 trades (loss streak, size escalation, hold-time compression, session drift). Traffic-light banner + "Risk Lockdown" toggle (persisted in `risk_settings`)
+7. **AI Coach** — Reuse existing `ai-coach-chat` edge function, redesigned chat surface with AI Elements (Conversation, Message, PromptInput, Shimmer), quick-action chips ("Why am I losing?", "Review this week", etc.)
+
+New edge function: `supabase/functions/ai-weekly-summary/index.ts` — streams weekly analysis via Lovable AI (`openai/gpt-5.5`).
+New util: `src/utils/behavioralScore.ts`, `src/utils/patternDetection.ts`, `src/utils/tradeDNA.ts`.
+
+## Slice 3 — Progress Tracker + Leaderboard + polish
+
+**Progress Tracker** (`/progress`):
+- XP formula: `+10` per closed trade, `+25` per A/A+ grade, `+50` per green day, streak bonuses
+- Levels 1–100 (curve: `100 * level^1.5`), level ring with next-level progress
+- Badges (24 total): first trade, 10/50/100/500 trades, 5-day streak, no-loss week, Sharpe > 2, etc.
+- Missions (weekly): 3 rotating targets with progress bars
+- Habit tracker: daily journal, review session, mistake log — 30-day grid
+
+**Leaderboard** (`/leaderboard`):
+- Tabs: Global / Friends / Monthly Competition
+- Rankings by: Profit / Consistency (Sharpe) / Risk-adjusted / Win Rate
+- Anonymized handles from `profiles.email` prefix; opt-in flag on profile
+- Podium (top 3) + table (4–100) with medal icons, delta arrows
+
+**Database (one migration):**
+```
+profiles  ADD COLUMN handle text, leaderboard_opt_in bool default false,
+          xp int default 0, level int default 1, current_streak int default 0
+achievements: id, user_id, badge_key, unlocked_at
+missions: id, user_id, mission_key, progress, target, week_start, completed
+```
++ GRANTs + RLS scoped to `auth.uid()`.
+
+**Polish pass across every existing page** — apply new tokens, glass cards, hover motion, responsive breakpoints (sm/md/lg/xl), replace any hardcoded colors with semantic tokens. Update landing page hero + auth page to Pipfolio brand.
+
+---
+
+## Explicitly NOT in scope
+- Stripe subscriptions (call out at end of Slice 3 — needs its own build)
+- New broker integrations beyond existing MT4/5 + CSV
+- Web Terminal (keep as placeholder route)
+- Migrating to Next.js 15 / Prisma — stays Vite + Supabase per current stack
+
+## Delivery order
+Slice 1 → user reviews → Slice 2 → user reviews → Slice 3. Each slice ends with a working, deployable build.
+
+Approve to start **Slice 1** (shell rebrand + Dashboard).

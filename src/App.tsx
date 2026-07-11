@@ -37,6 +37,10 @@ import TradeDetail from "./pages/TradeDetail";
 import RiskCommand from "./pages/RiskCommand";
 import AICoach from "./pages/AICoach";
 import TradeReplayStudio from "./pages/TradeReplayStudio";
+import AIIntelligence from "./pages/AIIntelligence";
+import ProgressTracker from "./pages/ProgressTracker";
+import Leaderboard from "./pages/Leaderboard";
+import BrokerHub from "./pages/BrokerHub";
 
 const queryClient = new QueryClient();
 
@@ -75,6 +79,10 @@ function AppRoutes() {
         <Route path="/risk-command" element={<ProtectedRoute><RiskCommand /></ProtectedRoute>} />
         <Route path="/ai-coach" element={<ProtectedRoute><AICoach /></ProtectedRoute>} />
         <Route path="/replay/:tradeId" element={<ProtectedRoute><TradeReplayStudio /></ProtectedRoute>} />
+        <Route path="/ai-intelligence" element={<ProtectedRoute><AIIntelligence /></ProtectedRoute>} />
+        <Route path="/progress" element={<ProtectedRoute><ProgressTracker /></ProtectedRoute>} />
+        <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
+        <Route path="/broker-hub" element={<ProtectedRoute><BrokerHub /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>
