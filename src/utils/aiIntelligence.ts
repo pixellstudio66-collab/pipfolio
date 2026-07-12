@@ -172,7 +172,6 @@ export function detectPatterns(trades: Trade[]): DetectedPattern[] {
   });
 
   // Session weakness
-  const sess = Object.entries(m => m)(0);
   const sessions = ["asia", "london", "ny"] as const;
   const sessionPerf: { s: string; wr: number; pnl: number; n: number }[] = [];
   sessions.forEach(s => {
