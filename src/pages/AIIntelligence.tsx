@@ -10,7 +10,7 @@ import {
 } from "@/utils/aiIntelligence";
 import { calculateAdvancedMetrics } from "@/utils/advancedMetrics";
 import { BehavioralRadar } from "@/components/ai/BehavioralRadar";
-import { Card } from "@/components/ui/card";
+
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
