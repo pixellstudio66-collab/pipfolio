@@ -130,21 +130,19 @@ const NewTrade = () => {
 
       const { error: uploadError } = await supabase.storage
         .from('trade-screenshots')
-        .upload(fileName, file);
+        .upload(fileName, file, { upsert: false });
 
       if (uploadError) throw uploadError;
 
-      const { data } = supabase.storage
-        .from('trade-screenshots')
-        .getPublicUrl(fileName);
-
       if (type === 'before') {
-        setFormData({ ...formData, screenshot_before: fileName });
+        setFormData((prev) => ({ ...prev, screenshot_before: fileName }));
       } else {
-        setFormData({ ...formData, screenshot_after: fileName });
+        setFormData((prev) => ({ ...prev, screenshot_after: fileName }));
       }
+      toast.success(`${type === 'before' ? 'Setup' : 'Result'} chart uploaded`);
     } catch (error: any) {
       console.error('Upload error:', error);
+      toast.error(error?.message || 'Chart upload failed');
     } finally {
       setUploading(false);
     }
