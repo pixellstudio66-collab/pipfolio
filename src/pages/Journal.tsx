@@ -2,18 +2,29 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Plus, LogOut, Download, Filter, Pencil, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight, ArrowLeft, Image as ImageIcon } from "lucide-react";
+import {
+  Plus,
+  Download,
+  Filter,
+  Pencil,
+  Trash2,
+  Calendar as CalendarIcon,
+  ChevronLeft,
+  ChevronRight,
+  ArrowLeft,
+  Image as ImageIcon,
+  Upload,
+  MoreHorizontal,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { PerformanceShareDialog } from "@/components/PerformanceShareDialog";
 import { Link } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
 import { useTrades, Trade } from "@/hooks/useTrades";
 import { exportToCSV } from "@/utils/csvExport";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay } from "date-fns";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { ShaderSelector } from "@/components/ShaderSelector";
-import { MotivationalQuote } from "@/components/MotivationalQuote";
 import { CSVImport } from "@/components/CSVImport";
 import { TradeScreenshot } from "@/components/TradeScreenshot";
 import {
@@ -26,14 +37,22 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Journal = () => {
-  const { signOut } = useAuth();
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [instrumentFilter, setInstrumentFilter] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [perfOpen, setPerfOpen] = useState(false);
+  const [csvOpen, setCsvOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
   const { trades, isLoading, deleteTrade } = useTrades({
@@ -49,323 +68,349 @@ const Journal = () => {
     }
   };
 
-  const handleExport = () => {
-    exportToCSV(trades);
-  };
-
   const calculatePnL = (trade: Trade) => {
     if (!trade.exit_price) return 0;
     return (trade.exit_price - trade.entry_price) * trade.position_size;
   };
 
-  const totalPnL = trades.reduce((sum, trade) => sum + calculatePnL(trade), 0);
-  const closedTrades = trades.filter(t => t.exit_price !== null);
-  const winningTrades = closedTrades.filter(t => calculatePnL(t) > 0).length;
-  const winRate = closedTrades.length > 0 ? ((winningTrades / closedTrades.length) * 100).toFixed(1) : "0.0";
+  const totalPnL = trades.reduce((sum, t) => sum + calculatePnL(t), 0);
+  const closedTrades = trades.filter((t) => t.exit_price !== null);
+  const winningTrades = closedTrades.filter((t) => calculatePnL(t) > 0).length;
+  const winRate = closedTrades.length > 0 ? (winningTrades / closedTrades.length) * 100 : 0;
 
-  // Calendar functions
+  // Calendar helpers
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
   const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd });
-
-  const previousMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1));
-  };
-
-  const nextMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1));
-  };
+  const previousMonth = () => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1));
+  const nextMonth = () => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1));
 
   const getDayData = (day: Date) => {
-    const dayTrades = trades.filter(trade => 
-      isSameDay(new Date(trade.entry_date), day)
-    );
-    
-    const totalPnL = dayTrades.reduce((sum, trade) => {
-      if (trade.exit_price) {
-        const metrics = calculateTradeMetrics(trade);
-        return sum + metrics.pnlNet;
-      }
-      return sum;
-    }, 0);
-
-    return {
-      trades: dayTrades.length,
-      pnl: totalPnL,
-      isProfitable: totalPnL > 0,
-    };
+    const dayTrades = trades.filter((t) => isSameDay(new Date(t.entry_date), day));
+    const pnl = dayTrades.reduce((s, t) => (t.exit_price ? s + calculateTradeMetrics(t).pnlNet : s), 0);
+    return { trades: dayTrades.length, pnl, isProfitable: pnl > 0 };
   };
 
+  const filtersActive = !!(startDate || endDate || instrumentFilter);
+
   return (
-    <div className="min-h-screen bg-background/80">
-      {/* Header */}
-      <header className="border-b border-border bg-card/50 backdrop-blur sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Link to="/dashboard">
-                <Button variant="ghost" size="icon">
-                  <ArrowLeft className="w-5 h-5" />
+    <div className="min-h-screen">
+      {/* Slim header */}
+      <header className="border-b border-border/40 bg-background/60 backdrop-blur-xl sticky top-0 z-40">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Link to="/dashboard">
+              <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
+                <ArrowLeft className="w-4 h-4" />
+              </Button>
+            </Link>
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight truncate">Journal</h1>
+              <p className="text-[11px] text-muted-foreground hidden sm:block">
+                {trades.length} {trades.length === 1 ? "trade" : "trades"} logged
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link to="/journal/new">
+              <Button size="sm" className="h-8">
+                <Plus className="w-4 h-4 sm:mr-1.5" />
+                <span className="hidden sm:inline">Log Trade</span>
+              </Button>
+            </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="More actions">
+                  <MoreHorizontal className="w-4 h-4" />
                 </Button>
-              </Link>
-              <h1 className="text-2xl font-bold">Pipfolio</h1>
-              <nav className="hidden md:flex gap-6">
-                <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link>
-                <Link to="/journal" className="text-primary font-medium">Journal</Link>
-                <Link to="/journal/new" className="text-muted-foreground hover:text-foreground transition-colors">New Trade</Link>
-                <Link to="/calendar" className="text-muted-foreground hover:text-foreground transition-colors">Calendar</Link>
-                <Link to="/goals" className="text-muted-foreground hover:text-foreground transition-colors">Goals</Link>
-                <Link to="/risk" className="text-muted-foreground hover:text-foreground transition-colors">Risk</Link>
-                <Link to="/ai-insights" className="text-muted-foreground hover:text-foreground transition-colors">AI Insights</Link>
-                <Link to="/notes" className="text-muted-foreground hover:text-foreground transition-colors">Notes</Link>
-                <Link to="/cars" className="text-muted-foreground hover:text-foreground transition-colors">Cars</Link>
-              </nav>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setPerfOpen(true)} disabled={trades.length === 0}>
-                <ImageIcon className="w-4 h-4 mr-2" />
-                Performance Card
-              </Button>
-              <Button variant="outline" onClick={handleExport} disabled={trades.length === 0}>
-                <Download className="w-4 h-4 mr-2" />
-                Export CSV
-              </Button>
-              <PerformanceShareDialog open={perfOpen} onOpenChange={setPerfOpen} />
-              <ShaderSelector />
-              <ThemeToggle />
-              <Button variant="outline" onClick={signOut}>Sign Out</Button>
-            </div>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onSelect={() => setCsvOpen(true)}>
+                  <Upload className="w-4 h-4 mr-2" /> Import CSV
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => exportToCSV(trades)}
+                  disabled={trades.length === 0}
+                >
+                  <Download className="w-4 h-4 mr-2" /> Export CSV
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => setPerfOpen(true)}
+                  disabled={trades.length === 0}
+                >
+                  <ImageIcon className="w-4 h-4 mr-2" /> Performance card
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
-        <MotivationalQuote />
-        
-        {/* Stats Dashboard */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 mt-6">
-          <Card className="p-6 bg-card border-border">
-            <p className="text-sm text-muted-foreground mb-2">Total P&L</p>
-            <p className={`text-3xl font-bold ${totalPnL >= 0 ? 'text-success' : 'text-destructive'}`}>
-              ${totalPnL.toFixed(2)}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        {/* Compact KPI strip */}
+        <div className="grid grid-cols-3 gap-3">
+          <Card className="p-4">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Net P&L</p>
+            <p
+              className={`text-xl sm:text-2xl font-semibold mt-1 tabular-nums ${
+                totalPnL >= 0 ? "text-emerald-400" : "text-red-400"
+              }`}
+            >
+              {totalPnL >= 0 ? "+" : ""}${totalPnL.toFixed(2)}
             </p>
           </Card>
-          <Card className="p-6 bg-card border-border">
-            <p className="text-sm text-muted-foreground mb-2">Win Rate</p>
-            <p className="text-3xl font-bold">{winRate}%</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              {winningTrades}/{closedTrades.length} trades
+          <Card className="p-4">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Win rate</p>
+            <p className="text-xl sm:text-2xl font-semibold mt-1 tabular-nums">{winRate.toFixed(0)}%</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">
+              {winningTrades}/{closedTrades.length}
             </p>
           </Card>
-          <Card className="p-6 bg-card border-border">
-            <p className="text-sm text-muted-foreground mb-2">Total Trades</p>
-            <p className="text-3xl font-bold">{trades.length}</p>
+          <Card className="p-4">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Trades</p>
+            <p className="text-xl sm:text-2xl font-semibold mt-1 tabular-nums">{trades.length}</p>
           </Card>
         </div>
 
-        {/* CSV Import */}
-        <div className="mb-6">
-          <CSVImport />
-        </div>
-
-        {/* Filters */}
-        <Card className="p-6 mb-6 bg-card border-border">
-          <div className="flex items-center gap-2 mb-4">
-            <Filter className="w-5 h-5 text-primary" />
-            <h2 className="text-lg font-semibold">Filters</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="text-sm text-muted-foreground mb-2 block">Start Date</label>
-              <Input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground mb-2 block">End Date</label>
-              <Input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground mb-2 block">Instrument</label>
-              <Input
-                placeholder="e.g., AAPL"
-                value={instrumentFilter}
-                onChange={(e) => setInstrumentFilter(e.target.value)}
-              />
-            </div>
-          </div>
-        </Card>
-
-        {/* Trades View */}
+        {/* Trades — primary content */}
         {isLoading ? (
-          <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-muted-foreground">Loading trades...</p>
-          </div>
+          <Card className="p-12 text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto" />
+            <p className="mt-3 text-sm text-muted-foreground">Loading…</p>
+          </Card>
         ) : trades.length === 0 ? (
-          <Card className="p-12 text-center bg-card border-border">
-            <p className="text-lg text-muted-foreground mb-4">No trades found</p>
-            <Link to="/journal/new">
-              <Button variant="premium">Add Your First Trade</Button>
-            </Link>
+          <Card className="p-12 text-center">
+            <p className="text-base font-medium mb-1">No trades yet</p>
+            <p className="text-sm text-muted-foreground mb-5">
+              Log your first trade to start building your journal.
+            </p>
+            <div className="flex items-center justify-center gap-2">
+              <Link to="/journal/new">
+                <Button>
+                  <Plus className="w-4 h-4 mr-1.5" /> Log a trade
+                </Button>
+              </Link>
+              <Button variant="outline" onClick={() => setCsvOpen(true)}>
+                <Upload className="w-4 h-4 mr-1.5" /> Import CSV
+              </Button>
+            </div>
           </Card>
         ) : (
           <Tabs defaultValue="table" className="space-y-4">
-            <TabsList>
-              <TabsTrigger value="table">Table View</TabsTrigger>
-              <TabsTrigger value="detailed">Detailed View</TabsTrigger>
-              <TabsTrigger value="calendar">Calendar View</TabsTrigger>
-            </TabsList>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <TabsList className="h-9">
+                <TabsTrigger value="table" className="text-xs">Table</TabsTrigger>
+                <TabsTrigger value="detailed" className="text-xs">Detailed</TabsTrigger>
+                <TabsTrigger value="calendar" className="text-xs">Calendar</TabsTrigger>
+              </TabsList>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 text-xs text-muted-foreground"
+                onClick={() => setFiltersOpen((v) => !v)}
+              >
+                <Filter className="w-3.5 h-3.5 mr-1.5" />
+                Filters
+                {filtersActive && (
+                  <span className="ml-1.5 inline-block w-1.5 h-1.5 rounded-full bg-primary" />
+                )}
+                {filtersOpen ? (
+                  <ChevronUp className="w-3.5 h-3.5 ml-1" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5 ml-1" />
+                )}
+              </Button>
+            </div>
 
-            <TabsContent value="table">
-              <Card className="p-6 bg-card border-border overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="text-left p-3 text-sm font-semibold">Date</th>
-                      <th className="text-left p-3 text-sm font-semibold">Instrument</th>
-                      <th className="text-right p-3 text-sm font-semibold">Entry</th>
-                      <th className="text-right p-3 text-sm font-semibold">Exit</th>
-                      <th className="text-right p-3 text-sm font-semibold">Size</th>
-                      <th className="text-right p-3 text-sm font-semibold">P&L</th>
-                      <th className="text-center p-3 text-sm font-semibold">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {trades.map((trade) => {
-                      const pnl = calculatePnL(trade);
-                      return (
-                        <tr key={trade.id} className="border-b border-border/50 hover:bg-secondary/20">
-                          <td className="p-3 text-sm">{new Date(trade.entry_date).toLocaleDateString()}</td>
-                          <td className="p-3 font-semibold">{trade.instrument}</td>
-                          <td className="p-3 text-right">${Number(trade.entry_price).toFixed(2)}</td>
-                          <td className="p-3 text-right">
-                            {trade.exit_price ? `$${Number(trade.exit_price).toFixed(2)}` : '-'}
-                          </td>
-                          <td className="p-3 text-right">{Number(trade.position_size).toFixed(2)}</td>
-                          <td className={`p-3 text-right font-semibold ${pnl >= 0 ? 'text-success' : 'text-destructive'}`}>
-                            {trade.exit_price ? `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}` : '-'}
-                          </td>
-                          <td className="p-3">
-                            <div className="flex gap-2 justify-center">
-                              <Link to={`/journal/${trade.id}`}>
-                                <Button variant="ghost" size="sm" title="Certificate / Details">
-                                  <ImageIcon className="w-4 h-4" />
+            {filtersOpen && (
+              <Card className="p-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-xs text-muted-foreground mb-1.5 block">Start date</label>
+                    <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="text-xs text-muted-foreground mb-1.5 block">End date</label>
+                    <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="text-xs text-muted-foreground mb-1.5 block">Instrument</label>
+                    <Input
+                      placeholder="e.g. XAUUSD"
+                      value={instrumentFilter}
+                      onChange={(e) => setInstrumentFilter(e.target.value)}
+                    />
+                  </div>
+                </div>
+                {filtersActive && (
+                  <div className="mt-3 flex justify-end">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setStartDate("");
+                        setEndDate("");
+                        setInstrumentFilter("");
+                      }}
+                    >
+                      Clear filters
+                    </Button>
+                  </div>
+                )}
+              </Card>
+            )}
+
+            <TabsContent value="table" className="mt-0">
+              <Card className="overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-border/50 text-muted-foreground">
+                        <th className="text-left px-4 py-2.5 text-[11px] uppercase tracking-wider font-medium">Date</th>
+                        <th className="text-left px-4 py-2.5 text-[11px] uppercase tracking-wider font-medium">Instrument</th>
+                        <th className="text-right px-4 py-2.5 text-[11px] uppercase tracking-wider font-medium">Entry</th>
+                        <th className="text-right px-4 py-2.5 text-[11px] uppercase tracking-wider font-medium">Exit</th>
+                        <th className="text-right px-4 py-2.5 text-[11px] uppercase tracking-wider font-medium">Size</th>
+                        <th className="text-right px-4 py-2.5 text-[11px] uppercase tracking-wider font-medium">P&amp;L</th>
+                        <th className="text-right px-4 py-2.5 text-[11px] uppercase tracking-wider font-medium">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {trades.map((trade) => {
+                        const pnl = calculatePnL(trade);
+                        return (
+                          <tr key={trade.id} className="border-b border-border/30 last:border-0 hover:bg-muted/20">
+                            <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
+                              {format(new Date(trade.entry_date), "MMM d, yyyy")}
+                            </td>
+                            <td className="px-4 py-3 font-medium">{trade.instrument}</td>
+                            <td className="px-4 py-3 text-right tabular-nums">${Number(trade.entry_price).toFixed(2)}</td>
+                            <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
+                              {trade.exit_price ? `$${Number(trade.exit_price).toFixed(2)}` : "—"}
+                            </td>
+                            <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
+                              {Number(trade.position_size).toFixed(2)}
+                            </td>
+                            <td
+                              className={`px-4 py-3 text-right font-semibold tabular-nums ${
+                                trade.exit_price ? (pnl >= 0 ? "text-emerald-400" : "text-red-400") : "text-muted-foreground"
+                              }`}
+                            >
+                              {trade.exit_price ? `${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}` : "—"}
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="flex gap-0.5 justify-end">
+                                <Link to={`/journal/${trade.id}`}>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7" title="Details">
+                                    <ImageIcon className="w-3.5 h-3.5" />
+                                  </Button>
+                                </Link>
+                                <Link to={`/journal/edit/${trade.id}`}>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7" title="Edit">
+                                    <Pencil className="w-3.5 h-3.5" />
+                                  </Button>
+                                </Link>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7"
+                                  title="Delete"
+                                  onClick={() => setDeleteId(trade.id)}
+                                >
+                                  <Trash2 className="w-3.5 h-3.5 text-destructive" />
                                 </Button>
-                              </Link>
-                              <Link to={`/journal/edit/${trade.id}`}>
-                                <Button variant="ghost" size="sm">
-                                  <Pencil className="w-4 h-4" />
-                                </Button>
-                              </Link>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setDeleteId(trade.id)}
-                              >
-                                <Trash2 className="w-4 h-4 text-destructive" />
-                              </Button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </Card>
             </TabsContent>
 
-            <TabsContent value="detailed">
-              <div className="grid gap-4">
+            <TabsContent value="detailed" className="mt-0">
+              <div className="grid gap-3">
                 {trades.map((trade) => {
                   const pnl = calculatePnL(trade);
                   return (
-                    <Card key={trade.id} className="p-6 bg-card border-border">
-                      <div className="flex justify-between items-start mb-4">
-                        <div>
-                          <h3 className="text-2xl font-bold">{trade.instrument}</h3>
-                          <p className="text-sm text-muted-foreground">
-                            {new Date(trade.entry_date).toLocaleDateString()}
-                            {trade.exit_date && ` - ${new Date(trade.exit_date).toLocaleDateString()}`}
+                    <Card key={trade.id} className="p-5">
+                      <div className="flex justify-between items-start mb-4 gap-3">
+                        <div className="min-w-0">
+                          <h3 className="text-lg font-semibold truncate">{trade.instrument}</h3>
+                          <p className="text-xs text-muted-foreground">
+                            {format(new Date(trade.entry_date), "MMM d, yyyy")}
+                            {trade.exit_date && ` → ${format(new Date(trade.exit_date), "MMM d, yyyy")}`}
                           </p>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex gap-1 flex-shrink-0">
                           <Link to={`/journal/edit/${trade.id}`}>
-                            <Button variant="outline" size="sm">
-                              <Pencil className="w-4 h-4 mr-2" />
-                              Edit
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <Pencil className="w-4 h-4" />
                             </Button>
                           </Link>
                           <Button
-                            variant="outline"
-                            size="sm"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
                             onClick={() => setDeleteId(trade.id)}
                           >
-                            <Trash2 className="w-4 h-4 mr-2 text-destructive" />
-                            Delete
+                            <Trash2 className="w-4 h-4 text-destructive" />
                           </Button>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                         <div>
-                          <p className="text-sm text-muted-foreground">Entry Price</p>
-                          <p className="text-lg font-semibold">${Number(trade.entry_price).toFixed(2)}</p>
+                          <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Entry</p>
+                          <p className="text-sm font-semibold tabular-nums">${Number(trade.entry_price).toFixed(2)}</p>
                         </div>
                         <div>
-                          <p className="text-sm text-muted-foreground">Exit Price</p>
-                          <p className="text-lg font-semibold">
-                            {trade.exit_price ? `$${Number(trade.exit_price).toFixed(2)}` : '-'}
+                          <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Exit</p>
+                          <p className="text-sm font-semibold tabular-nums">
+                            {trade.exit_price ? `$${Number(trade.exit_price).toFixed(2)}` : "—"}
                           </p>
                         </div>
                         <div>
-                          <p className="text-sm text-muted-foreground">Position Size</p>
-                          <p className="text-lg font-semibold">{Number(trade.position_size).toFixed(2)}</p>
+                          <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Size</p>
+                          <p className="text-sm font-semibold tabular-nums">{Number(trade.position_size).toFixed(2)}</p>
                         </div>
                         <div>
-                          <p className="text-sm text-muted-foreground">P&L</p>
-                          <p className={`text-lg font-semibold ${pnl >= 0 ? 'text-success' : 'text-destructive'}`}>
-                            {trade.exit_price ? `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}` : '-'}
+                          <p className="text-[11px] uppercase tracking-wider text-muted-foreground">P&amp;L</p>
+                          <p
+                            className={`text-sm font-semibold tabular-nums ${
+                              trade.exit_price ? (pnl >= 0 ? "text-emerald-400" : "text-red-400") : "text-muted-foreground"
+                            }`}
+                          >
+                            {trade.exit_price ? `${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}` : "—"}
                           </p>
                         </div>
                       </div>
 
                       {(trade.screenshot_before || trade.screenshot_after) && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
                           {trade.screenshot_before && (
                             <div>
-                              <p className="text-xs text-muted-foreground mb-1">Before / Setup</p>
-                              <TradeScreenshot path={trade.screenshot_before} className="max-h-80 object-cover" />
+                              <p className="text-[11px] text-muted-foreground mb-1">Before</p>
+                              <TradeScreenshot path={trade.screenshot_before} className="max-h-64 object-cover rounded-md" />
                             </div>
                           )}
                           {trade.screenshot_after && (
                             <div>
-                              <p className="text-xs text-muted-foreground mb-1">After / Result</p>
-                              <TradeScreenshot path={trade.screenshot_after} className="max-h-80 object-cover" />
+                              <p className="text-[11px] text-muted-foreground mb-1">After</p>
+                              <TradeScreenshot path={trade.screenshot_after} className="max-h-64 object-cover rounded-md" />
                             </div>
                           )}
                         </div>
                       )}
 
                       {trade.reason && (
-                        <div className="mb-4">
-                          <p className="text-sm text-muted-foreground mb-1">Trade Reason</p>
-                          <p className="text-sm bg-secondary/20 p-3 rounded-md">{trade.reason}</p>
-                        </div>
+                        <p className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-md mb-2">{trade.reason}</p>
                       )}
-
                       {trade.notes && (
-                        <div>
-                          <p className="text-sm text-muted-foreground mb-1">Notes</p>
-                          <p className="text-sm bg-secondary/20 p-3 rounded-md">{trade.notes}</p>
-                        </div>
+                        <p className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-md">{trade.notes}</p>
                       )}
                     </Card>
                   );
@@ -373,23 +418,21 @@ const Journal = () => {
               </div>
             </TabsContent>
 
-            <TabsContent value="calendar">
-              <Card className="p-6 bg-card border-border">
-                <div className="flex items-center justify-between mb-6">
-                  <Button variant="outline" size="icon" onClick={previousMonth}>
+            <TabsContent value="calendar" className="mt-0">
+              <Card className="p-4 sm:p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={previousMonth}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
-                  <h2 className="text-2xl font-semibold">
-                    {format(currentMonth, "MMMM yyyy")}
-                  </h2>
-                  <Button variant="outline" size="icon" onClick={nextMonth}>
+                  <h2 className="text-sm sm:text-base font-semibold">{format(currentMonth, "MMMM yyyy")}</h2>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={nextMonth}>
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-7 gap-2">
-                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => (
-                    <div key={day} className="text-center font-semibold py-2 text-muted-foreground">
+                <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+                    <div key={day} className="text-center text-[10px] sm:text-xs font-medium py-1.5 text-muted-foreground">
                       {day}
                     </div>
                   ))}
@@ -398,35 +441,36 @@ const Journal = () => {
                     <div key={`empty-${i}`} className="aspect-square" />
                   ))}
 
-                  {daysInMonth.map(day => {
+                  {daysInMonth.map((day) => {
                     const dayData = getDayData(day);
                     const isToday = isSameDay(day, new Date());
-
                     return (
                       <div
                         key={day.toISOString()}
-                        className={`aspect-square border rounded-lg p-2 transition-colors ${
+                        className={`aspect-square rounded-md p-1.5 text-[10px] sm:text-xs transition-colors border border-border/30 ${
                           !isSameMonth(day, currentMonth)
-                            ? "opacity-50"
+                            ? "opacity-40"
                             : dayData.trades > 0
                             ? dayData.isProfitable
-                              ? "bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800"
-                              : "bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-800"
+                              ? "bg-emerald-500/10 border-emerald-500/30"
+                              : "bg-red-500/10 border-red-500/30"
                             : isToday
-                            ? "border-primary border-2"
-                            : "hover:bg-muted"
+                            ? "border-primary/50"
+                            : "hover:bg-muted/20"
                         }`}
                       >
-                        <div className="text-sm font-medium mb-1">
-                          {format(day, "d")}
-                        </div>
+                        <div className="font-medium">{format(day, "d")}</div>
                         {dayData.trades > 0 && (
-                          <div className="text-xs space-y-1">
-                            <div className={`font-medium ${dayData.isProfitable ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
-                              ${dayData.pnl.toFixed(2)}
+                          <div className="mt-0.5 space-y-0.5">
+                            <div
+                              className={`font-semibold tabular-nums text-[10px] sm:text-xs ${
+                                dayData.isProfitable ? "text-emerald-400" : "text-red-400"
+                              }`}
+                            >
+                              {dayData.pnl >= 0 ? "+" : ""}${dayData.pnl.toFixed(0)}
                             </div>
-                            <div className="text-muted-foreground">
-                              {dayData.trades} trade{dayData.trades > 1 ? "s" : ""}
+                            <div className="text-[9px] text-muted-foreground">
+                              {dayData.trades}T
                             </div>
                           </div>
                         )}
@@ -440,18 +484,30 @@ const Journal = () => {
         )}
       </main>
 
-      {/* Delete Confirmation Dialog */}
+      {/* CSV Import dialog */}
+      <Dialog open={csvOpen} onOpenChange={setCsvOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Import trades from CSV</DialogTitle>
+          </DialogHeader>
+          <CSVImport />
+        </DialogContent>
+      </Dialog>
+
+      <PerformanceShareDialog open={perfOpen} onOpenChange={setPerfOpen} />
+
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Trade</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete this trade? This action cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogTitle>Delete trade?</AlertDialogTitle>
+            <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>

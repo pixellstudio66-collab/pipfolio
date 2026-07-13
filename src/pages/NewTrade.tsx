@@ -283,7 +283,7 @@ const NewTrade = () => {
         </div>
 
         {!isEdit ? (
-          <Tabs defaultValue="pro" className="w-full">
+          <Tabs defaultValue="quick" className="w-full">
             <TabsList className="grid w-full grid-cols-2 max-w-sm mb-4">
               <TabsTrigger value="quick" className="gap-2"><Zap className="w-4 h-4" /> Quick</TabsTrigger>
               <TabsTrigger value="pro" className="gap-2"><Settings2 className="w-4 h-4" /> Pro</TabsTrigger>
