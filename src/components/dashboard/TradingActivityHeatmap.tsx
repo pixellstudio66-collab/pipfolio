@@ -1,13 +1,15 @@
 import { motion } from "framer-motion";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
+import { DayTradesDialog } from "./DayTradesDialog";
 
 interface Props { trades: Trade[] }
 
 const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export const TradingActivityHeatmap = ({ trades }: Props) => {
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const { grid, totalPnL, tradingDays, longestStreak, currentStreak, year, monthOffsets } = useMemo(() => {
     const now = new Date();
     const year = now.getFullYear();
