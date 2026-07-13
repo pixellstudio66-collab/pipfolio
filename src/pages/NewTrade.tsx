@@ -39,6 +39,9 @@ import { PositionSizerDialog } from "@/components/PositionSizerDialog";
 import { calculatePnL } from "@/utils/pnlCalculator";
 import { useAuth } from "@/hooks/useAuth";
 import { useRiskSettings } from "@/hooks/useRiskSettings";
+import { useRiskLockdown } from "@/hooks/useRiskLockdown";
+import { Lock } from "lucide-react";
+import { toast } from "sonner";
 
 const NewTrade = () => {
   const navigate = useNavigate();
