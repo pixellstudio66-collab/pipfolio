@@ -15,6 +15,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
 import { CSVImport } from "@/components/CSVImport";
+import { TradeScreenshot } from "@/components/TradeScreenshot";
 import {
   AlertDialog,
   AlertDialogAction,
