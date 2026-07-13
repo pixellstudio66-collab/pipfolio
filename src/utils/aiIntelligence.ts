@@ -32,7 +32,7 @@ export interface BehavioralScores {
 
 const clamp = (n: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
 
-export function calculateBehavioralScores(trades: Trade[]): BehavioralScores {
+function _calculateBehavioralScores(trades: Trade[]): BehavioralScores {
   const closed = trades.filter(t => t.exit_price !== null);
   if (closed.length === 0) {
     return { discipline: 0, consistency: 0, risk: 0, execution: 0, patience: 0, focus: 0, psychology: 0, overall: 0 };
