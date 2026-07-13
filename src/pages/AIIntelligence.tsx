@@ -231,6 +231,10 @@ const WeeklyTab = () => {
   const { trades } = useTrades();
   const [summary, setSummary] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const reportRef = useRef<HTMLDivElement>(null);
 
   const weekTrades = useMemo(() => {
     const now = new Date();
@@ -243,19 +247,26 @@ const WeeklyTab = () => {
 
   const generate = async () => {
     setLoading(true);
+    setError(null);
     setSummary("");
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
     try {
       const context = buildCoachContext(weekTrades);
       const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-coach-chat`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
+        signal: ctrl.signal,
         body: JSON.stringify({
           context,
           messages: [{ role: "user", content: "Write a concise weekly performance report. Include: 1) Headline for the week (one line), 2) Top 3 wins, 3) Top 3 mistakes, 4) Behavioral read, 5) Action plan for next week (3 bullets). Use markdown headings." }],
         }),
       });
-      if (!res.ok || !res.body) throw new Error(`Coach error ${res.status}`);
+      if (res.status === 429) throw new Error("AI rate limit reached. Please wait a minute and try again.");
+      if (res.status === 402) throw new Error("AI credits exhausted. Add credits in your workspace billing.");
+      if (!res.ok || !res.body) throw new Error(`Report failed (${res.status}). Please retry.`);
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "", out = "";
@@ -275,57 +286,152 @@ const WeeklyTab = () => {
           } catch { /* ignore */ }
         }
       }
-    } catch (e) {
-      toast.error((e as Error).message);
+      if (!out.trim()) throw new Error("The AI returned an empty response. Please retry.");
+    } catch (e: any) {
+      if (e.name === "AbortError") return;
+      const msg = e.message || "Unknown error";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
   };
 
+  const downloadPdf = async () => {
+    if (!summary) return;
+    setExporting(true);
+    try {
+      const { default: jsPDF } = await import("jspdf");
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 48;
+      const now = new Date();
+      doc.setFillColor(9, 9, 11);
+      doc.rect(0, 0, pageW, pageH, "F");
+      doc.setTextColor(196, 181, 253);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(22);
+      doc.text("Pipfolio AI · Weekly Report", margin, margin + 8);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(160, 160, 180);
+      doc.text(`Generated ${now.toLocaleString()}`, margin, margin + 28);
+
+      const kpis = [
+        ["Trades", String(stats.totalTrades)],
+        ["Net P&L", `${stats.netProfit >= 0 ? "+" : ""}$${stats.netProfit.toFixed(0)}`],
+        ["Win Rate", `${stats.winRate.toFixed(0)}%`],
+        ["Profit Factor", stats.profitFactor.toFixed(2)],
+      ];
+      let x = margin;
+      const cardW = (pageW - margin * 2 - 12 * 3) / 4;
+      const cardY = margin + 52;
+      kpis.forEach(([k, v]) => {
+        doc.setFillColor(24, 24, 32);
+        doc.roundedRect(x, cardY, cardW, 56, 8, 8, "F");
+        doc.setTextColor(160, 160, 180);
+        doc.setFontSize(9);
+        doc.text(k, x + 12, cardY + 18);
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.text(v, x + 12, cardY + 40);
+        doc.setFont("helvetica", "normal");
+        x += cardW + 12;
+      });
+
+      doc.setTextColor(230, 230, 240);
+      doc.setFontSize(11);
+      const bodyY = cardY + 84;
+      const wrapped = doc.splitTextToSize(summary.replace(/[#*`_>]/g, ""), pageW - margin * 2);
+      doc.text(wrapped, margin, bodyY);
+
+      doc.save(`pipfolio-weekly-report-${now.toISOString().slice(0, 10)}.pdf`);
+      toast.success("PDF report downloaded");
+    } catch (e: any) {
+      toast.error(e.message || "Failed to build PDF");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <GlassCard className="p-4">
+        <GlassCard className="p-4 min-h-[86px]">
           <div className="text-[10px] uppercase tracking-widest text-white/50">Trades</div>
           <div className="text-2xl font-bold kpi-num text-white mt-1">{stats.totalTrades}</div>
         </GlassCard>
-        <GlassCard className="p-4">
+        <GlassCard className="p-4 min-h-[86px]">
           <div className="text-[10px] uppercase tracking-widest text-white/50">Net P&L</div>
           <div className={`text-2xl font-bold kpi-num mt-1 ${stats.netProfit >= 0 ? "text-emerald-400" : "text-red-400"}`}>
             {stats.netProfit >= 0 ? "+" : ""}${stats.netProfit.toFixed(0)}
           </div>
         </GlassCard>
-        <GlassCard className="p-4">
+        <GlassCard className="p-4 min-h-[86px]">
           <div className="text-[10px] uppercase tracking-widest text-white/50">Win Rate</div>
           <div className="text-2xl font-bold kpi-num text-white mt-1">{stats.winRate.toFixed(0)}%</div>
         </GlassCard>
-        <GlassCard className="p-4">
+        <GlassCard className="p-4 min-h-[86px]">
           <div className="text-[10px] uppercase tracking-widest text-white/50">Profit Factor</div>
           <div className="text-2xl font-bold kpi-num text-white mt-1">{stats.profitFactor.toFixed(2)}</div>
         </GlassCard>
       </div>
 
       <GlassCard className="p-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
             <h3 className="text-lg font-bold text-white/95">AI Weekly Report</h3>
             <p className="text-xs text-white/50">Powered by Pipfolio AI · Last 7 days</p>
           </div>
-          <Button onClick={generate} disabled={loading || weekTrades.length === 0}
-            className="bg-gradient-to-r from-[#8B5CF6] to-[#6D28FF] text-white">
-            <Sparkles className="w-4 h-4 mr-2" />
-            {loading ? "Analyzing…" : summary ? "Regenerate" : "Generate Report"}
-          </Button>
-        </div>
-        {weekTrades.length === 0 ? (
-          <p className="text-sm text-white/50">No trades in the last 7 days.</p>
-        ) : summary ? (
-          <div className="prose prose-invert prose-sm max-w-none whitespace-pre-wrap text-white/85 leading-relaxed">
-            {summary}
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={generate} disabled={loading || weekTrades.length === 0}
+              className="bg-gradient-to-r from-[#8B5CF6] to-[#6D28FF] text-white">
+              {loading ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+              {loading ? "Analyzing…" : summary ? "Regenerate" : "Generate Report"}
+            </Button>
+            <Button variant="outline" onClick={downloadPdf} disabled={!summary || loading || exporting}
+              className="border-white/10 bg-white/[0.02] text-white hover:bg-white/[0.05]">
+              <Download className="w-4 h-4 mr-2" />
+              {exporting ? "Building PDF…" : "Download PDF"}
+            </Button>
           </div>
-        ) : (
-          <p className="text-sm text-white/50">Click Generate Report to get your AI-driven weekly breakdown.</p>
-        )}
+        </div>
+
+        <div ref={reportRef} className="min-h-[240px]">
+          {weekTrades.length === 0 ? (
+            <p className="text-sm text-white/50">No trades in the last 7 days.</p>
+          ) : error && !summary ? (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm">
+              <div className="text-red-300 font-semibold mb-1">Report failed</div>
+              <div className="text-white/70">{error}</div>
+              <Button size="sm" variant="outline" onClick={generate} className="mt-3 border-red-500/30 text-red-300">
+                <RefreshCw className="w-3.5 h-3.5 mr-1.5" /> Retry
+              </Button>
+            </div>
+          ) : loading && !summary ? (
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-1/3 bg-white/[0.04]" />
+              <Skeleton className="h-3 w-full bg-white/[0.04]" />
+              <Skeleton className="h-3 w-11/12 bg-white/[0.04]" />
+              <Skeleton className="h-3 w-4/5 bg-white/[0.04]" />
+              <Skeleton className="h-4 w-1/4 bg-white/[0.04] mt-4" />
+              <Skeleton className="h-3 w-full bg-white/[0.04]" />
+              <Skeleton className="h-3 w-3/4 bg-white/[0.04]" />
+            </div>
+          ) : summary ? (
+            <div className="prose prose-invert prose-sm max-w-none whitespace-pre-wrap text-white/85 leading-relaxed">
+              {summary}
+              {loading && <span className="inline-block ml-1 w-2 h-4 bg-[#A78BFA] animate-pulse align-middle" />}
+            </div>
+          ) : (
+            <p className="text-sm text-white/50">Click Generate Report to get your AI-driven weekly breakdown.</p>
+          )}
+        </div>
+
         {patterns.length > 0 && (
           <div className="mt-4 pt-4 border-t border-white/5">
             <div className="text-xs uppercase tracking-widest text-white/50 mb-2">Patterns this week</div>
