@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay } from "date-fns";
-import { ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
+import { ChevronLeft, ChevronRight, Calendar as CalendarLucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useTrades } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
-import { Link } from "react-router-dom";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { ShaderSelector } from "@/components/ShaderSelector";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
+import { PageHeader } from "@/components/PageHeader";
 
 export default function Calendar() {
   const [currentMonth, setCurrentMonth] = useState(new Date());
