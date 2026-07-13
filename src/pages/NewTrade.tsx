@@ -150,8 +150,15 @@ const NewTrade = () => {
     }
   };
 
+  const { locked: riskLocked, remainingLabel: lockdownRemaining } = useRiskLockdown();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (riskLocked) {
+      toast.error("Risk Lockdown Mode is active. Trade entry is blocked until you release lockdown.");
+      return;
+    }
+    
     
     const tradeData = {
       instrument: formData.instrument,
