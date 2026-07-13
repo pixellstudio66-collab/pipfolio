@@ -612,16 +612,18 @@ const TiltTab = () => {
         <div className="mt-6 flex flex-wrap gap-3">
           {locked ? (
             <Button variant="outline" onClick={releaseLockdown} className="border-emerald-500/40 text-emerald-400">
-              <Lock className="w-4 h-4 mr-2" /> Lockdown Active — Release
+              <Lock className="w-4 h-4 mr-2" /> Release Lockdown{remainingLabel ? ` · ${remainingLabel} left` : ""}
             </Button>
           ) : (
-            <Button onClick={enableLockdown} disabled={tilt.level === "safe"}
-              className="bg-gradient-to-r from-red-500 to-rose-600 text-white disabled:opacity-40">
+            <Button onClick={enableLockdown}
+              className="bg-gradient-to-r from-red-500 to-rose-600 text-white">
               <Lock className="w-4 h-4 mr-2" /> Enable Risk Lockdown Mode
             </Button>
           )}
-          <span className="text-xs text-white/40 self-center">
-            Lockdown blocks new trade entries for 24h. Use it when you're not thinking clearly.
+          <span className="text-xs text-white/40 self-center max-w-md">
+            {locked
+              ? "New trades are blocked across the app. A banner is visible everywhere until you release lockdown."
+              : "Lockdown blocks new trade entries for 24h and pins a banner at the top of the app. Use it when tilted."}
           </span>
         </div>
       </GlassCard>
