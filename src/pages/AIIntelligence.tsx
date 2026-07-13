@@ -576,20 +576,10 @@ const TradeDNATab = () => {
 const TiltTab = () => {
   const { trades } = useTrades();
   const tilt = useMemo(() => detectTilt(trades), [trades]);
-  const [locked, setLocked] = useState(() => localStorage.getItem("pf_risk_lockdown") === "1");
+  const { locked, remainingLabel, enable, release } = useRiskLockdown();
 
-  const enableLockdown = () => {
-    localStorage.setItem("pf_risk_lockdown", "1");
-    localStorage.setItem("pf_risk_lockdown_until", String(Date.now() + 24 * 60 * 60 * 1000));
-    setLocked(true);
-    toast.success("Risk Lockdown enabled for 24 hours. Trade entry buttons will be blocked.");
-  };
-  const releaseLockdown = () => {
-    localStorage.removeItem("pf_risk_lockdown");
-    localStorage.removeItem("pf_risk_lockdown_until");
-    setLocked(false);
-    toast.info("Risk Lockdown released.");
-  };
+  const enableLockdown = () => enable(24);
+  const releaseLockdown = () => release();
 
   const color = tilt.level === "safe" ? "#10B981" : tilt.level === "caution" ? "#F59E0B" : "#EF4444";
 
