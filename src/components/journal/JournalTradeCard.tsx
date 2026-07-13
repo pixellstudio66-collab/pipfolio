@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { ChartMarkerOverlay } from "./ChartMarkerOverlay";
-import { TrendingUp, TrendingDown, ExternalLink } from "lucide-react";
+import { TrendingUp, TrendingDown, ExternalLink, Film } from "lucide-react";
 
 const gradeColor = (g: string | null) => {
   switch (g) {
@@ -87,12 +87,20 @@ export const JournalTradeCard = ({ trade }: { trade: Trade }) => {
         “{oneLineVerdict(trade, m.pnlNet, win)}”
       </p>
 
-      <Link
-        to={`/journal/${trade.id}`}
-        className="mt-3 flex items-center justify-center gap-1.5 text-xs font-medium text-primary hover:underline"
-      >
-        Open full trade <ExternalLink className="w-3 h-3" />
-      </Link>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Link
+          to={`/journal/${trade.id}`}
+          className="flex items-center justify-center gap-1.5 text-xs font-medium text-primary hover:underline"
+        >
+          Details <ExternalLink className="w-3 h-3" />
+        </Link>
+        <Link
+          to={`/replay/${trade.id}`}
+          className="flex items-center justify-center gap-1.5 text-xs font-medium text-purple-300 hover:underline"
+        >
+          <Film className="w-3 h-3" /> Replay
+        </Link>
+      </div>
     </Card>
   );
 };
