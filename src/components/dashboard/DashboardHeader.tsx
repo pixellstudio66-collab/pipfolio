@@ -93,13 +93,15 @@ export const DashboardHeader = () => {
         
         {/* Trading Rule Reminder - Premium Style */}
         <div className="mt-4 p-3.5 bg-gradient-to-r from-primary/8 via-primary/5 to-transparent border border-primary/15 rounded-xl">
-          <p className="text-sm flex items-center gap-3">
-            <span className="flex items-center justify-center w-6 h-6 rounded-lg bg-primary/15">
+          <div className="flex items-start gap-3 text-sm">
+            <span className="flex items-center justify-center w-6 h-6 rounded-lg bg-primary/15 flex-shrink-0 mt-0.5">
               <span className="text-primary text-sm">💡</span>
             </span>
-            <span className="font-semibold text-foreground/90">Daily Reminder:</span>
-            <span className="text-muted-foreground">Follow your system. Max 1% risk. No revenge trades.</span>
-          </p>
+            <p className="min-w-0 leading-snug">
+              <span className="font-semibold text-foreground/90">Daily Reminder: </span>
+              <span className="text-muted-foreground">Follow your system. Max 1% risk. No revenge trades.</span>
+            </p>
+          </div>
         </div>
       </div>
     </div>
