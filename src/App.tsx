@@ -43,6 +43,7 @@ import AIIntelligence from "./pages/AIIntelligence";
 import ProgressTracker from "./pages/ProgressTracker";
 import Leaderboard from "./pages/Leaderboard";
 import BrokerHub from "./pages/BrokerHub";
+import JournalDE from "./pages/JournalDE";
 
 const queryClient = new QueryClient();
 
