@@ -75,6 +75,7 @@ const SECTIONS: NavSection[] = [
     items: [
       { icon: <Sparkles className="w-4 h-4" />, label: "AI Intelligence", href: "/ai-intelligence", badge: "AI" },
       { icon: <Rocket className="w-4 h-4" />, label: "Progress Tracker", href: "/progress", badge: "NEW" },
+      { icon: <Dna className="w-4 h-4" />, label: "Trade DNA", href: "/trade-dna", badge: "NEW" },
       { icon: <Trophy className="w-4 h-4" />, label: "Leaderboard", href: "/leaderboard", badge: "NEW" },
       { icon: <Activity className="w-4 h-4" />, label: "Market Screener", href: "/screener" },
       { icon: <Brain className="w-4 h-4" />, label: "AI Expert Panel", href: "/ai-panel" },
