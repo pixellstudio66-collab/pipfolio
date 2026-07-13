@@ -130,19 +130,56 @@ export const TradingActivityHeatmap = ({ trades }: Props) => {
           <div className="flex gap-[3px]">
             {grid.map((week, wi) => (
               <div key={wi} className="flex flex-col gap-[3px]">
-                {week.map((day, di) => (
-                  <div
-                    key={di}
-                    title={day.pnl !== null ? `${day.date.toISOString().slice(0, 10)}: ${day.pnl >= 0 ? "+" : ""}$${day.pnl.toFixed(2)}` : ""}
-                    className="w-[11px] h-[11px] rounded-[2px]"
-                    style={{ background: cellColor(day.pnl) }}
-                  />
-                ))}
+                {week.map((day, di) => {
+                  const clickable = day.pnl !== null;
+                  return (
+                    <button
+                      key={di}
+                      type="button"
+                      disabled={!clickable}
+                      onClick={() => clickable && setSelectedDate(day.date)}
+                      title={day.pnl !== null ? `${day.date.toISOString().slice(0, 10)}: ${day.pnl >= 0 ? "+" : ""}$${day.pnl.toFixed(2)}` : ""}
+                      className={`w-[11px] h-[11px] rounded-[2px] transition-transform ${clickable ? "cursor-pointer hover:scale-[1.6] hover:ring-1 hover:ring-white/40" : "cursor-default"}`}
+                      style={{ background: cellColor(day.pnl) }}
+                    />
+                  );
+                })}
               </div>
             ))}
           </div>
         </div>
       </div>
+
+      <div className="grid grid-cols-4 gap-3 mt-5 pt-5 border-t border-white/5">
+        <div>
+          <div className="kpi-num text-lg font-bold text-white/95">{tradingDays}</div>
+          <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">Trading Days</div>
+        </div>
+        <div>
+          <div className="kpi-num text-lg font-bold text-white/95">{currentStreak}</div>
+          <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">Current Streak</div>
+        </div>
+        <div>
+          <div className="kpi-num text-lg font-bold text-white/95">{longestStreak}</div>
+          <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">Longest Streak</div>
+        </div>
+        <div>
+          <div className="kpi-num text-lg font-bold" style={{ color: totalPnL >= 0 ? "#10B981" : "#EF4444" }}>
+            {totalPnL >= 0 ? "+" : "-"}${Math.abs(totalPnL).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+          </div>
+          <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">Total P&L</div>
+        </div>
+      </div>
+
+      <DayTradesDialog
+        open={!!selectedDate}
+        onOpenChange={(v) => !v && setSelectedDate(null)}
+        date={selectedDate}
+        trades={trades}
+      />
+    </motion.div>
+  );
+};
 
       <div className="grid grid-cols-4 gap-3 mt-5 pt-5 border-t border-white/5">
         <div>
