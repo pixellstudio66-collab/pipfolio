@@ -6,7 +6,6 @@ import {
   CrosshairMode,
   type IChartApi,
   type ISeriesApi,
-  type Time,
   type UTCTimestamp,
 } from "lightweight-charts";
 import { Card } from "@/components/ui/card";
