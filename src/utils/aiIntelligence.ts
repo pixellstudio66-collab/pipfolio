@@ -241,7 +241,7 @@ export interface TiltResult {
   recommendation: string;
 }
 
-export function detectTilt(trades: Trade[]): TiltResult {
+function _detectTilt(trades: Trade[]): TiltResult {
   const closed = trades.filter(t => t.exit_price !== null);
   const signals: TiltResult["signals"] = [];
   if (closed.length < 3) {
