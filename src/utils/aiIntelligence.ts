@@ -106,7 +106,7 @@ export interface DetectedPattern {
   suggestion: string;
 }
 
-export function detectPatterns(trades: Trade[]): DetectedPattern[] {
+function _detectPatterns(trades: Trade[]): DetectedPattern[] {
   const closed = trades.filter(t => t.exit_price !== null);
   const patterns: DetectedPattern[] = [];
   if (closed.length < 5) return patterns;
