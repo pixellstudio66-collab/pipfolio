@@ -2,6 +2,19 @@ import { Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "./tradeCalculations";
 import { calculateAdvancedMetrics } from "./advancedMetrics";
 
+// Shared memoization keyed by Trade[] reference so recomputes across
+// remounted tabs are free while the underlying trades array is stable.
+const memo = <T,>(fn: (trades: Trade[]) => T) => {
+  const cache = new WeakMap<Trade[], T>();
+  return (trades: Trade[]): T => {
+    const hit = cache.get(trades);
+    if (hit !== undefined) return hit;
+    const v = fn(trades);
+    cache.set(trades, v);
+    return v;
+  };
+};
+
 // ========================================================================
 // BEHAVIORAL SCORES — 7 dimensions + overall Trader Score (0-100)
 // ========================================================================
@@ -19,7 +32,7 @@ export interface BehavioralScores {
 
 const clamp = (n: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
 
-export function calculateBehavioralScores(trades: Trade[]): BehavioralScores {
+function _calculateBehavioralScores(trades: Trade[]): BehavioralScores {
   const closed = trades.filter(t => t.exit_price !== null);
   if (closed.length === 0) {
     return { discipline: 0, consistency: 0, risk: 0, execution: 0, patience: 0, focus: 0, psychology: 0, overall: 0 };
@@ -93,7 +106,7 @@ export interface DetectedPattern {
   suggestion: string;
 }
 
-export function detectPatterns(trades: Trade[]): DetectedPattern[] {
+function _detectPatterns(trades: Trade[]): DetectedPattern[] {
   const closed = trades.filter(t => t.exit_price !== null);
   const patterns: DetectedPattern[] = [];
   if (closed.length < 5) return patterns;
@@ -228,7 +241,7 @@ export interface TiltResult {
   recommendation: string;
 }
 
-export function detectTilt(trades: Trade[]): TiltResult {
+function _detectTilt(trades: Trade[]): TiltResult {
   const closed = trades.filter(t => t.exit_price !== null);
   const signals: TiltResult["signals"] = [];
   if (closed.length < 3) {
@@ -349,7 +362,7 @@ export interface TradeDNA {
   aggressivenessScore: number; // 0-100
 }
 
-export function calculateTradeDNA(trades: Trade[]): TradeDNA {
+function _calculateTradeDNA(trades: Trade[]): TradeDNA {
   const closed = trades.filter(t => t.exit_price !== null);
   if (closed.length === 0) {
     return {
@@ -414,7 +427,7 @@ export function calculateTradeDNA(trades: Trade[]): TradeDNA {
 // COACH CONTEXT — summarize for LLM
 // ========================================================================
 
-export function buildCoachContext(trades: Trade[]): string {
+function _buildCoachContext(trades: Trade[]): string {
   const closed = trades.filter(t => t.exit_price !== null);
   if (closed.length === 0) return "The user has no closed trades yet.";
   const m = calculateAdvancedMetrics(trades);
@@ -442,3 +455,9 @@ TILT: ${tilt.level.toUpperCase()} (score ${tilt.score}). Signals: ${tilt.signals
 DETECTED PATTERNS:
 ${patterns.map(p => `- ${p.title} (${p.severity}): ${p.description}`).join("\n") || "- None detected"}`;
 }
+
+export const calculateBehavioralScores = memo(_calculateBehavioralScores);
+export const detectPatterns = memo(_detectPatterns);
+export const detectTilt = memo(_detectTilt);
+export const calculateTradeDNA = memo(_calculateTradeDNA);
+export const buildCoachContext = memo(_buildCoachContext);

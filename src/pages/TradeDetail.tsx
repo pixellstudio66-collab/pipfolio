@@ -166,12 +166,19 @@ const TradeDetail = () => {
             <Download className="w-4 h-4 mr-2" /> Export
           </Button>
         </div>
-        <div className="w-full overflow-x-auto rounded-lg">
-          <div className="mx-auto" style={{ width: 1080, maxWidth: "100%" }}>
-            <div className="origin-top-left scale-[0.32] sm:scale-[0.55] md:scale-[0.75] lg:scale-100" style={{ width: 1080 }}>
-              <TradeCard trade={cardData} />
-            </div>
+        <div className="tc-wrap w-full overflow-hidden rounded-lg">
+          <div className="tc-inner origin-top-left" style={{ width: 1080 }}>
+            <TradeCard trade={cardData} />
           </div>
+          <style>{`
+            .tc-wrap { --tc-scale: 1; height: calc(880px * var(--tc-scale)); }
+            .tc-inner { transform: scale(var(--tc-scale)); transform-origin: top left; }
+            @media (max-width: 1120px) { .tc-wrap { --tc-scale: 0.85; } }
+            @media (max-width: 960px)  { .tc-wrap { --tc-scale: 0.72; } }
+            @media (max-width: 780px)  { .tc-wrap { --tc-scale: 0.58; } }
+            @media (max-width: 620px)  { .tc-wrap { --tc-scale: 0.46; } }
+            @media (max-width: 480px)  { .tc-wrap { --tc-scale: 0.34; } }
+          `}</style>
         </div>
       </Card>
 
