@@ -1,13 +1,15 @@
 import { motion } from "framer-motion";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
+import { DayTradesDialog } from "./DayTradesDialog";
 
 interface Props { trades: Trade[] }
 
 const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export const TradingActivityHeatmap = ({ trades }: Props) => {
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const { grid, totalPnL, tradingDays, longestStreak, currentStreak, year, monthOffsets } = useMemo(() => {
     const now = new Date();
     const year = now.getFullYear();
@@ -128,14 +130,20 @@ export const TradingActivityHeatmap = ({ trades }: Props) => {
           <div className="flex gap-[3px]">
             {grid.map((week, wi) => (
               <div key={wi} className="flex flex-col gap-[3px]">
-                {week.map((day, di) => (
-                  <div
-                    key={di}
-                    title={day.pnl !== null ? `${day.date.toISOString().slice(0, 10)}: ${day.pnl >= 0 ? "+" : ""}$${day.pnl.toFixed(2)}` : ""}
-                    className="w-[11px] h-[11px] rounded-[2px]"
-                    style={{ background: cellColor(day.pnl) }}
-                  />
-                ))}
+                {week.map((day, di) => {
+                  const clickable = day.pnl !== null;
+                  return (
+                    <button
+                      key={di}
+                      type="button"
+                      disabled={!clickable}
+                      onClick={() => clickable && setSelectedDate(day.date)}
+                      title={day.pnl !== null ? `${day.date.toISOString().slice(0, 10)}: ${day.pnl >= 0 ? "+" : ""}$${day.pnl.toFixed(2)}` : ""}
+                      className={`w-[11px] h-[11px] rounded-[2px] transition-transform ${clickable ? "cursor-pointer hover:scale-[1.6] hover:ring-1 hover:ring-white/40" : "cursor-default"}`}
+                      style={{ background: cellColor(day.pnl) }}
+                    />
+                  );
+                })}
               </div>
             ))}
           </div>
@@ -162,6 +170,13 @@ export const TradingActivityHeatmap = ({ trades }: Props) => {
           <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">Total P&L</div>
         </div>
       </div>
+
+      <DayTradesDialog
+        open={!!selectedDate}
+        onOpenChange={(v) => !v && setSelectedDate(null)}
+        date={selectedDate}
+        trades={trades}
+      />
     </motion.div>
   );
 };

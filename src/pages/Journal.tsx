@@ -15,6 +15,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
 import { CSVImport } from "@/components/CSVImport";
+import { TradeScreenshot } from "@/components/TradeScreenshot";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -335,6 +336,23 @@ const Journal = () => {
                           </p>
                         </div>
                       </div>
+
+                      {(trade.screenshot_before || trade.screenshot_after) && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                          {trade.screenshot_before && (
+                            <div>
+                              <p className="text-xs text-muted-foreground mb-1">Before / Setup</p>
+                              <TradeScreenshot path={trade.screenshot_before} className="max-h-80 object-cover" />
+                            </div>
+                          )}
+                          {trade.screenshot_after && (
+                            <div>
+                              <p className="text-xs text-muted-foreground mb-1">After / Result</p>
+                              <TradeScreenshot path={trade.screenshot_after} className="max-h-80 object-cover" />
+                            </div>
+                          )}
+                        </div>
+                      )}
 
                       {trade.reason && (
                         <div className="mb-4">
