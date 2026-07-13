@@ -9,6 +9,7 @@ import { useRiskSettings } from "@/hooks/useRiskSettings";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { TradeCard, type TradeCardData } from "@/components/TradeCard";
 import { TradeShareDialog } from "@/components/TradeShareDialog";
+import { TradeDoctorCard } from "@/components/ai/TradeDoctorCard";
 
 const TradeDetail = () => {
   const { id } = useParams();
@@ -139,6 +140,13 @@ const TradeDetail = () => {
           </Card>
         ))}
       </div>
+
+      {/* AI Trade Doctor */}
+      <div className="mb-6">
+        <TradeDoctorCard tradeId={trade.id} />
+      </div>
+
+
 
       {/* Notes / reason */}
       {(trade.notes || trade.reason) && (

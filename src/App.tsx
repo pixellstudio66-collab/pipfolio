@@ -44,6 +44,7 @@ import ProgressTracker from "./pages/ProgressTracker";
 import Leaderboard from "./pages/Leaderboard";
 import BrokerHub from "./pages/BrokerHub";
 import JournalDE from "./pages/JournalDE";
+import TradeDNA from "./pages/TradeDNA";
 
 const queryClient = new QueryClient();
 
@@ -87,6 +88,7 @@ function AppRoutes() {
         <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
         <Route path="/broker-hub" element={<ProtectedRoute><BrokerHub /></ProtectedRoute>} />
         <Route path="/journal-de" element={<ProtectedRoute><JournalDE /></ProtectedRoute>} />
+        <Route path="/trade-dna" element={<ProtectedRoute><TradeDNA /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
 
