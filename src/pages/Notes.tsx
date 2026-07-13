@@ -108,8 +108,8 @@ export default function Notes() {
                 </form>
               </DialogContent>
             </Dialog>
-          </div>
-        </div>
+
+
 
         <div className="space-y-4">
           {isLoading ? (
