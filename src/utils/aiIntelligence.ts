@@ -455,3 +455,9 @@ TILT: ${tilt.level.toUpperCase()} (score ${tilt.score}). Signals: ${tilt.signals
 DETECTED PATTERNS:
 ${patterns.map(p => `- ${p.title} (${p.severity}): ${p.description}`).join("\n") || "- None detected"}`;
 }
+
+export const calculateBehavioralScores = memo(_calculateBehavioralScores);
+export const detectPatterns = memo(_detectPatterns);
+export const detectTilt = memo(_detectTilt);
+export const calculateTradeDNA = memo(_calculateTradeDNA);
+export const buildCoachContext = memo(_buildCoachContext);
