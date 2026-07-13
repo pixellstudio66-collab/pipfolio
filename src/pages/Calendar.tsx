@@ -46,7 +46,7 @@ export default function Calendar() {
 
   return (
     <div className="min-h-screen bg-background/80">
-      <PageHeader title="Trading Calendar" subtitle="Daily performance overview" icon={CalendarIcon} />
+      <PageHeader title="Trading Calendar" subtitle="Daily performance overview" icon={CalendarLucideIcon} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
         <MotivationalQuote />
 
