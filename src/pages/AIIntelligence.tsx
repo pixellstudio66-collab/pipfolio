@@ -14,12 +14,14 @@ import { BehavioralRadar } from "@/components/ai/BehavioralRadar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import {
   Brain, LayoutGrid, Calendar, Eye, Fingerprint, AlertTriangle,
   MessageCircle, Sparkles, Send, ShieldAlert, Flame, TrendingUp, TrendingDown,
-  Activity, Zap, Lock, Target,
+  Activity, Zap, Lock, Target, Download, RefreshCw,
 } from "lucide-react";
+import { useRiskLockdown } from "@/hooks/useRiskLockdown";
 import { SidebarStateProvider, useSidebarState } from "@/hooks/useSidebarState";
 import { NotionSidebar } from "@/components/dashboard/NotionSidebar";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
