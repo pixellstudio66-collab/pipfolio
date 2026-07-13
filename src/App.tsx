@@ -88,6 +88,7 @@ function AppRoutes() {
         <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
         <Route path="/broker-hub" element={<ProtectedRoute><BrokerHub /></ProtectedRoute>} />
         <Route path="/journal-de" element={<ProtectedRoute><JournalDE /></ProtectedRoute>} />
+        <Route path="/trade-dna" element={<ProtectedRoute><TradeDNA /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
 
