@@ -55,8 +55,9 @@ const HeroCard = ({
           <span className="text-white/40" style={{ color: `${toneColor}CC` }}>{icon}</span>
         </div>
         <div
-          className={`kpi-num font-bold tracking-tight ${size === "lg" ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"}`}
+          className={`kpi-num font-bold tracking-tight whitespace-nowrap overflow-hidden text-ellipsis ${size === "lg" ? "text-2xl sm:text-3xl lg:text-4xl" : "text-xl sm:text-2xl lg:text-3xl"}`}
           style={{ color: toneColor }}
+          title={value}
         >
           {value}
         </div>
