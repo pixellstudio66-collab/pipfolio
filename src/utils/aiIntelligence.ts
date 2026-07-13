@@ -2,6 +2,19 @@ import { Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "./tradeCalculations";
 import { calculateAdvancedMetrics } from "./advancedMetrics";
 
+// Shared memoization keyed by Trade[] reference so recomputes across
+// remounted tabs are free while the underlying trades array is stable.
+const memo = <T,>(fn: (trades: Trade[]) => T) => {
+  const cache = new WeakMap<Trade[], T>();
+  return (trades: Trade[]): T => {
+    const hit = cache.get(trades);
+    if (hit !== undefined) return hit;
+    const v = fn(trades);
+    cache.set(trades, v);
+    return v;
+  };
+};
+
 // ========================================================================
 // BEHAVIORAL SCORES — 7 dimensions + overall Trader Score (0-100)
 // ========================================================================
