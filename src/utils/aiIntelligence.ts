@@ -362,7 +362,7 @@ export interface TradeDNA {
   aggressivenessScore: number; // 0-100
 }
 
-export function calculateTradeDNA(trades: Trade[]): TradeDNA {
+function _calculateTradeDNA(trades: Trade[]): TradeDNA {
   const closed = trades.filter(t => t.exit_price !== null);
   if (closed.length === 0) {
     return {
