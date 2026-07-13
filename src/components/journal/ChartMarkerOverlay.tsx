@@ -54,14 +54,23 @@ export const ChartMarkerOverlay = ({
         )}
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {markers.map((m) => (
-          <span
-            key={m.label}
-            className={`px-2 py-0.5 rounded text-[10px] font-medium ${m.color}`}
-          >
-            {m.label} {m.value.toFixed(4)}
-          </span>
-        ))}
+        {markers.map((m) => {
+          const abs = Math.abs(m.value);
+          const decimals = abs >= 1000 ? 2 : abs >= 10 ? 3 : 4;
+          const formatted = m.value.toLocaleString(undefined, {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+          });
+          return (
+            <span
+              key={m.label}
+              className={`px-2 py-0.5 rounded text-[10px] font-medium max-w-full truncate ${m.color}`}
+              title={`${m.label} ${formatted}`}
+            >
+              {m.label} {formatted}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
