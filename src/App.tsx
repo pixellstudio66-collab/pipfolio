@@ -98,6 +98,7 @@ function AppContent() {
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <RiskLockdownBanner />
         <AppRoutes />
         <PersistentCharts />
         <AgentChatBubble />
