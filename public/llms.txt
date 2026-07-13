@@ -1,0 +1,14 @@
+# Pipfolio
+
+> Premium AI-powered trading journal and analytics platform for serious traders. Track trades, detect behavioral patterns, and improve performance with an institutional-grade AI coach.
+
+Pipfolio helps traders journal every trade, review performance with advanced analytics (win rate, R-multiple, expectancy, drawdown), detect tilt/revenge-trading behavior, and receive personalized weekly AI coaching. The app is a private, authenticated product — only the marketing pages are indexed publicly.
+
+## Pages
+
+- [Home](/): Product overview, features, and pricing for the Pipfolio trading journal.
+- [Sign in](/auth): Log in or create a Pipfolio account.
+
+## Optional
+
+- [Sitemap](/sitemap.xml): Machine-readable list of public URLs.
