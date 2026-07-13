@@ -141,6 +141,13 @@ const TradeDetail = () => {
         ))}
       </div>
 
+      {/* AI Trade Doctor */}
+      <div className="mb-6">
+        <TradeDoctorCard tradeId={trade.id} />
+      </div>
+
+
+
       {/* Notes / reason */}
       {(trade.notes || trade.reason) && (
         <div className="grid md:grid-cols-2 gap-3 mb-6">
