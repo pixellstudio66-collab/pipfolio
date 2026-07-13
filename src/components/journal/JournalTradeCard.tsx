@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { ChartMarkerOverlay } from "./ChartMarkerOverlay";
-import { TrendingUp, TrendingDown, ExternalLink } from "lucide-react";
+import { TrendingUp, TrendingDown, ExternalLink, Film } from "lucide-react";
 
 const gradeColor = (g: string | null) => {
   switch (g) {
