@@ -24,6 +24,7 @@ import {
   LogOut,
   Trophy,
   Link2,
+  Dna,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
