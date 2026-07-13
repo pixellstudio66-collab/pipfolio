@@ -65,6 +65,7 @@ const SECTIONS: NavSection[] = [
       { icon: <History className="w-4 h-4" />, label: "Trade Replay", href: "/backtesting" },
       { icon: <CandlestickChart className="w-4 h-4" />, label: "Web Terminal", href: "/charts", badge: "LIVE" },
       { icon: <Database className="w-4 h-4" />, label: "Trades", href: "/journal" },
+      { icon: <Camera className="w-4 h-4" />, label: "Journal D&E", href: "/journal-de", badge: "NEW" },
       { icon: <BookOpen className="w-4 h-4" />, label: "Journal", href: "/notes" },
     ],
   },
