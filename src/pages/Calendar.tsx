@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay } from "date-fns";
-import { ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
+import { ChevronLeft, ChevronRight, Calendar as CalendarLucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useTrades } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
-import { Link } from "react-router-dom";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { ShaderSelector } from "@/components/ShaderSelector";
 import { MotivationalQuote } from "@/components/MotivationalQuote";
+import { PageHeader } from "@/components/PageHeader";
 
 export default function Calendar() {
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -47,42 +45,11 @@ export default function Calendar() {
   };
 
   return (
-    <div className="min-h-screen bg-background/80 p-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-background/80">
+      <PageHeader title="Trading Calendar" subtitle="Daily performance overview" icon={CalendarLucideIcon} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
         <MotivationalQuote />
-        
-        <div className="mb-6 flex items-center justify-between mt-6">
-          <div className="flex items-center gap-4">
-            <Link to="/dashboard">
-              <Button variant="ghost" size="icon">
-                <ArrowLeft className="w-5 h-5" />
-              </Button>
-            </Link>
-            <div>
-              <h1 className="text-3xl font-bold mb-2">Trading Calendar</h1>
-              <p className="text-muted-foreground">Daily performance overview</p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <ShaderSelector />
-            <ThemeToggle />
-            <Link to="/dashboard">
-              <Button variant="outline">Dashboard</Button>
-            </Link>
-            <Link to="/journal">
-              <Button variant="outline">Journal</Button>
-            </Link>
-            <Link to="/goals">
-              <Button variant="outline">Goals</Button>
-            </Link>
-            <Link to="/notes">
-              <Button variant="outline">Notes</Button>
-            </Link>
-            <Link to="/cars">
-              <Button variant="outline">Cars</Button>
-            </Link>
-          </div>
-        </div>
+
 
         <Card className="p-6">
           <div className="flex items-center justify-between mb-6">
