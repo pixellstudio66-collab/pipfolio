@@ -180,27 +180,3 @@ export const TradingActivityHeatmap = ({ trades }: Props) => {
     </motion.div>
   );
 };
-
-      <div className="grid grid-cols-4 gap-3 mt-5 pt-5 border-t border-white/5">
-        <div>
-          <div className="kpi-num text-lg font-bold text-white/95">{tradingDays}</div>
-          <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">Trading Days</div>
-        </div>
-        <div>
-          <div className="kpi-num text-lg font-bold text-white/95">{currentStreak}</div>
-          <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">Current Streak</div>
-        </div>
-        <div>
-          <div className="kpi-num text-lg font-bold text-white/95">{longestStreak}</div>
-          <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">Longest Streak</div>
-        </div>
-        <div>
-          <div className="kpi-num text-lg font-bold" style={{ color: totalPnL >= 0 ? "#10B981" : "#EF4444" }}>
-            {totalPnL >= 0 ? "+" : "-"}${Math.abs(totalPnL).toLocaleString(undefined, { maximumFractionDigits: 0 })}
-          </div>
-          <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">Total P&L</div>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
