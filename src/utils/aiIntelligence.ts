@@ -427,7 +427,7 @@ function _calculateTradeDNA(trades: Trade[]): TradeDNA {
 // COACH CONTEXT — summarize for LLM
 // ========================================================================
 
-export function buildCoachContext(trades: Trade[]): string {
+function _buildCoachContext(trades: Trade[]): string {
   const closed = trades.filter(t => t.exit_price !== null);
   if (closed.length === 0) return "The user has no closed trades yet.";
   const m = calculateAdvancedMetrics(trades);
