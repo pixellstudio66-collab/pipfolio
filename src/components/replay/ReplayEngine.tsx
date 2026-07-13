@@ -116,9 +116,12 @@ export const ReplayEngine = ({ trade }: Props) => {
     }));
     s.setData(visible);
 
-    // Reset price lines each update to avoid duplicates
-    // @ts-expect-error priceLines API not typed on ISeriesApi in v5 minimal types
-    (s.priceLines?.() || []).forEach((pl: any) => s.removePriceLine(pl));
+    // Clear existing price lines before recreating them
+    const existing = (s as unknown as { priceLines?: () => unknown[] }).priceLines?.() || [];
+    for (const pl of existing) {
+      try { s.removePriceLine(pl as never); } catch { /* ignore */ }
+    }
+
 
     const entryLine = s.createPriceLine({
       price: trade.entryPrice,
