@@ -351,7 +351,18 @@ const NewTrade = () => {
 
   function ProForm() { return (
         <Card className="p-8 bg-card border-border">
-          <form onSubmit={handleSubmit} className="space-y-6">
+          {riskLocked && (
+            <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 flex items-start gap-3">
+              <Lock className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <div className="font-semibold text-red-300">Risk Lockdown Mode is active</div>
+                <div className="text-white/70">
+                  New trades cannot be saved{lockdownRemaining ? ` for ${lockdownRemaining}` : ""}. Release lockdown from the AI Intelligence · Tilt tab.
+                </div>
+              </div>
+            </div>
+          )}
+          <form onSubmit={handleSubmit} className={`space-y-6 ${riskLocked ? "opacity-60 pointer-events-none" : ""}`}>
             {/* Trade Details */}
             <div className="space-y-4">
               <h2 className="text-xl font-semibold">Trade Details</h2>
