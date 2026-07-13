@@ -87,40 +87,25 @@ export default function Goals() {
   };
 
   return (
-    <div className="min-h-screen bg-background/80 p-6">
-      <div className="max-w-7xl mx-auto">
-        <MotivationalQuote />
-        
-        <div className="mb-6 flex items-center justify-between mt-6">
-          <div className="flex items-center gap-4">
-            <Link to="/dashboard">
-              <Button variant="ghost" size="icon">
-                <ArrowLeft className="w-5 h-5" />
+    <div className="min-h-screen bg-background/80">
+      <PageHeader
+        title="Goals & Targets"
+        subtitle="Track your trading objectives"
+        icon={Target}
+        primaryAction={
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="h-8">
+                <Plus className="h-4 w-4 sm:mr-1.5" />
+                <span className="hidden sm:inline">New Goal</span>
               </Button>
-            </Link>
-            <div>
-              <h1 className="text-3xl font-bold mb-2">Goals & Targets</h1>
-              <p className="text-muted-foreground">Track your trading objectives</p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <ShaderSelector />
-            <ThemeToggle />
-            <Link to="/dashboard">
-              <Button variant="outline">Dashboard</Button>
-            </Link>
-            <Link to="/journal">
-              <Button variant="outline">Journal</Button>
-            </Link>
-            <Link to="/calendar">
-              <Button variant="outline">Calendar</Button>
-            </Link>
-            <Link to="/notes">
-              <Button variant="outline">Notes</Button>
-            </Link>
-            <Link to="/cars">
-              <Button variant="outline">Cars</Button>
-            </Link>
+            </DialogTrigger>
+          </Dialog>
+        }
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <MotivationalQuote />
+
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
                 <Button>
