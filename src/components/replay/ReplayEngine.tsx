@@ -197,7 +197,7 @@ export const ReplayEngine = ({ trade }: Props) => {
         <div>
           <h3 className="text-lg font-bold">{trade.instrument} · Replay</h3>
           <p className="text-[11px] text-muted-foreground">
-            {source === "binance" ? "Live Binance historical data" : source === "synthetic" ? "Synthetic data around trade entry" : ""}
+            {source === "binance" ? "Live Binance historical data" : source === "twelvedata" ? "Live Twelve Data historical" : source === "synthetic" ? "Synthetic data around trade entry" : ""}
             {" · "}{candles.length} candles · frame {index + 1}/{candles.length}
           </p>
         </div>
