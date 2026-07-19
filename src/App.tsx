@@ -93,6 +93,8 @@ function AppRoutes() {
         <Route path="/journal-de" element={<ProtectedRoute><JournalDE /></ProtectedRoute>} />
         <Route path="/trade-dna" element={<ProtectedRoute><TradeDNA /></ProtectedRoute>} />
         <Route path="/setup-finder" element={<ProtectedRoute><AISetupFinder /></ProtectedRoute>} />
+        <Route path="/performance-lab" element={<ProtectedRoute><PerformanceLab /></ProtectedRoute>} />
+        <Route path="/behavioral" element={<ProtectedRoute><BehavioralEngine /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
 
