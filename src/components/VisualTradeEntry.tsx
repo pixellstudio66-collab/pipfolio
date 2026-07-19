@@ -421,29 +421,30 @@ export const VisualTradeEntry = ({ onSaved }: Props) => {
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Risk (at SL)</span>
               <span className="font-mono font-semibold text-red-400">
-                {preview.riskAmount != null ? `−$${Math.abs(preview.riskAmount).toFixed(2)}` : "—"}
+                {preview.atSL ? `−$${Math.abs(preview.atSL.netPnL).toFixed(2)}` : "—"}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Reward (at TP)</span>
               <span className="font-mono font-semibold text-emerald-400">
-                {preview.rewardAmount != null ? `+$${preview.rewardAmount.toFixed(2)}` : "—"}
+                {preview.atTP ? `+$${preview.atTP.netPnL.toFixed(2)}` : "—"}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs pt-2 border-t border-border/30">
               <span className="text-muted-foreground">R:R</span>
               <span className="font-mono font-bold">
-                {preview.rrPlanned != null ? `1 : ${preview.rrPlanned.toFixed(2)}` : "—"}
+                {preview.planned.rrPlanned != null ? `1 : ${preview.planned.rrPlanned.toFixed(2)}` : "—"}
               </span>
             </div>
-            {preview.pipsToSL != null && (
+            {preview.atSL?.pips != null && (
               <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-                <span>{Math.abs(preview.pipsToSL).toFixed(1)} pips risk</span>
-                {preview.pipsToTP != null && <span>{Math.abs(preview.pipsToTP).toFixed(1)} pips reward</span>}
+                <span>{Math.abs(preview.atSL.pips).toFixed(1)} pips risk</span>
+                {preview.atTP?.pips != null && <span>{Math.abs(preview.atTP.pips).toFixed(1)} pips reward</span>}
               </div>
             )}
           </div>
         )}
+
 
         <Button
           onClick={captureAndSave}
