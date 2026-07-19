@@ -284,11 +284,15 @@ const NewTrade = () => {
         </div>
 
         {!isEdit ? (
-          <Tabs defaultValue="quick" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 max-w-sm mb-4">
+          <Tabs defaultValue="visual" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 max-w-lg mb-4">
+              <TabsTrigger value="visual" className="gap-2"><LineChart className="w-4 h-4" /> Visual</TabsTrigger>
               <TabsTrigger value="quick" className="gap-2"><Zap className="w-4 h-4" /> Quick</TabsTrigger>
               <TabsTrigger value="pro" className="gap-2"><Settings2 className="w-4 h-4" /> Pro</TabsTrigger>
             </TabsList>
+            <TabsContent value="visual">
+              <VisualTradeEntry onSaved={() => navigate("/journal")} />
+            </TabsContent>
             <TabsContent value="quick">
               <QuickTradeEntry onSaved={(p) => {
                 if (p && p.exit_price != null) {
