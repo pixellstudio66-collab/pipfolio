@@ -46,6 +46,8 @@ import BrokerHub from "./pages/BrokerHub";
 import JournalDE from "./pages/JournalDE";
 import TradeDNA from "./pages/TradeDNA";
 import AISetupFinder from "./pages/AISetupFinder";
+import PerformanceLab from "./pages/PerformanceLab";
+import BehavioralEngine from "./pages/BehavioralEngine";
 
 const queryClient = new QueryClient();
 
@@ -91,6 +93,8 @@ function AppRoutes() {
         <Route path="/journal-de" element={<ProtectedRoute><JournalDE /></ProtectedRoute>} />
         <Route path="/trade-dna" element={<ProtectedRoute><TradeDNA /></ProtectedRoute>} />
         <Route path="/setup-finder" element={<ProtectedRoute><AISetupFinder /></ProtectedRoute>} />
+        <Route path="/performance-lab" element={<ProtectedRoute><PerformanceLab /></ProtectedRoute>} />
+        <Route path="/behavioral" element={<ProtectedRoute><BehavioralEngine /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
 
