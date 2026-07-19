@@ -92,6 +92,10 @@ const DashboardContent = () => {
           {/* Hero KPIs */}
           <PipfolioHeroKPIs metrics={metrics} trades={trades} startingBalance={startingBalance} />
 
+          {/* AI Insights Feed — Bloomberg-style live discoveries */}
+          <AIInsightsFeed trades={trades} />
+
+
           {/* Trade Score + Activity */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <TradeScoreRadar metrics={metrics} />
