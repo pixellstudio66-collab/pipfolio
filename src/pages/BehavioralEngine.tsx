@@ -27,13 +27,13 @@ interface Checkin {
   notes: string | null;
 }
 
-const DIMENSIONS = [
+const DIMENSIONS: ReadonlyArray<{ key: "mood" | "stress" | "energy" | "focus" | "confidence"; label: string; icon: any; color: string; invert?: boolean }> = [
   { key: "mood", label: "Mood", icon: Heart, color: "text-pink-400" },
   { key: "stress", label: "Stress", icon: ShieldCheck, color: "text-amber-400", invert: true },
   { key: "energy", label: "Energy", icon: Zap, color: "text-emerald-400" },
   { key: "focus", label: "Focus", icon: Focus, color: "text-blue-400" },
   { key: "confidence", label: "Confidence", icon: Brain, color: "text-purple-400" },
-] as const;
+];
 
 function todayISO() { return new Date().toISOString().slice(0, 10); }
 
