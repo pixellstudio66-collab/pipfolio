@@ -163,6 +163,51 @@ export type Database = {
         }
         Relationships: []
       }
+      behavioral_checkins: {
+        Row: {
+          checkin_date: string
+          confidence: number | null
+          created_at: string
+          energy: number | null
+          focus: number | null
+          id: string
+          mood: number | null
+          notes: string | null
+          sleep_hours: number | null
+          stress: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          checkin_date?: string
+          confidence?: number | null
+          created_at?: string
+          energy?: number | null
+          focus?: number | null
+          id?: string
+          mood?: number | null
+          notes?: string | null
+          sleep_hours?: number | null
+          stress?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          checkin_date?: string
+          confidence?: number | null
+          created_at?: string
+          energy?: number | null
+          focus?: number | null
+          id?: string
+          mood?: number | null
+          notes?: string | null
+          sleep_hours?: number | null
+          stress?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       broker_accounts: {
         Row: {
           account_name: string
