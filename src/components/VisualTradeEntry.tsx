@@ -186,20 +186,26 @@ export const VisualTradeEntry = ({ onSaved }: Props) => {
 
   // ---- Live P&L preview ----
   const preview = useMemo(() => {
-    const e = parseFloat(entry), s = parseFloat(sl), t = parseFloat(tp), lots = parseFloat(size);
+    const e = parseFloat(entry), sVal = parseFloat(sl), t = parseFloat(tp), lots = parseFloat(size);
     if (!symbol || !e || !lots) return null;
-    return calculatePnL({
-      instrument: symbol,
-      direction,
-      entryPrice: e,
-      exitPrice: null,
-      stopLoss: s || null,
-      target: t || null,
-      lots,
-      fees: parseFloat(fees) || 0,
-      leverage: riskSettings?.leverage ?? null,
+    const atSL = sVal ? calculatePnL({
+      instrument: symbol, direction, entryPrice: e, exitPrice: sVal,
+      stopLoss: sVal || null, target: t || null, lots,
+      fees: parseFloat(fees) || 0, leverage: riskSettings?.leverage ?? null,
+    }) : null;
+    const atTP = t ? calculatePnL({
+      instrument: symbol, direction, entryPrice: e, exitPrice: t,
+      stopLoss: sVal || null, target: t || null, lots,
+      fees: parseFloat(fees) || 0, leverage: riskSettings?.leverage ?? null,
+    }) : null;
+    const planned = calculatePnL({
+      instrument: symbol, direction, entryPrice: e, exitPrice: null,
+      stopLoss: sVal || null, target: t || null, lots,
+      fees: parseFloat(fees) || 0, leverage: riskSettings?.leverage ?? null,
     });
+    return { atSL, atTP, planned };
   }, [symbol, direction, entry, sl, tp, size, fees, riskSettings?.leverage]);
+
 
   // ---- Capture & Save ----
   const captureAndSave = async () => {
