@@ -35,6 +35,7 @@ import { TradeShareDialog } from "@/components/TradeShareDialog";
 import type { TradeCardData } from "@/components/TradeCard";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { QuickTradeEntry } from "@/components/QuickTradeEntry";
+import { VisualTradeEntry } from "@/components/VisualTradeEntry";
 import { PositionSizerDialog } from "@/components/PositionSizerDialog";
 import { calculatePnL } from "@/utils/pnlCalculator";
 import { useAuth } from "@/hooks/useAuth";
