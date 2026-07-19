@@ -45,7 +45,7 @@ function analyzeSetups(trades: Trade[]): SetupStats[] {
   const closed = trades.filter((t) => t.exit_price !== null && t.exit_price !== undefined);
   const groups = new Map<string, Trade[]>();
   for (const t of closed) {
-    const dir = (t.direction as "long" | "short") ?? "long";
+    const dir: "long" | "short" = (t.position_type as "long" | "short") ?? "long";
     const key = `${t.instrument}|${sessionOf(new Date(t.entry_date))}|${dir}`;
     (groups.get(key) ?? groups.set(key, []).get(key)!).push(t);
   }
