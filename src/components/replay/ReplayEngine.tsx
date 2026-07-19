@@ -43,7 +43,7 @@ export const ReplayEngine = ({ trade }: Props) => {
   const tf = useMemo(() => getTimeframe(tfId), [tfId]);
 
   const [candles, setCandles] = useState<Candle[]>([]);
-  const [source, setSource] = useState<"binance" | "synthetic" | "">("");
+  const [source, setSource] = useState<"binance" | "twelvedata" | "synthetic" | "">("");
   const [loading, setLoading] = useState(true);
   const [index, setIndex] = useState(0);           // last revealed candle index
   const [playing, setPlaying] = useState(false);
