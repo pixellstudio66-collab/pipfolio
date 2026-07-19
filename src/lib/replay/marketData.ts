@@ -9,13 +9,11 @@ export interface Candle {
   volume?: number;
 }
 
-// Common crypto pairs Binance carries. Everything else falls back to synthetic data.
 const BINANCE_HINTS = ["BTC", "ETH", "SOL", "BNB", "XRP", "ADA", "DOGE", "LINK", "AVAX", "MATIC", "DOT", "TON", "TRX", "USDT", "USDC"];
 
 const symbolToBinance = (raw: string): string | null => {
   const s = raw.replace(/[/\-\s]/g, "").toUpperCase();
   if (!BINANCE_HINTS.some((h) => s.includes(h))) return null;
-  // e.g. BTCUSD → BTCUSDT
   if (/USDT$/.test(s)) return s;
   if (/USD$/.test(s)) return s.replace(/USD$/, "USDT");
   return s + "USDT";
@@ -46,9 +44,32 @@ async function fetchBinance(symbol: string, tf: TimeframeDef, entryMs: number, w
   }
 }
 
-/**
- * Seeded pseudo-random for reproducible synthetic charts per trade.
- */
+// Twelve Data via our market-data edge function for forex/metals/indices/stocks
+async function fetchViaTwelveData(symbol: string, tf: TimeframeDef, bars: number): Promise<Candle[] | null> {
+  try {
+    const base = (import.meta as any).env.VITE_SUPABASE_URL;
+    const key = (import.meta as any).env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    if (!base) return null;
+    const url = `${base}/functions/v1/market-data?type=ohlcv&symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(tf.id)}&outputsize=${bars}`;
+    const res = await fetch(url, {
+      headers: key ? { Authorization: `Bearer ${key}` } : {},
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json.closes || json.closes.length < 5) return null;
+    return json.closes.map((_c: number, i: number) => ({
+      time: Math.floor(json.timestamps[i] / 1000),
+      open: json.opens[i],
+      high: json.highs[i],
+      low: json.lows[i],
+      close: json.closes[i],
+      volume: json.volumes?.[i] ?? 0,
+    }));
+  } catch {
+    return null;
+  }
+}
+
 function mulberry32(seed: number) {
   let a = seed >>> 0;
   return () => {
@@ -76,7 +97,6 @@ function syntheticCandles(seed: number, entryPrice: number, tf: TimeframeDef, en
     const low = Math.min(open, close) - wick;
     out.push({ time: t, open, high, low, close, volume: Math.floor(rand() * 1000) });
   }
-  // Anchor the middle candle around entryPrice so entry marker aligns visually
   const mid = out[half];
   if (mid) {
     const shift = entryPrice - mid.close;
@@ -100,13 +120,14 @@ export interface FetchArgs {
 
 export interface FetchResult {
   candles: Candle[];
-  source: "binance" | "synthetic";
+  source: "binance" | "twelvedata" | "synthetic";
 }
 
 /**
  * Best-effort historical fetch:
- * - Tries Binance for crypto pairs (public REST, no key)
- * - Otherwise generates deterministic synthetic OHLCV around the trade entry
+ * - Crypto → Binance (public REST, no key)
+ * - Forex / metals / indices / stocks → Twelve Data via market-data edge function
+ * - Fallback → deterministic synthetic (only if both real sources fail)
  */
 export async function fetchHistorical({ instrument, entryPrice, entryMs, tf, bars = 300 }: FetchArgs): Promise<FetchResult> {
   const bin = symbolToBinance(instrument);
@@ -114,7 +135,9 @@ export async function fetchHistorical({ instrument, entryPrice, entryMs, tf, bar
     const data = await fetchBinance(bin, tf, entryMs, bars);
     if (data && data.length >= 20) return { candles: data, source: "binance" };
   }
-  // deterministic seed from symbol + entryMs so the same trade always replays the same chart
+  const td = await fetchViaTwelveData(instrument, tf, bars);
+  if (td && td.length >= 20) return { candles: td, source: "twelvedata" };
+
   const seed = Array.from(instrument).reduce((s, c) => s + c.charCodeAt(0), 0) + Math.floor(entryMs / 1000);
   return { candles: syntheticCandles(seed, entryPrice, tf, entryMs, bars), source: "synthetic" };
 }
