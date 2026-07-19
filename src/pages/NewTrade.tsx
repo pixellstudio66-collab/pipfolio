@@ -330,11 +330,11 @@ const NewTrade = () => {
               }} />
             </TabsContent>
             <TabsContent value="pro">
-              {proForm}
+              {ProForm()}
             </TabsContent>
           </Tabs>
         ) : (
-          proForm
+          ProForm()
         )}
       </main>
 
