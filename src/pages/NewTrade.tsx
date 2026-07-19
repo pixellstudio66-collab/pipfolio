@@ -853,7 +853,7 @@ const NewTrade = () => {
             </div>
           </form>
         </Card>
-  ); }
+  );
 };
 
 export default NewTrade;
