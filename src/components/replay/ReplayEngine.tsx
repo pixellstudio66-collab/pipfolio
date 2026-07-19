@@ -43,7 +43,7 @@ export const ReplayEngine = ({ trade }: Props) => {
   const tf = useMemo(() => getTimeframe(tfId), [tfId]);
 
   const [candles, setCandles] = useState<Candle[]>([]);
-  const [source, setSource] = useState<"binance" | "synthetic" | "">("");
+  const [source, setSource] = useState<"binance" | "twelvedata" | "synthetic" | "">("");
   const [loading, setLoading] = useState(true);
   const [index, setIndex] = useState(0);           // last revealed candle index
   const [playing, setPlaying] = useState(false);
@@ -197,7 +197,7 @@ export const ReplayEngine = ({ trade }: Props) => {
         <div>
           <h3 className="text-lg font-bold">{trade.instrument} · Replay</h3>
           <p className="text-[11px] text-muted-foreground">
-            {source === "binance" ? "Live Binance historical data" : source === "synthetic" ? "Synthetic data around trade entry" : ""}
+            {source === "binance" ? "Live Binance historical data" : source === "twelvedata" ? "Live Twelve Data historical" : source === "synthetic" ? "Synthetic data around trade entry" : ""}
             {" · "}{candles.length} candles · frame {index + 1}/{candles.length}
           </p>
         </div>

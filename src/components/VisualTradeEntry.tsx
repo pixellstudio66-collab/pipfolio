@@ -66,7 +66,7 @@ export const VisualTradeEntry = ({ onSaved }: Props) => {
   const [fees, setFees] = useState<string>("0");
 
   const [candles, setCandles] = useState<Candle[]>([]);
-  const [source, setSource] = useState<"binance" | "synthetic" | "">("");
+  const [source, setSource] = useState<"binance" | "twelvedata" | "synthetic" | "">("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -342,7 +342,7 @@ export const VisualTradeEntry = ({ onSaved }: Props) => {
           )}
           {source && !loading && (
             <div className="absolute bottom-3 right-3 text-[10px] uppercase tracking-wider text-muted-foreground bg-background/60 backdrop-blur px-2 py-0.5 rounded">
-              {source === "binance" ? "Live · Binance" : "Simulated"}
+              {source === "binance" ? "Live · Binance" : source === "twelvedata" ? "Live · Twelve Data" : "Simulated"}
             </div>
           )}
         </div>
