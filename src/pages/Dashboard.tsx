@@ -19,6 +19,7 @@ import { PipfolioHeroKPIs } from "@/components/dashboard/PipfolioHeroKPIs";
 import { TradeScoreRadar } from "@/components/dashboard/TradeScoreRadar";
 import { TradingActivityHeatmap } from "@/components/dashboard/TradingActivityHeatmap";
 import { PipfolioKPIStrip } from "@/components/dashboard/PipfolioKPIStrip";
+import { AIInsightsFeed } from "@/components/dashboard/AIInsightsFeed";
 import { Skeleton } from "@/components/ui/skeleton";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { useAuth } from "@/hooks/useAuth";
