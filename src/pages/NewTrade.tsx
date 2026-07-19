@@ -347,9 +347,9 @@ const NewTrade = () => {
     </div>
   );
 
-  function ProForm() { return null; }
-  const proForm = (
+  function ProForm() { return (
         <Card className="p-8 bg-card border-border">
+
 
           {riskLocked && (
             <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 flex items-start gap-3">
