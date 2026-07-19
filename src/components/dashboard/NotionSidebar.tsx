@@ -74,6 +74,7 @@ const SECTIONS: NavSection[] = [
     title: "Intelligence",
     items: [
       { icon: <Sparkles className="w-4 h-4" />, label: "AI Intelligence", href: "/ai-intelligence", badge: "AI" },
+      { icon: <Trophy className="w-4 h-4" />, label: "Setup Finder", href: "/setup-finder", badge: "AI" },
       { icon: <Rocket className="w-4 h-4" />, label: "Progress Tracker", href: "/progress", badge: "NEW" },
       { icon: <Dna className="w-4 h-4" />, label: "Trade DNA", href: "/trade-dna", badge: "NEW" },
       { icon: <Trophy className="w-4 h-4" />, label: "Leaderboard", href: "/leaderboard", badge: "NEW" },
