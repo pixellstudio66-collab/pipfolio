@@ -66,7 +66,7 @@ export const VisualTradeEntry = ({ onSaved }: Props) => {
   const [fees, setFees] = useState<string>("0");
 
   const [candles, setCandles] = useState<Candle[]>([]);
-  const [source, setSource] = useState<"binance" | "synthetic" | "">("");
+  const [source, setSource] = useState<"binance" | "twelvedata" | "synthetic" | "">("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
