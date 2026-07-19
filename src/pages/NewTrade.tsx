@@ -25,7 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronsUpDown, Upload, Star, Zap, Settings2 } from "lucide-react";
+import { ArrowLeft, Check, ChevronsUpDown, Upload, Star, Zap, Settings2, LineChart } from "lucide-react";
 import { useTrades } from "@/hooks/useTrades";
 import { supabase } from "@/integrations/supabase/client";
 import { INSTRUMENTS, INSTRUMENT_LABELS, type InstrumentCategory } from "@/data/instruments";
@@ -35,6 +35,7 @@ import { TradeShareDialog } from "@/components/TradeShareDialog";
 import type { TradeCardData } from "@/components/TradeCard";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { QuickTradeEntry } from "@/components/QuickTradeEntry";
+import { VisualTradeEntry } from "@/components/VisualTradeEntry";
 import { PositionSizerDialog } from "@/components/PositionSizerDialog";
 import { calculatePnL } from "@/utils/pnlCalculator";
 import { useAuth } from "@/hooks/useAuth";
@@ -283,11 +284,15 @@ const NewTrade = () => {
         </div>
 
         {!isEdit ? (
-          <Tabs defaultValue="quick" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 max-w-sm mb-4">
+          <Tabs defaultValue="visual" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 max-w-lg mb-4">
+              <TabsTrigger value="visual" className="gap-2"><LineChart className="w-4 h-4" /> Visual</TabsTrigger>
               <TabsTrigger value="quick" className="gap-2"><Zap className="w-4 h-4" /> Quick</TabsTrigger>
               <TabsTrigger value="pro" className="gap-2"><Settings2 className="w-4 h-4" /> Pro</TabsTrigger>
             </TabsList>
+            <TabsContent value="visual">
+              <VisualTradeEntry onSaved={() => navigate("/journal")} />
+            </TabsContent>
             <TabsContent value="quick">
               <QuickTradeEntry onSaved={(p) => {
                 if (p && p.exit_price != null) {
