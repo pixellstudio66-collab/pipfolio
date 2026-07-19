@@ -46,6 +46,8 @@ import BrokerHub from "./pages/BrokerHub";
 import JournalDE from "./pages/JournalDE";
 import TradeDNA from "./pages/TradeDNA";
 import AISetupFinder from "./pages/AISetupFinder";
+import PerformanceLab from "./pages/PerformanceLab";
+import BehavioralEngine from "./pages/BehavioralEngine";
 
 const queryClient = new QueryClient();
 
