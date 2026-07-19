@@ -98,11 +98,11 @@ export function computeInsights(trades: Trade[], limit = 12): Insight[] {
   // --- Symbol / instrument insight ---
   const symbolStats = new Map<string, { n: number; w: number; pnl: number }>();
   for (const x of t) {
-    const s = symbolStats.get(x.symbol) ?? { n: 0, w: 0, pnl: 0 };
+    const s = symbolStats.get(x.instrument) ?? { n: 0, w: 0, pnl: 0 };
     s.n++;
     if (pnl(x) > 0) s.w++;
     s.pnl += pnl(x);
-    symbolStats.set(x.symbol, s);
+    symbolStats.set(x.instrument, s);
   }
   const bySymbol = [...symbolStats.entries()]
     .filter(([, s]) => s.n >= 3)
