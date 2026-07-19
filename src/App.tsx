@@ -45,6 +45,7 @@ import Leaderboard from "./pages/Leaderboard";
 import BrokerHub from "./pages/BrokerHub";
 import JournalDE from "./pages/JournalDE";
 import TradeDNA from "./pages/TradeDNA";
+import AISetupFinder from "./pages/AISetupFinder";
 
 const queryClient = new QueryClient();
 
