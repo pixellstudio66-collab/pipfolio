@@ -248,7 +248,7 @@ serve(async (req) => {
       let updated = 0;
       let skipped = 0;
 
-      const upsertRow = async (row: Record<string, unknown>) => {
+      const upsertRow = async (row: Record<string, unknown>): Promise<string | null> => {
         const { error, data } = await supabase
           .from("trades")
           .upsert(row, {
@@ -260,12 +260,22 @@ serve(async (req) => {
         if (error) {
           console.error("upsert error", error, row);
           skipped++;
-          return;
+          return null;
         }
         // Rough heuristic: created_at ~ updated_at → new insert
         if (data && data.created_at === data.updated_at) created++;
         else updated++;
+        return data?.id ?? null;
       };
+
+      const upsertExecutions = async (rows: Record<string, unknown>[]) => {
+        if (rows.length === 0) return;
+        const { error } = await supabase
+          .from("executions")
+          .upsert(rows, { onConflict: "trade_id,external_id", ignoreDuplicates: false });
+        if (error) console.error("executions upsert error", error);
+      };
+
 
       // A) UPSERT OPEN POSITIONS (live, mutable — captures SL/TP mods every sync)
       for (const p of openPositions) {
@@ -276,11 +286,12 @@ serve(async (req) => {
           continue;
         }
         const openTime = new Date(p.time);
-        await upsertRow({
+        const side = String(p.type || "").includes("BUY") ? "long" : "short";
+        const tradeId = await upsertRow({
           user_id: user.id,
           broker_account_id: accountId,
           instrument: p.symbol || "UNKNOWN",
-          position_type: String(p.type || "").includes("BUY") ? "long" : "short",
+          position_type: side,
           entry_date: openTime.toISOString().split("T")[0],
           entry_time: openTime.toTimeString().slice(0, 8),
           entry_price: p.openPrice || 0,
@@ -300,6 +311,20 @@ serve(async (req) => {
           trade_duration_minutes: null,
           reason: `OPEN · unrealized P&L: ${(p.unrealizedProfit ?? 0).toFixed(2)}`,
         });
+
+        if (tradeId) {
+          await upsertExecutions([{
+            user_id: user.id,
+            trade_id: tradeId,
+            side: side === "long" ? "BUY" : "SELL",
+            qty: p.volume || 0,
+            price: p.openPrice || 0,
+            fee: Math.abs(p.commission || 0),
+            venue: "metaapi",
+            external_id: `pos:${p.id}:entry`,
+            executed_at: openTime.toISOString(),
+          }]);
+        }
       }
 
       // B) CLOSED TRADES — group deals by positionId; when there's an OUT deal, mark closed.
@@ -309,6 +334,7 @@ serve(async (req) => {
         if (!key) continue;
         (grouped[key] ||= []).push(d);
       }
+
 
       // Set of currently open position ids so we don't overwrite an open with stale history
       const openIds = new Set(openPositions.map((p) => String(p.id)));
@@ -332,11 +358,12 @@ serve(async (req) => {
         const avgExitPrice =
           outs.reduce((s, d) => s + (d.price || 0) * (d.volume || 0), 0) / totalOutVol;
 
-        await upsertRow({
+        const side = String(entry.type || "").includes("BUY") ? "long" : "short";
+        const tradeId = await upsertRow({
           user_id: user.id,
           broker_account_id: accountId,
           instrument: entry.symbol || "UNKNOWN",
-          position_type: String(entry.type || "").includes("BUY") ? "long" : "short",
+          position_type: side,
           entry_date: openTime.toISOString().split("T")[0],
           entry_time: openTime.toTimeString().slice(0, 8),
           entry_price: entry.price || 0,
@@ -358,6 +385,37 @@ serve(async (req) => {
               ? `Partial closes (${outs.length}) · Realized P&L: ${profit.toFixed(2)}`
               : `Realized P&L: ${profit.toFixed(2)}`,
         });
+
+        if (tradeId) {
+          const entrySide = side === "long" ? "BUY" : "SELL";
+          const exitSide = side === "long" ? "SELL" : "BUY";
+          const execRows: Record<string, unknown>[] = [{
+            user_id: user.id,
+            trade_id: tradeId,
+            side: entrySide,
+            qty: entry.volume || 0,
+            price: entry.price || 0,
+            fee: Math.abs(entry.commission || 0),
+            venue: "metaapi",
+            external_id: `deal:${entry.id}`,
+            executed_at: openTime.toISOString(),
+          }];
+          for (const out of outs) {
+            execRows.push({
+              user_id: user.id,
+              trade_id: tradeId,
+              side: exitSide,
+              qty: out.volume || 0,
+              price: out.price || 0,
+              fee: Math.abs(out.commission || 0),
+              venue: "metaapi",
+              external_id: `deal:${out.id}`,
+              executed_at: new Date(out.time).toISOString(),
+            });
+          }
+          await upsertExecutions(execRows);
+        }
+
       }
 
       await supabase
