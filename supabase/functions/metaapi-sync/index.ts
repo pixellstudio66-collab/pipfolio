@@ -286,11 +286,12 @@ serve(async (req) => {
           continue;
         }
         const openTime = new Date(p.time);
-        await upsertRow({
+        const side = String(p.type || "").includes("BUY") ? "long" : "short";
+        const tradeId = await upsertRow({
           user_id: user.id,
           broker_account_id: accountId,
           instrument: p.symbol || "UNKNOWN",
-          position_type: String(p.type || "").includes("BUY") ? "long" : "short",
+          position_type: side,
           entry_date: openTime.toISOString().split("T")[0],
           entry_time: openTime.toTimeString().slice(0, 8),
           entry_price: p.openPrice || 0,
@@ -310,6 +311,20 @@ serve(async (req) => {
           trade_duration_minutes: null,
           reason: `OPEN · unrealized P&L: ${(p.unrealizedProfit ?? 0).toFixed(2)}`,
         });
+
+        if (tradeId) {
+          await upsertExecutions([{
+            user_id: user.id,
+            trade_id: tradeId,
+            side: side === "long" ? "BUY" : "SELL",
+            qty: p.volume || 0,
+            price: p.openPrice || 0,
+            fee: Math.abs(p.commission || 0),
+            venue: "metaapi",
+            external_id: `pos:${p.id}:entry`,
+            executed_at: openTime.toISOString(),
+          }]);
+        }
       }
 
       // B) CLOSED TRADES — group deals by positionId; when there's an OUT deal, mark closed.
@@ -319,6 +334,7 @@ serve(async (req) => {
         if (!key) continue;
         (grouped[key] ||= []).push(d);
       }
+
 
       // Set of currently open position ids so we don't overwrite an open with stale history
       const openIds = new Set(openPositions.map((p) => String(p.id)));
