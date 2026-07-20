@@ -113,6 +113,8 @@ export function ThemeBackground() {
     const isSolidTheme = selectedShader && solidThemes[selectedShader];
     const isShader = selectedShader === "dot-shader" || selectedShader === "warp-shader" || selectedShader === "falling-pattern" || selectedShader?.startsWith("canvas-trails");
     const isPipfolio = selectedShader === "pipfolio-neon";
+    const isNeonNebula = selectedShader === "neon-nebula";
+
     
     // Remove all theme classes first
     document.documentElement.classList.remove("hero-theme", "shader-active", "pipfolio-theme");
