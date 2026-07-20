@@ -324,7 +324,22 @@ serve(async (req) => {
             external_id: `pos:${p.id}:entry`,
             executed_at: openTime.toISOString(),
           }]);
+
+          // Running P&L journal: capture the fluctuation at every sync tick.
+          // Upsert on (trade_id, ts) so replaying a tick is idempotent.
+          const nowIso = new Date().toISOString();
+          const { error: snapErr } = await supabase
+            .from("pnl_snapshots")
+            .upsert([{
+              user_id: user.id,
+              trade_id: tradeId,
+              ts: nowIso,
+              running_pnl: Number(p.unrealizedProfit ?? 0),
+              running_price: Number(p.currentPrice ?? p.openPrice ?? 0),
+            }], { onConflict: "trade_id,ts", ignoreDuplicates: true });
+          if (snapErr) console.error("pnl_snapshot error", snapErr);
         }
+
       }
 
       // B) CLOSED TRADES — group deals by positionId; when there's an OUT deal, mark closed.
