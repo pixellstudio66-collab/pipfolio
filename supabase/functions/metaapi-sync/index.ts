@@ -358,11 +358,12 @@ serve(async (req) => {
         const avgExitPrice =
           outs.reduce((s, d) => s + (d.price || 0) * (d.volume || 0), 0) / totalOutVol;
 
-        await upsertRow({
+        const side = String(entry.type || "").includes("BUY") ? "long" : "short";
+        const tradeId = await upsertRow({
           user_id: user.id,
           broker_account_id: accountId,
           instrument: entry.symbol || "UNKNOWN",
-          position_type: String(entry.type || "").includes("BUY") ? "long" : "short",
+          position_type: side,
           entry_date: openTime.toISOString().split("T")[0],
           entry_time: openTime.toTimeString().slice(0, 8),
           entry_price: entry.price || 0,
@@ -384,6 +385,37 @@ serve(async (req) => {
               ? `Partial closes (${outs.length}) · Realized P&L: ${profit.toFixed(2)}`
               : `Realized P&L: ${profit.toFixed(2)}`,
         });
+
+        if (tradeId) {
+          const entrySide = side === "long" ? "BUY" : "SELL";
+          const exitSide = side === "long" ? "SELL" : "BUY";
+          const execRows: Record<string, unknown>[] = [{
+            user_id: user.id,
+            trade_id: tradeId,
+            side: entrySide,
+            qty: entry.volume || 0,
+            price: entry.price || 0,
+            fee: Math.abs(entry.commission || 0),
+            venue: "metaapi",
+            external_id: `deal:${entry.id}`,
+            executed_at: openTime.toISOString(),
+          }];
+          for (const out of outs) {
+            execRows.push({
+              user_id: user.id,
+              trade_id: tradeId,
+              side: exitSide,
+              qty: out.volume || 0,
+              price: out.price || 0,
+              fee: Math.abs(out.commission || 0),
+              venue: "metaapi",
+              external_id: `deal:${out.id}`,
+              executed_at: new Date(out.time).toISOString(),
+            });
+          }
+          await upsertExecutions(execRows);
+        }
+
       }
 
       await supabase
