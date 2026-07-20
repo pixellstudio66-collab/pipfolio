@@ -100,15 +100,28 @@ const BrokerHubContent = () => {
     loadAccounts();
   }, []);
 
-  // Auto-refresh account info every 20s for connected/deploying accounts
+  // Auto-refresh account info every 20s and auto-sync trades every 30s
   useEffect(() => {
     if (accounts.length === 0) return;
-    const interval = setInterval(() => {
+    const infoInterval = setInterval(() => {
       accounts
         .filter((a) => a.metaapi_account_id && a.connection_status !== "disconnected")
         .forEach((a) => refreshInfo(a.id, true));
     }, 20000);
-    return () => clearInterval(interval);
+    const tradeInterval = setInterval(() => {
+      accounts
+        .filter(
+          (a) =>
+            a.metaapi_account_id &&
+            (a.connection_status === "connected" ||
+              (a.connection_status || "").toLowerCase() === "connected"),
+        )
+        .forEach((a) => syncTrades(a.id, true));
+    }, 30000);
+    return () => {
+      clearInterval(infoInterval);
+      clearInterval(tradeInterval);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accounts.map((a) => a.id).join(",")]);
 
