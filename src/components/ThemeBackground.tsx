@@ -149,6 +149,19 @@ export function ThemeBackground() {
     return <div className="fixed inset-0 -z-10 bg-background" />;
   }
 
+  // Neon Nebula — purple ASCII hero theme
+  if (selectedShader === "neon-nebula") {
+    return (
+      <div className="fixed inset-0 -z-10 overflow-hidden bg-[#0a0514]">
+        <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
+          <NeonNebula className="absolute inset-0 w-full h-full opacity-80" />
+        </Suspense>
+        <div className="absolute inset-0 bg-gradient-to-b from-purple-950/30 via-background/40 to-background/70 mix-blend-multiply" />
+        {particlesEnabled && <ParticleEffect />}
+      </div>
+    );
+  }
+
   // Pipfolio Neon signature theme
   if (selectedShader === "pipfolio-neon") {
     return (
@@ -157,6 +170,7 @@ export function ThemeBackground() {
       </Suspense>
     );
   }
+
 
   // Shader backgrounds (always render on top if selected)
   if (selectedShader === "dot-shader") {
