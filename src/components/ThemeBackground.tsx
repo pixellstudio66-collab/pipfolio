@@ -24,6 +24,11 @@ const PipfolioBackground = lazy(() =>
   import("@/components/ui/pipfolio-background").then(mod => ({ default: mod.PipfolioBackground }))
 );
 
+const NeonNebula = lazy(() =>
+  import("@/components/ui/neon-nebula").then(mod => ({ default: mod.AsciiArt }))
+);
+
+
 const circlesVariantMap: Record<string, CircleVariant> = {
   "circles-emerald": "primary",
   "circles-violet": "secondary",
@@ -108,11 +113,13 @@ export function ThemeBackground() {
     const isSolidTheme = selectedShader && solidThemes[selectedShader];
     const isShader = selectedShader === "dot-shader" || selectedShader === "warp-shader" || selectedShader === "falling-pattern" || selectedShader?.startsWith("canvas-trails");
     const isPipfolio = selectedShader === "pipfolio-neon";
+    const isNeonNebula = selectedShader === "neon-nebula";
+
     
     // Remove all theme classes first
     document.documentElement.classList.remove("hero-theme", "shader-active", "pipfolio-theme");
     
-    if (isHeroTheme || isCirclesShader || isShader || isPipfolio) {
+    if (isHeroTheme || isCirclesShader || isShader || isPipfolio || isNeonNebula) {
       // Apply glassmorphism for ALL shader types
       document.documentElement.classList.add("hero-theme");
       if (isShader) {
@@ -144,6 +151,19 @@ export function ThemeBackground() {
     return <div className="fixed inset-0 -z-10 bg-background" />;
   }
 
+  // Neon Nebula — purple ASCII hero theme
+  if (selectedShader === "neon-nebula") {
+    return (
+      <div className="fixed inset-0 -z-10 overflow-hidden bg-[#0a0514]">
+        <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
+          <NeonNebula className="absolute inset-0 w-full h-full opacity-80" />
+        </Suspense>
+        <div className="absolute inset-0 bg-gradient-to-b from-purple-950/30 via-background/40 to-background/70 mix-blend-multiply" />
+        {particlesEnabled && <ParticleEffect />}
+      </div>
+    );
+  }
+
   // Pipfolio Neon signature theme
   if (selectedShader === "pipfolio-neon") {
     return (
@@ -152,6 +172,7 @@ export function ThemeBackground() {
       </Suspense>
     );
   }
+
 
   // Shader backgrounds (always render on top if selected)
   if (selectedShader === "dot-shader") {
