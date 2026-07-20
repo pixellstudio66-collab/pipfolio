@@ -100,15 +100,28 @@ const BrokerHubContent = () => {
     loadAccounts();
   }, []);
 
-  // Auto-refresh account info every 20s for connected/deploying accounts
+  // Auto-refresh account info every 20s and auto-sync trades every 30s
   useEffect(() => {
     if (accounts.length === 0) return;
-    const interval = setInterval(() => {
+    const infoInterval = setInterval(() => {
       accounts
         .filter((a) => a.metaapi_account_id && a.connection_status !== "disconnected")
         .forEach((a) => refreshInfo(a.id, true));
     }, 20000);
-    return () => clearInterval(interval);
+    const tradeInterval = setInterval(() => {
+      accounts
+        .filter(
+          (a) =>
+            a.metaapi_account_id &&
+            (a.connection_status === "connected" ||
+              (a.connection_status || "").toLowerCase() === "connected"),
+        )
+        .forEach((a) => syncTrades(a.id, true));
+    }, 30000);
+    return () => {
+      clearInterval(infoInterval);
+      clearInterval(tradeInterval);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accounts.map((a) => a.id).join(",")]);
 
@@ -167,21 +180,21 @@ const BrokerHubContent = () => {
     }
   };
 
-  const syncTrades = async (id: string) => {
-    setBusy(id);
+  const syncTrades = async (id: string, silent = false) => {
+    if (!silent) setBusy(id);
     try {
       const { data, error } = await supabase.functions.invoke("metaapi-sync", {
         body: { action: "sync_trades", accountId: id },
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
-      toast.success((data as any)?.message || "Synced");
+      if (!silent) toast.success((data as any)?.message || "Synced");
       queryClient.invalidateQueries({ queryKey: ["trades"] });
-      await loadAccounts();
+      if (!silent) await loadAccounts();
     } catch (e: any) {
-      toast.error(e?.message || "Sync failed");
+      if (!silent) toast.error(e?.message || "Sync failed");
     } finally {
-      setBusy(null);
+      if (!silent) setBusy(null);
     }
   };
 
