@@ -325,6 +325,59 @@ export type Database = {
         }
         Relationships: []
       }
+      executions: {
+        Row: {
+          created_at: string
+          executed_at: string
+          external_id: string | null
+          fee: number
+          id: string
+          price: number
+          qty: number
+          side: string
+          trade_id: string
+          updated_at: string
+          user_id: string
+          venue: string | null
+        }
+        Insert: {
+          created_at?: string
+          executed_at: string
+          external_id?: string | null
+          fee?: number
+          id?: string
+          price: number
+          qty: number
+          side: string
+          trade_id: string
+          updated_at?: string
+          user_id: string
+          venue?: string | null
+        }
+        Update: {
+          created_at?: string
+          executed_at?: string
+          external_id?: string | null
+          fee?: number
+          id?: string
+          price?: number
+          qty?: number
+          side?: string
+          trade_id?: string
+          updated_at?: string
+          user_id?: string
+          venue?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "executions_trade_id_fkey"
+            columns: ["trade_id"]
+            isOneToOne: false
+            referencedRelation: "trades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gallery_comments: {
         Row: {
           content: string
@@ -503,6 +556,86 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      pnl_snapshots: {
+        Row: {
+          created_at: string
+          id: number
+          running_pnl: number
+          running_price: number
+          trade_id: string
+          ts: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          running_pnl: number
+          running_price: number
+          trade_id: string
+          ts: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          running_pnl?: number
+          running_price?: number
+          trade_id?: string
+          ts?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pnl_snapshots_trade_id_fkey"
+            columns: ["trade_id"]
+            isOneToOne: false
+            referencedRelation: "trades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      price_ticks: {
+        Row: {
+          close: number
+          created_at: string
+          high: number
+          id: number
+          low: number
+          open: number
+          source: string
+          symbol: string
+          timeframe: string
+          ts: string
+          volume: number | null
+        }
+        Insert: {
+          close: number
+          created_at?: string
+          high: number
+          id?: number
+          low: number
+          open: number
+          source: string
+          symbol: string
+          timeframe: string
+          ts: string
+          volume?: number | null
+        }
+        Update: {
+          close?: number
+          created_at?: string
+          high?: number
+          id?: number
+          low?: number
+          open?: number
+          source?: string
+          symbol?: string
+          timeframe?: string
+          ts?: string
+          volume?: number | null
         }
         Relationships: []
       }
@@ -873,6 +1006,44 @@ export type Database = {
             columns: ["broker_account_id"]
             isOneToOne: false
             referencedRelation: "broker_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          occurred_at: string
+          payload: Json
+          trade_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          occurred_at?: string
+          payload?: Json
+          trade_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          occurred_at?: string
+          payload?: Json
+          trade_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_events_trade_id_fkey"
+            columns: ["trade_id"]
+            isOneToOne: false
+            referencedRelation: "trades"
             referencedColumns: ["id"]
           },
         ]
