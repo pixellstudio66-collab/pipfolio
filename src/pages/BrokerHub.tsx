@@ -180,21 +180,21 @@ const BrokerHubContent = () => {
     }
   };
 
-  const syncTrades = async (id: string) => {
-    setBusy(id);
+  const syncTrades = async (id: string, silent = false) => {
+    if (!silent) setBusy(id);
     try {
       const { data, error } = await supabase.functions.invoke("metaapi-sync", {
         body: { action: "sync_trades", accountId: id },
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
-      toast.success((data as any)?.message || "Synced");
+      if (!silent) toast.success((data as any)?.message || "Synced");
       queryClient.invalidateQueries({ queryKey: ["trades"] });
-      await loadAccounts();
+      if (!silent) await loadAccounts();
     } catch (e: any) {
-      toast.error(e?.message || "Sync failed");
+      if (!silent) toast.error(e?.message || "Sync failed");
     } finally {
-      setBusy(null);
+      if (!silent) setBusy(null);
     }
   };
 
