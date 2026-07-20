@@ -119,7 +119,7 @@ export function ThemeBackground() {
     // Remove all theme classes first
     document.documentElement.classList.remove("hero-theme", "shader-active", "pipfolio-theme");
     
-    if (isHeroTheme || isCirclesShader || isShader || isPipfolio) {
+    if (isHeroTheme || isCirclesShader || isShader || isPipfolio || isNeonNebula) {
       // Apply glassmorphism for ALL shader types
       document.documentElement.classList.add("hero-theme");
       if (isShader) {
