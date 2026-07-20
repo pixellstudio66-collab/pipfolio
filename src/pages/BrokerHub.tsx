@@ -113,8 +113,7 @@ const BrokerHubContent = () => {
         .filter(
           (a) =>
             a.metaapi_account_id &&
-            (a.connection_status === "connected" ||
-              (a.connection_status || "").toLowerCase() === "connected"),
+            (a.connection_status || "").toLowerCase() === "connected",
         )
         .forEach((a) => syncTrades(a.id, true));
     }, 30000);
@@ -123,7 +122,7 @@ const BrokerHubContent = () => {
       clearInterval(tradeInterval);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accounts.map((a) => a.id).join(",")]);
+  }, [accounts.map((a) => `${a.id}:${a.connection_status}`).join(",")]);
 
   const openConnect = (platformId: string) => {
     const p = PLATFORMS.find((x) => x.id === platformId);
