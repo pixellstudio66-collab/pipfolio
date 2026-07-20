@@ -269,7 +269,13 @@ serve(async (req) => {
 
       // A) UPSERT OPEN POSITIONS (live, mutable — captures SL/TP mods every sync)
       for (const p of openPositions) {
-        const openTime = new Date(p.time || p.updateTime || Date.now());
+        // MetaApi always returns `time` for open positions; skip if truly missing
+        // rather than mislabeling entry_date as "today".
+        if (!p.time) {
+          skipped++;
+          continue;
+        }
+        const openTime = new Date(p.time);
         await upsertRow({
           user_id: user.id,
           broker_account_id: accountId,
@@ -358,7 +364,7 @@ serve(async (req) => {
         .from("broker_accounts")
         .update({
           last_sync_at: new Date().toISOString(),
-          total_trades_imported: (ba.total_trades_imported || 0) + created,
+          total_trades_imported: Object.keys(grouped).length,
           open_positions_count: openPositions.length,
         })
         .eq("id", accountId);
