@@ -212,13 +212,22 @@ export type Database = {
         Row: {
           account_name: string
           account_type: string
+          balance: number | null
           broker_name: string | null
+          connection_status: string | null
           created_at: string
           currency: string | null
+          equity: number | null
+          free_margin: number | null
           id: string
           is_active: boolean | null
+          last_error: string | null
           last_sync_at: string | null
+          leverage: number | null
           login_id: string | null
+          margin: number | null
+          metaapi_account_id: string | null
+          open_positions_count: number | null
           platform: string
           server_name: string | null
           total_trades_imported: number | null
@@ -228,13 +237,22 @@ export type Database = {
         Insert: {
           account_name: string
           account_type?: string
+          balance?: number | null
           broker_name?: string | null
+          connection_status?: string | null
           created_at?: string
           currency?: string | null
+          equity?: number | null
+          free_margin?: number | null
           id?: string
           is_active?: boolean | null
+          last_error?: string | null
           last_sync_at?: string | null
+          leverage?: number | null
           login_id?: string | null
+          margin?: number | null
+          metaapi_account_id?: string | null
+          open_positions_count?: number | null
           platform?: string
           server_name?: string | null
           total_trades_imported?: number | null
@@ -244,13 +262,22 @@ export type Database = {
         Update: {
           account_name?: string
           account_type?: string
+          balance?: number | null
           broker_name?: string | null
+          connection_status?: string | null
           created_at?: string
           currency?: string | null
+          equity?: number | null
+          free_margin?: number | null
           id?: string
           is_active?: boolean | null
+          last_error?: string | null
           last_sync_at?: string | null
+          leverage?: number | null
           login_id?: string | null
+          margin?: number | null
+          metaapi_account_id?: string | null
+          open_positions_count?: number | null
           platform?: string
           server_name?: string | null
           total_trades_imported?: number | null
