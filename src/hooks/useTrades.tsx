@@ -86,6 +86,69 @@ export const useTrades = (filters?: { startDate?: string; endDate?: string; inst
     },
   });
 
+  const logEvents = async (
+    userId: string,
+    tradeId: string,
+    trade: Partial<Trade & TradeInput>,
+    kind: "created" | "updated" | "deleted",
+  ) => {
+    try {
+      // audit event — never blocks the write
+      await (supabase as any).from("user_events").insert([{
+        user_id: userId,
+        trade_id: tradeId,
+        event_type: `trade_${kind}`,
+        payload: { snapshot: trade },
+      }]);
+
+      if (kind === "deleted") return;
+
+      // synthesized executions: entry fill + optional exit fill
+      const isLong = (trade.position_type ?? "long") === "long";
+      const qty = Number(trade.position_size) || 0;
+      const entryPrice = Number(trade.entry_price);
+      const entrySide = isLong ? "BUY" : "SELL";
+      const exitSide = isLong ? "SELL" : "BUY";
+
+      if (kind === "created" && qty > 0 && Number.isFinite(entryPrice)) {
+        const entryTs = trade.entry_time
+          ? `${trade.entry_date}T${trade.entry_time}`
+          : trade.entry_date;
+        const rows: any[] = [{
+          user_id: userId,
+          trade_id: tradeId,
+          side: entrySide,
+          qty,
+          price: entryPrice,
+          fee: 0,
+          venue: "manual",
+          external_id: `${tradeId}:entry`,
+          executed_at: new Date(entryTs as string).toISOString(),
+        }];
+        if (trade.exit_price != null && Number.isFinite(Number(trade.exit_price))) {
+          const exitTs = trade.exit_time && trade.exit_date
+            ? `${trade.exit_date}T${trade.exit_time}`
+            : trade.exit_date ?? trade.entry_date;
+          rows.push({
+            user_id: userId,
+            trade_id: tradeId,
+            side: exitSide,
+            qty,
+            price: Number(trade.exit_price),
+            fee: Number(trade.fees) || 0,
+            venue: "manual",
+            external_id: `${tradeId}:exit`,
+            executed_at: new Date(exitTs as string).toISOString(),
+          });
+        }
+        await (supabase as any).from("executions").insert(rows);
+      }
+    } catch (err) {
+      // event log is best-effort — surface to console only
+      console.warn("[event-log] failed", err);
+    }
+  };
+
   const createTrade = useMutation<Trade, Error, TradeInput>({
     mutationFn: async (trade: TradeInput) => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -98,7 +161,9 @@ export const useTrades = (filters?: { startDate?: string; endDate?: string; inst
         .single();
 
       if (error) throw error;
-      return data as Trade;
+      const inserted = data as Trade;
+      await logEvents(user.id, inserted.id, { ...trade, ...inserted }, "created");
+      return inserted;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["trades"] });
@@ -111,6 +176,7 @@ export const useTrades = (filters?: { startDate?: string; endDate?: string; inst
 
   const updateTrade = useMutation<Trade, Error, Partial<TradeInput> & { id: string }>({
     mutationFn: async ({ id, ...trade }) => {
+      const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await (supabase as any)
         .from("trades")
         .update(trade)
@@ -119,6 +185,7 @@ export const useTrades = (filters?: { startDate?: string; endDate?: string; inst
         .single();
 
       if (error) throw error;
+      if (user) await logEvents(user.id, id, trade, "updated");
       return data as Trade;
     },
     onSuccess: () => {
@@ -126,12 +193,14 @@ export const useTrades = (filters?: { startDate?: string; endDate?: string; inst
       toast.success("Trade updated successfully");
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update trade");
+      toast.error(error.message || "Failed to add trade");
     },
   });
 
   const deleteTrade = useMutation<void, Error, string>({
     mutationFn: async (id: string) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) await logEvents(user.id, id, {}, "deleted");
       const { error } = await (supabase as any)
         .from("trades")
         .delete()
@@ -147,6 +216,7 @@ export const useTrades = (filters?: { startDate?: string; endDate?: string; inst
       toast.error(error.message || "Failed to delete trade");
     },
   });
+
 
   return {
     trades,
