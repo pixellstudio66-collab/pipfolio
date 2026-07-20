@@ -364,7 +364,7 @@ serve(async (req) => {
         .from("broker_accounts")
         .update({
           last_sync_at: new Date().toISOString(),
-          total_trades_imported: (ba.total_trades_imported || 0) + created,
+          total_trades_imported: Object.keys(grouped).length,
           open_positions_count: openPositions.length,
         })
         .eq("id", accountId);
