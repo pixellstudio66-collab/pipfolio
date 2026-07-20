@@ -24,6 +24,11 @@ const PipfolioBackground = lazy(() =>
   import("@/components/ui/pipfolio-background").then(mod => ({ default: mod.PipfolioBackground }))
 );
 
+const NeonNebula = lazy(() =>
+  import("@/components/ui/neon-nebula").then(mod => ({ default: mod.AsciiArt }))
+);
+
+
 const circlesVariantMap: Record<string, CircleVariant> = {
   "circles-emerald": "primary",
   "circles-violet": "secondary",
