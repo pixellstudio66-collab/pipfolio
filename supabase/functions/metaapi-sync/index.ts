@@ -3,174 +3,296 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
 };
 
 // =====================================================================
-// AGENT 1: BROKER SYNC AGENT — MetaApi.cloud Integration
+// MT5 / MT4 REAL BROKER SYNC — MetaApi.cloud
+// Actions: create_account | account_info | sync_trades | delete_account
 // =====================================================================
+
+const PROVISIONING = "https://mt-provisioning-api-v1.agiliumtrade.agiliumtrade.ai";
+const CLIENT_API = "https://mt-client-api-v1.agiliumtrade.agiliumtrade.ai";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    const { action, accountId, metaApiAccountId, server, login, password, platform, startDate } = await req.json();
-    const METAAPI_TOKEN = Deno.env.get("METAAPI_TOKEN");
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const METAAPI_TOKEN = Deno.env.get("METAAPI_TOKEN");
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
+  try {
     if (!METAAPI_TOKEN) {
-      return new Response(
-        JSON.stringify({ error: "MetaApi token not configured. Please add your METAAPI_TOKEN secret." }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      return json(
+        { error: "MetaApi token not configured. Add METAAPI_TOKEN secret." },
+        400,
       );
     }
 
-    const authHeader = req.headers.get("Authorization")!;
-    const token = authHeader.replace("Bearer ", "");
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return json({ error: "Unauthorized" }, 401);
+    }
+    const supabase = createClient(supabaseUrl, serviceKey);
+    const { data: userRes, error: userErr } = await supabase.auth.getUser(
+      authHeader.replace("Bearer ", ""),
+    );
+    if (userErr || !userRes.user) return json({ error: "Unauthorized" }, 401);
+    const user = userRes.user;
 
-    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
-    if (userError || !user) throw new Error("Unauthorized");
-
-    const metaApiBase = "https://mt-provisioning-api-v1.agiliumtrade.agiliumtrade.ai";
-    const metaApiHeaders = {
+    const payload = await req.json();
+    const action = payload.action as string;
+    const metaHeaders = {
       "auth-token": METAAPI_TOKEN,
       "Content-Type": "application/json",
     };
 
-    // ---- ACTION: CREATE ACCOUNT ----
+    // ────────────────────────────────────────────────────
+    // CREATE ACCOUNT — provision a new MT5/MT4 account
+    // ────────────────────────────────────────────────────
     if (action === "create_account") {
-      // Create a MetaApi account for the user's MT4/MT5 credentials
-      const createResp = await fetch(`${metaApiBase}/users/current/accounts`, {
-        method: "POST",
-        headers: metaApiHeaders,
-        body: JSON.stringify({
-          name: `${user.id}-${login}`,
-          type: "cloud",
-          login: login,
-          password: password, // investor password (read-only)
-          server: server,
-          platform: platform || "mt5",
-          magic: 0,
-        }),
-      });
-
-      if (!createResp.ok) {
-        const errText = await createResp.text();
-        console.error("MetaApi create error:", createResp.status, errText);
-        throw new Error(`MetaApi error: ${errText}`);
+      const { broker_name, server, login, password, platform, account_name } =
+        payload;
+      if (!server || !login || !password) {
+        return json({ error: "server, login, and password are required" }, 400);
       }
 
-      const metaAccount = await createResp.json();
+      const createResp = await fetch(
+        `${PROVISIONING}/users/current/accounts`,
+        {
+          method: "POST",
+          headers: metaHeaders,
+          body: JSON.stringify({
+            name: `${user.id.slice(0, 8)}-${login}`,
+            type: "cloud",
+            login: String(login),
+            password: String(password),
+            server: String(server),
+            platform: platform === "mt4" ? "mt4" : "mt5",
+            magic: 0,
+            application: "MetaApi",
+            keywords: ["trading-journal"],
+          }),
+        },
+      );
 
-      // Store in broker_accounts
+      const createText = await createResp.text();
+      if (!createResp.ok) {
+        console.error("MetaApi create error:", createResp.status, createText);
+        return json(
+          {
+            error: "Failed to create MetaApi account",
+            status: createResp.status,
+            details: createText,
+          },
+          createResp.status,
+        );
+      }
+      const metaAccount = JSON.parse(createText);
+
+      // Deploy so it comes online
+      await fetch(
+        `${PROVISIONING}/users/current/accounts/${metaAccount.id}/deploy`,
+        { method: "POST", headers: metaHeaders },
+      ).catch(() => {});
+
       const { data: brokerAccount, error: baErr } = await supabase
         .from("broker_accounts")
         .insert({
           user_id: user.id,
-          account_name: `${server} - ${login}`,
-          broker_name: server.split("-")[0],
+          account_name: account_name || `${broker_name || server} - ${login}`,
+          broker_name: broker_name || server.split("-")[0],
           server_name: server,
-          login_id: login,
-          platform: platform || "mt5",
+          login_id: String(login),
+          platform: platform === "mt4" ? "mt4" : "mt5",
           account_type: "live",
+          metaapi_account_id: metaAccount.id,
+          connection_status: "deploying",
+          is_active: true,
         })
         .select()
         .single();
       if (baErr) throw baErr;
 
-      return new Response(JSON.stringify({
+      return json({
         brokerAccount,
         metaApiAccountId: metaAccount.id,
-        message: "Account created. Deploying server... This may take 1-2 minutes.",
-      }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        message:
+          "Account connected. Deploying MT5 server — this can take 1–2 minutes.",
       });
     }
 
-    // ---- ACTION: SYNC TRADES ----
-    if (action === "sync_trades") {
-      if (!metaApiAccountId || !accountId) {
-        throw new Error("metaApiAccountId and accountId are required");
+    // ────────────────────────────────────────────────────
+    // ACCOUNT INFO — balance/equity/margin + open positions
+    // ────────────────────────────────────────────────────
+    if (action === "account_info") {
+      const { accountId } = payload;
+      const { data: ba } = await supabase
+        .from("broker_accounts")
+        .select("*")
+        .eq("id", accountId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (!ba?.metaapi_account_id) return json({ error: "Account not found" }, 404);
+
+      // Provisioning info (deployment state)
+      const provResp = await fetch(
+        `${PROVISIONING}/users/current/accounts/${ba.metaapi_account_id}`,
+        { headers: metaHeaders },
+      );
+      const provInfo = provResp.ok ? await provResp.json() : null;
+
+      let balance: number | null = null;
+      let equity: number | null = null;
+      let margin: number | null = null;
+      let freeMargin: number | null = null;
+      let leverage: number | null = null;
+      let positions: any[] = [];
+      let status = provInfo?.state || "unknown";
+      let lastError: string | null = null;
+
+      if (provInfo?.state === "DEPLOYED" && provInfo?.connectionStatus === "CONNECTED") {
+        const infoResp = await fetch(
+          `${CLIENT_API}/users/current/accounts/${ba.metaapi_account_id}/account-information`,
+          { headers: { "auth-token": METAAPI_TOKEN } },
+        );
+        if (infoResp.ok) {
+          const info = await infoResp.json();
+          balance = info.balance ?? null;
+          equity = info.equity ?? null;
+          margin = info.margin ?? null;
+          freeMargin = info.freeMargin ?? null;
+          leverage = info.leverage ?? null;
+          status = "connected";
+        } else {
+          lastError = await infoResp.text();
+        }
+
+        const posResp = await fetch(
+          `${CLIENT_API}/users/current/accounts/${ba.metaapi_account_id}/positions`,
+          { headers: { "auth-token": METAAPI_TOKEN } },
+        );
+        if (posResp.ok) positions = await posResp.json();
+      } else {
+        status = provInfo?.connectionStatus || provInfo?.state || "deploying";
       }
 
-      // Fetch deals/history from MetaApi
-      const historyUrl = `https://mt-client-api-v1.agiliumtrade.agiliumtrade.ai/users/current/accounts/${metaApiAccountId}/history-deals/time/${startDate || "1970-01-01T00:00:00Z"}/${new Date().toISOString()}`;
-      
-      const histResp = await fetch(historyUrl, {
-        headers: { "auth-token": METAAPI_TOKEN },
-      });
+      await supabase
+        .from("broker_accounts")
+        .update({
+          balance,
+          equity,
+          margin,
+          free_margin: freeMargin,
+          leverage,
+          connection_status: status,
+          last_error: lastError,
+          open_positions_count: positions.length,
+        })
+        .eq("id", accountId);
+
+      return json({ balance, equity, margin, freeMargin, leverage, status, positions });
+    }
+
+    // ────────────────────────────────────────────────────
+    // SYNC TRADES — import history deals into trades table
+    // ────────────────────────────────────────────────────
+    if (action === "sync_trades") {
+      const { accountId, startDate } = payload;
+      const { data: ba } = await supabase
+        .from("broker_accounts")
+        .select("*")
+        .eq("id", accountId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (!ba?.metaapi_account_id) return json({ error: "Account not found" }, 404);
+
+      const from = startDate || "2000-01-01T00:00:00.000Z";
+      const to = new Date().toISOString();
+      const histResp = await fetch(
+        `${CLIENT_API}/users/current/accounts/${ba.metaapi_account_id}/history-deals/time/${from}/${to}`,
+        { headers: { "auth-token": METAAPI_TOKEN } },
+      );
 
       if (!histResp.ok) {
         const errText = await histResp.text();
         console.error("MetaApi history error:", histResp.status, errText);
-        throw new Error(`MetaApi history error: ${errText}`);
+        return json(
+          { error: "History fetch failed", status: histResp.status, details: errText },
+          histResp.status,
+        );
       }
-
       const deals = await histResp.json();
 
-      // Group deals into trades (entry + exit pairs)
-      const tradeMap: Record<string, any> = {};
-      for (const deal of deals) {
-        const key = deal.positionId || deal.id;
-        if (!tradeMap[key]) tradeMap[key] = [];
-        tradeMap[key].push(deal);
+      // Group deals by positionId
+      const grouped: Record<string, any[]> = {};
+      for (const d of deals) {
+        const key = d.positionId || d.id;
+        (grouped[key] ||= []).push(d);
       }
 
       let imported = 0;
-      for (const [posId, dealGroup] of Object.entries(tradeMap)) {
-        const group = dealGroup as any[];
-        if (group.length < 1) continue;
-
-        const entry = group.find((d: any) => d.entryType === "DEAL_ENTRY_IN") || group[0];
-        const exit = group.find((d: any) => d.entryType === "DEAL_ENTRY_OUT");
+      let skipped = 0;
+      for (const [posId, group] of Object.entries(grouped)) {
+        const entry = group.find((d) => d.entryType === "DEAL_ENTRY_IN") || group[0];
+        const exit = group.find((d) => d.entryType === "DEAL_ENTRY_OUT");
+        if (!entry) continue;
 
         const openTime = new Date(entry.time);
         const closeTime = exit ? new Date(exit.time) : null;
+        const commission = (entry.commission || 0) + (exit?.commission || 0);
+        const swap = (entry.swap || 0) + (exit?.swap || 0);
+        const profit = group.reduce((s, d) => s + (d.profit || 0), 0);
 
-        const tradeData: any = {
+        const magic = String(posId);
+        const tradeRow: Record<string, unknown> = {
           user_id: user.id,
           broker_account_id: accountId,
           instrument: entry.symbol || "UNKNOWN",
-          position_type: entry.type?.includes("BUY") ? "long" : "short",
+          position_type: (entry.type || "").includes("BUY") ? "long" : "short",
           entry_date: openTime.toISOString().split("T")[0],
           entry_time: openTime.toTimeString().slice(0, 8),
           entry_price: entry.price || 0,
           position_size: entry.volume || 0,
-          stop_loss: entry.stopLoss || null,
-          target: entry.takeProfit || null,
-          magic_number: entry.magic?.toString() || null,
-          swap: 0,
-          commission: 0,
-          fees: 0,
+          magic_number: magic,
           source: "metaapi",
+          commission,
+          swap,
+          fees: Math.abs(commission) + Math.abs(swap),
           notes: entry.comment || null,
         };
-
-        if (exit) {
-          tradeData.exit_date = closeTime!.toISOString().split("T")[0];
-          tradeData.exit_time = closeTime!.toTimeString().slice(0, 8);
-          tradeData.exit_price = exit.price || null;
-          tradeData.swap = exit.swap || 0;
-          tradeData.commission = (entry.commission || 0) + (exit.commission || 0);
-          tradeData.fees = Math.abs(tradeData.commission) + Math.abs(tradeData.swap);
-          
-          const dur = closeTime!.getTime() - openTime.getTime();
-          tradeData.trade_duration_minutes = Math.round(dur / 60000);
+        if (exit && closeTime) {
+          tradeRow.exit_date = closeTime.toISOString().split("T")[0];
+          tradeRow.exit_time = closeTime.toTimeString().slice(0, 8);
+          tradeRow.exit_price = exit.price || null;
+          tradeRow.trade_duration_minutes = Math.round(
+            (closeTime.getTime() - openTime.getTime()) / 60000,
+          );
+          (tradeRow as any).reason = `PnL: ${profit.toFixed(2)}`;
         }
 
-        // Upsert (avoid duplicates via magic_number match)
+        // Upsert by (user_id, broker_account_id, magic_number)
         const { error: insertErr } = await supabase
           .from("trades")
-          .insert(tradeData);
-
-        if (!insertErr) imported++;
+          .upsert(tradeRow, {
+            onConflict: "user_id,broker_account_id,magic_number",
+            ignoreDuplicates: false,
+          });
+        if (insertErr) {
+          console.error("upsert error", insertErr);
+          skipped++;
+        } else imported++;
       }
 
-      // Update broker account
       await supabase
         .from("broker_accounts")
         .update({
@@ -179,21 +301,48 @@ serve(async (req) => {
         })
         .eq("id", accountId);
 
-      return new Response(JSON.stringify({
-        message: `Synced ${imported} trades from MetaApi`,
+      return json({
+        message: `Synced ${imported} trades (${skipped} skipped) from MetaApi.`,
         tradesImported: imported,
         totalDeals: deals.length,
-      }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    throw new Error(`Unknown action: ${action}`);
+    // ────────────────────────────────────────────────────
+    // DELETE ACCOUNT — undeploy + remove from MetaApi
+    // ────────────────────────────────────────────────────
+    if (action === "delete_account") {
+      const { accountId } = payload;
+      const { data: ba } = await supabase
+        .from("broker_accounts")
+        .select("*")
+        .eq("id", accountId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (ba?.metaapi_account_id) {
+        await fetch(
+          `${PROVISIONING}/users/current/accounts/${ba.metaapi_account_id}/undeploy`,
+          { method: "POST", headers: metaHeaders },
+        ).catch(() => {});
+        await fetch(
+          `${PROVISIONING}/users/current/accounts/${ba.metaapi_account_id}`,
+          { method: "DELETE", headers: metaHeaders },
+        ).catch(() => {});
+      }
+      await supabase
+        .from("broker_accounts")
+        .delete()
+        .eq("id", accountId)
+        .eq("user_id", user.id);
+      return json({ message: "Account disconnected." });
+    }
+
+    return json({ error: `Unknown action: ${action}` }, 400);
   } catch (error) {
-    console.error("Error in metaapi-sync:", error);
-    return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    console.error("metaapi-sync error:", error);
+    return json(
+      { error: error instanceof Error ? error.message : "Unknown error" },
+      500,
     );
   }
 });
