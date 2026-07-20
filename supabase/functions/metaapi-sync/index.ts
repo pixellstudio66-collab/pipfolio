@@ -248,7 +248,7 @@ serve(async (req) => {
       let updated = 0;
       let skipped = 0;
 
-      const upsertRow = async (row: Record<string, unknown>) => {
+      const upsertRow = async (row: Record<string, unknown>): Promise<string | null> => {
         const { error, data } = await supabase
           .from("trades")
           .upsert(row, {
@@ -260,12 +260,22 @@ serve(async (req) => {
         if (error) {
           console.error("upsert error", error, row);
           skipped++;
-          return;
+          return null;
         }
         // Rough heuristic: created_at ~ updated_at → new insert
         if (data && data.created_at === data.updated_at) created++;
         else updated++;
+        return data?.id ?? null;
       };
+
+      const upsertExecutions = async (rows: Record<string, unknown>[]) => {
+        if (rows.length === 0) return;
+        const { error } = await supabase
+          .from("executions")
+          .upsert(rows, { onConflict: "trade_id,external_id", ignoreDuplicates: false });
+        if (error) console.error("executions upsert error", error);
+      };
+
 
       // A) UPSERT OPEN POSITIONS (live, mutable — captures SL/TP mods every sync)
       for (const p of openPositions) {
