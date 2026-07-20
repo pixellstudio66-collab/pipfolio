@@ -204,7 +204,8 @@ serve(async (req) => {
     }
 
     // ────────────────────────────────────────────────────
-    // SYNC TRADES — import history deals into trades table
+    // SYNC TRADES — idempotent import of open positions + history deals
+    // Handles: new trades, exits, SL/TP modifications, partial closes
     // ────────────────────────────────────────────────────
     if (action === "sync_trades") {
       const { accountId, startDate } = payload;
@@ -216,13 +217,23 @@ serve(async (req) => {
         .maybeSingle();
       if (!ba?.metaapi_account_id) return json({ error: "Account not found" }, 404);
 
+      const clientHeaders = { "auth-token": METAAPI_TOKEN };
+      const metaAccId = ba.metaapi_account_id;
+
+      // 1) OPEN POSITIONS — snapshot live trades with current SL/TP
+      const openResp = await fetch(
+        `${CLIENT_API}/users/current/accounts/${metaAccId}/positions`,
+        { headers: clientHeaders },
+      );
+      const openPositions: any[] = openResp.ok ? await openResp.json() : [];
+
+      // 2) HISTORY DEALS — for closed trades and to detect exits
       const from = startDate || "2000-01-01T00:00:00.000Z";
       const to = new Date().toISOString();
       const histResp = await fetch(
-        `${CLIENT_API}/users/current/accounts/${ba.metaapi_account_id}/history-deals/time/${from}/${to}`,
-        { headers: { "auth-token": METAAPI_TOKEN } },
+        `${CLIENT_API}/users/current/accounts/${metaAccId}/history-deals/time/${from}/${to}`,
+        { headers: clientHeaders },
       );
-
       if (!histResp.ok) {
         const errText = await histResp.text();
         console.error("MetaApi history error:", histResp.status, errText);
@@ -231,79 +242,133 @@ serve(async (req) => {
           histResp.status,
         );
       }
-      const deals = await histResp.json();
+      const deals: any[] = await histResp.json();
 
-      // Group deals by positionId
+      let created = 0;
+      let updated = 0;
+      let skipped = 0;
+
+      const upsertRow = async (row: Record<string, unknown>) => {
+        const { error, data } = await supabase
+          .from("trades")
+          .upsert(row, {
+            onConflict: "user_id,broker_account_id,magic_number",
+            ignoreDuplicates: false,
+          })
+          .select("id, created_at, updated_at")
+          .maybeSingle();
+        if (error) {
+          console.error("upsert error", error, row);
+          skipped++;
+          return;
+        }
+        // Rough heuristic: created_at ~ updated_at → new insert
+        if (data && data.created_at === data.updated_at) created++;
+        else updated++;
+      };
+
+      // A) UPSERT OPEN POSITIONS (live, mutable — captures SL/TP mods every sync)
+      for (const p of openPositions) {
+        const openTime = new Date(p.time || p.updateTime || Date.now());
+        await upsertRow({
+          user_id: user.id,
+          broker_account_id: accountId,
+          instrument: p.symbol || "UNKNOWN",
+          position_type: String(p.type || "").includes("BUY") ? "long" : "short",
+          entry_date: openTime.toISOString().split("T")[0],
+          entry_time: openTime.toTimeString().slice(0, 8),
+          entry_price: p.openPrice || 0,
+          position_size: p.volume || 0,
+          stop_loss: p.stopLoss ?? null,
+          target: p.takeProfit ?? null,
+          magic_number: String(p.id),
+          source: "metaapi",
+          commission: p.commission || 0,
+          swap: p.swap || 0,
+          fees: Math.abs(p.commission || 0) + Math.abs(p.swap || 0),
+          notes: p.comment || null,
+          // Explicitly clear exit fields — trade is still open
+          exit_date: null,
+          exit_time: null,
+          exit_price: null,
+          trade_duration_minutes: null,
+          reason: `OPEN · unrealized P&L: ${(p.unrealizedProfit ?? 0).toFixed(2)}`,
+        });
+      }
+
+      // B) CLOSED TRADES — group deals by positionId; when there's an OUT deal, mark closed.
       const grouped: Record<string, any[]> = {};
       for (const d of deals) {
         const key = d.positionId || d.id;
+        if (!key) continue;
         (grouped[key] ||= []).push(d);
       }
 
-      let imported = 0;
-      let skipped = 0;
+      // Set of currently open position ids so we don't overwrite an open with stale history
+      const openIds = new Set(openPositions.map((p) => String(p.id)));
+
       for (const [posId, group] of Object.entries(grouped)) {
+        if (openIds.has(posId)) continue; // handled in section A
+        group.sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime());
+
         const entry = group.find((d) => d.entryType === "DEAL_ENTRY_IN") || group[0];
-        const exit = group.find((d) => d.entryType === "DEAL_ENTRY_OUT");
-        if (!entry) continue;
+        const outs = group.filter((d) => d.entryType === "DEAL_ENTRY_OUT");
+        if (!entry || outs.length === 0) continue; // still opening or balance op
 
+        const lastOut = outs[outs.length - 1];
         const openTime = new Date(entry.time);
-        const closeTime = exit ? new Date(exit.time) : null;
-        const commission = (entry.commission || 0) + (exit?.commission || 0);
-        const swap = (entry.swap || 0) + (exit?.swap || 0);
+        const closeTime = new Date(lastOut.time);
+        const commission = group.reduce((s, d) => s + (d.commission || 0), 0);
+        const swap = group.reduce((s, d) => s + (d.swap || 0), 0);
         const profit = group.reduce((s, d) => s + (d.profit || 0), 0);
+        // Partial closes: weighted average exit price across OUT deals
+        const totalOutVol = outs.reduce((s, d) => s + (d.volume || 0), 0) || 1;
+        const avgExitPrice =
+          outs.reduce((s, d) => s + (d.price || 0) * (d.volume || 0), 0) / totalOutVol;
 
-        const magic = String(posId);
-        const tradeRow: Record<string, unknown> = {
+        await upsertRow({
           user_id: user.id,
           broker_account_id: accountId,
           instrument: entry.symbol || "UNKNOWN",
-          position_type: (entry.type || "").includes("BUY") ? "long" : "short",
+          position_type: String(entry.type || "").includes("BUY") ? "long" : "short",
           entry_date: openTime.toISOString().split("T")[0],
           entry_time: openTime.toTimeString().slice(0, 8),
           entry_price: entry.price || 0,
           position_size: entry.volume || 0,
-          magic_number: magic,
+          exit_date: closeTime.toISOString().split("T")[0],
+          exit_time: closeTime.toTimeString().slice(0, 8),
+          exit_price: avgExitPrice || lastOut.price || null,
+          trade_duration_minutes: Math.round(
+            (closeTime.getTime() - openTime.getTime()) / 60000,
+          ),
+          magic_number: String(posId),
           source: "metaapi",
           commission,
           swap,
           fees: Math.abs(commission) + Math.abs(swap),
           notes: entry.comment || null,
-        };
-        if (exit && closeTime) {
-          tradeRow.exit_date = closeTime.toISOString().split("T")[0];
-          tradeRow.exit_time = closeTime.toTimeString().slice(0, 8);
-          tradeRow.exit_price = exit.price || null;
-          tradeRow.trade_duration_minutes = Math.round(
-            (closeTime.getTime() - openTime.getTime()) / 60000,
-          );
-          (tradeRow as any).reason = `PnL: ${profit.toFixed(2)}`;
-        }
-
-        // Upsert by (user_id, broker_account_id, magic_number)
-        const { error: insertErr } = await supabase
-          .from("trades")
-          .upsert(tradeRow, {
-            onConflict: "user_id,broker_account_id,magic_number",
-            ignoreDuplicates: false,
-          });
-        if (insertErr) {
-          console.error("upsert error", insertErr);
-          skipped++;
-        } else imported++;
+          reason:
+            outs.length > 1
+              ? `Partial closes (${outs.length}) · Realized P&L: ${profit.toFixed(2)}`
+              : `Realized P&L: ${profit.toFixed(2)}`,
+        });
       }
 
       await supabase
         .from("broker_accounts")
         .update({
           last_sync_at: new Date().toISOString(),
-          total_trades_imported: imported,
+          total_trades_imported: (ba.total_trades_imported || 0) + created,
+          open_positions_count: openPositions.length,
         })
         .eq("id", accountId);
 
       return json({
-        message: `Synced ${imported} trades (${skipped} skipped) from MetaApi.`,
-        tradesImported: imported,
+        message: `Synced · ${created} new · ${updated} updated · ${openPositions.length} open`,
+        created,
+        updated,
+        skipped,
+        openPositions: openPositions.length,
         totalDeals: deals.length,
       });
     }
