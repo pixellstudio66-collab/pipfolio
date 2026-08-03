@@ -222,7 +222,7 @@ export const LiveProductPreview = () => {
                 {tab === "coach" && (
                   <div className="grid md:grid-cols-[220px_1fr] gap-6 items-center">
                     <div className="flex flex-col items-center gap-3">
-                      <JellyBlobMascot mood="hmm" />
+                      <span className="block w-28 [&>svg]:w-full [&>svg]:h-auto"><JellyBlobMascot mood="hmm" /></span>
                       <span className="text-xs text-muted-foreground">Poke me — I'm your coach</span>
                     </div>
                     <div className="space-y-3">

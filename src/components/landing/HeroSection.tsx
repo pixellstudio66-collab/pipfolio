@@ -84,7 +84,7 @@ export const HeroSection = () => {
           >
             <div className="flex flex-col items-center gap-2">
               <BlobSpeech mood={mood} messages={{ happy: "Your edge is showing.", angry: "Easy on the size!", hmm: "Let me read your journal..." }} />
-              <div onMouseEnter={() => setMood("hmm")} onMouseLeave={() => setMood("happy")}>
+              <div className="w-48 [&>svg]:w-full [&>svg]:h-auto" onMouseEnter={() => setMood("hmm")} onMouseLeave={() => setMood("happy")}>
                 <JellyBlobMascot mood={mood} onOverpoke={() => setMood("angry")} />
               </div>
               <p className="text-[11px] text-muted-foreground">Meet your AI coach — go on, poke it</p>
