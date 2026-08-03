@@ -2,10 +2,9 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { JellyBlobMascot, BlobSpeech, type JellyBlobMood } from "feral-blob";
 import "feral-blob/blob.css";
-import type { Tables } from "@/integrations/supabase/types";
+import type { Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 
-type Trade = Tables<"trades">;
 
 interface Props {
   trades: Trade[];
