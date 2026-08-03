@@ -93,9 +93,12 @@ const DashboardContent = () => {
 
           {/* Hero KPIs */}
           <PipfolioHeroKPIs metrics={metrics} trades={trades} startingBalance={startingBalance} />
+          {/* AI companion */}
+          <CoachCompanion trades={trades} />
 
           {/* AI Insights Feed — Bloomberg-style live discoveries */}
           <AIInsightsFeed trades={trades} />
+
 
 
           {/* Trade Score + Activity */}
