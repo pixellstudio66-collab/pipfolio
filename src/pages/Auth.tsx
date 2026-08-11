@@ -9,12 +9,26 @@ import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
+import { CoachBlob } from "@/components/ai/CoachBlob";
+import type { JellyBlobMood } from "feral-blob";
 
 const Auth = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [field, setField] = useState<"email" | "password" | null>(null);
+
+  const blobMood: JellyBlobMood =
+    field === "password" ? "password" : loading ? "hmm" : email.includes("@") ? "happy" : "neutral";
+  const blobLine =
+    field === "password"
+      ? "Eyes closed, I promise."
+      : loading
+      ? "Checking your credentials…"
+      : field === "email"
+      ? "Type the email you journal with."
+      : "Welcome back, trader. Let's get you in.";
 
   useEffect(() => {
     // Check if user is already logged in
