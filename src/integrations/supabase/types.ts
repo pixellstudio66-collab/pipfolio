@@ -750,6 +750,60 @@ export type Database = {
         }
         Relationships: []
       }
+      share_links: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: string
+          password_hash: string | null
+          permission: string
+          resource_id: string | null
+          resource_type: string
+          revoked: boolean
+          settings: Json
+          title: string | null
+          token: string
+          updated_at: string
+          user_id: string
+          views_count: number
+          visibility: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          password_hash?: string | null
+          permission?: string
+          resource_id?: string | null
+          resource_type: string
+          revoked?: boolean
+          settings?: Json
+          title?: string | null
+          token?: string
+          updated_at?: string
+          user_id: string
+          views_count?: number
+          visibility?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          password_hash?: string | null
+          permission?: string
+          resource_id?: string | null
+          resource_type?: string
+          revoked?: boolean
+          settings?: Json
+          title?: string | null
+          token?: string
+          updated_at?: string
+          user_id?: string
+          views_count?: number
+          visibility?: string
+        }
+        Relationships: []
+      }
       strategies: {
         Row: {
           category: string | null
@@ -1081,6 +1135,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_share_view: { Args: { _token: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"
