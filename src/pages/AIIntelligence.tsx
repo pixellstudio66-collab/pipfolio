@@ -1,3 +1,4 @@
+import { CoachBlob } from "@/components/ai/CoachBlob";
 import { useMemo, useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTrades } from "@/hooks/useTrades";
@@ -718,11 +719,18 @@ const CoachTab = () => {
 
   return (
     <GlassCard className="p-0 overflow-hidden flex flex-col h-[640px]">
-      <div className="px-5 py-3 border-b border-white/5 flex items-center gap-2">
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center"
-          style={{ background: "linear-gradient(135deg,rgba(139,92,246,0.4),rgba(109,40,255,0.15))" }}>
-          <Brain className="w-4 h-4 text-[#C4B5FD]" />
-        </div>
+      <div className="px-5 py-3 border-b border-white/5 flex items-center gap-3">
+        <CoachBlob
+          size={64}
+          mood={streaming ? "hmm" : "happy"}
+          nod={streaming}
+          tips={[
+            "Ask me why a session keeps losing.",
+            "I read every closed trade you log.",
+            "Try: what are my top 3 mistakes?",
+            "I only speak from your real data.",
+          ]}
+        />
         <div>
           <div className="text-sm font-bold text-white/95">Pipfolio AI Coach</div>
           <div className="text-[10px] text-emerald-400 flex items-center gap-1">
