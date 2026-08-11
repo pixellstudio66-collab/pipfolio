@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { motion } from "framer-motion";
-import { JellyBlobMascot, BlobSpeech, type JellyBlobMood } from "feral-blob";
-import "feral-blob/blob.css";
+import type { JellyBlobMood } from "feral-blob";
+import { CoachBlob } from "@/components/ai/CoachBlob";
 import type { Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 
@@ -12,7 +12,6 @@ interface Props {
 
 /** Premium AI-companion strip for the dashboard: mascot reacts to the current P&L state. */
 export const CoachCompanion = ({ trades }: Props) => {
-  const [poked, setPoked] = useState(false);
 
   const { mood, headline, detail } = useMemo(() => {
     const closed = trades.filter((t) => t.exit_price !== null);
@@ -37,12 +36,7 @@ export const CoachCompanion = ({ trades }: Props) => {
       className="relative overflow-hidden rounded-2xl border border-white/10 bg-card/50 backdrop-blur-xl p-5 flex flex-col sm:flex-row items-center gap-5"
     >
       <div className="absolute -left-16 -top-16 w-56 h-56 bg-primary/20 blur-[80px] rounded-full pointer-events-none" />
-      <div className="relative flex flex-col items-center gap-1 shrink-0">
-        <BlobSpeech mood={poked ? "angry" : mood} messages={{ angry: "Hey! Focus on the charts." }} />
-        <div className="w-32 [&>svg]:w-full [&>svg]:h-auto">
-          <JellyBlobMascot mood={poked ? "angry" : mood} onOverpoke={() => setPoked(true)} />
-        </div>
-      </div>
+      <CoachBlob mood={mood} size={128} message={headline} />
       <div className="relative text-center sm:text-left">
         <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">AI companion</p>
         <h3 className="text-lg font-semibold mt-1">{headline}</h3>
