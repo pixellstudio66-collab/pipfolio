@@ -28,6 +28,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { ShareModal } from "@/components/sharing/ShareModal";
 
 const DashboardContent = () => {
   const { trades, isLoading } = useTrades();
@@ -88,6 +89,11 @@ const DashboardContent = () => {
                 <span className="pf-gradient-text">{displayName}</span>
               </h1>
               <p className="text-sm text-white/55 mt-1">Here's your trading performance overview</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <ShareModal resourceType="dashboard" defaultTitle="My dashboard" />
+              <ShareModal resourceType="equity" defaultTitle="My equity curve" />
+              <ShareModal resourceType="calendar" defaultTitle="My trading calendar" />
             </div>
           </motion.div>
 
