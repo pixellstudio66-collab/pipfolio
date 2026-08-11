@@ -48,6 +48,8 @@ import TradeDNA from "./pages/TradeDNA";
 import AISetupFinder from "./pages/AISetupFinder";
 import PerformanceLab from "./pages/PerformanceLab";
 import BehavioralEngine from "./pages/BehavioralEngine";
+import SharedView from "./pages/SharedView";
+import ShareCenter from "./pages/ShareCenter";
 
 const queryClient = new QueryClient();
 
@@ -95,6 +97,8 @@ function AppRoutes() {
         <Route path="/setup-finder" element={<ProtectedRoute><AISetupFinder /></ProtectedRoute>} />
         <Route path="/performance-lab" element={<ProtectedRoute><PerformanceLab /></ProtectedRoute>} />
         <Route path="/behavioral" element={<ProtectedRoute><BehavioralEngine /></ProtectedRoute>} />
+        <Route path="/shared/:type/:token" element={<SharedView />} />
+        <Route path="/settings/sharing" element={<ProtectedRoute><ShareCenter /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
 
