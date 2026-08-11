@@ -11,6 +11,7 @@ import { calculateAdvancedMetrics } from "@/utils/advancedMetrics";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { CoachBlob } from "@/components/ai/CoachBlob";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -156,7 +157,20 @@ const Inner = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2">
               <Card className="p-4 border-white/5 bg-[linear-gradient(135deg,rgba(20,12,45,0.6),rgba(10,10,18,0.75))] backdrop-blur-sm h-[560px] flex flex-col">
-                <h3 className="text-sm font-bold mb-3 obsidian-gradient-text">Reflection Chat</h3>
+                <div className="flex items-center gap-3 mb-3">
+                  <CoachBlob
+                    size={64}
+                    mood={streaming ? "hmm" : "happy"}
+                    nod={streaming}
+                    tips={[
+                      "Ask me anything about your trades.",
+                      "Try: why am I losing on Mondays?",
+                      "I'll cite your real numbers back to you.",
+                      "Journal on the right — I'll read it.",
+                    ]}
+                  />
+                  <h3 className="text-sm font-bold obsidian-gradient-text">Reflection Chat</h3>
+                </div>
                 <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                   {messages.map((m, i) => (
                     <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
