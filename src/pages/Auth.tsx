@@ -93,6 +93,14 @@ const Auth = () => {
         <ThemeToggle />
       </div>
       <Card className="w-full max-w-md p-8 bg-card border-border">
+        <div className="flex flex-col items-center mb-2">
+          <CoachBlob
+            mood={blobMood}
+            message={blobLine}
+            size={112}
+            gaze={field === "email" ? { x: 10, y: 10 } : undefined}
+          />
+        </div>
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
             TradeJournal
@@ -113,6 +121,8 @@ const Auth = () => {
                 <Input
                   id="signin-email"
                   type="email"
+                  onFocus={() => setField("email")}
+                  onBlur={() => setField(null)}
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -125,6 +135,8 @@ const Auth = () => {
                 <Input
                   id="signin-password"
                   type="password"
+                  onFocus={() => setField("password")}
+                  onBlur={() => setField(null)}
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -150,6 +162,8 @@ const Auth = () => {
                 <Input
                   id="signup-email"
                   type="email"
+                  onFocus={() => setField("email")}
+                  onBlur={() => setField(null)}
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -162,6 +176,8 @@ const Auth = () => {
                 <Input
                   id="signup-password"
                   type="password"
+                  onFocus={() => setField("password")}
+                  onBlur={() => setField(null)}
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
