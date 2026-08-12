@@ -97,6 +97,9 @@ const DashboardContent = () => {
             </div>
           </motion.div>
 
+          {/* Today / Balance / Streak / Monthly / Extremes */}
+          <DashboardTopRow trades={trades} startingBalance={startingBalance} />
+
           {/* Hero KPIs */}
           <PipfolioHeroKPIs metrics={metrics} trades={trades} startingBalance={startingBalance} />
           {/* AI companion */}
