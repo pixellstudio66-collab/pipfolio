@@ -16,6 +16,7 @@ import { CommandKPIGrid } from "@/components/dashboard/CommandKPIGrid";
 import { InteractiveEquityCurve } from "@/components/dashboard/InteractiveEquityCurve";
 import { HeatmapSuite } from "@/components/dashboard/HeatmapSuite";
 import { PipfolioHeroKPIs } from "@/components/dashboard/PipfolioHeroKPIs";
+import { DashboardTopRow } from "@/components/dashboard/DashboardTopRow";
 import { TradeScoreRadar } from "@/components/dashboard/TradeScoreRadar";
 import { TradingActivityHeatmap } from "@/components/dashboard/TradingActivityHeatmap";
 import { PipfolioKPIStrip } from "@/components/dashboard/PipfolioKPIStrip";
