@@ -252,7 +252,7 @@ export const DashboardTopRow = ({ trades, startingBalance }: Props) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <button
             disabled={!extremes.best}
-            onClick={() => extremes.best && navigate(`/trades/${extremes.best.t.id}`)}
+            onClick={() => extremes.best && navigate(`/journal/${extremes.best.t.id}`)}
             className="text-left rounded-xl p-3 -m-1 transition-colors hover:bg-muted/40 disabled:hover:bg-transparent"
           >
             <Label icon={Trophy} text="Biggest win" />
@@ -266,7 +266,7 @@ export const DashboardTopRow = ({ trades, startingBalance }: Props) => {
 
           <button
             disabled={!extremes.worst}
-            onClick={() => extremes.worst && navigate(`/trades/${extremes.worst.t.id}`)}
+            onClick={() => extremes.worst && navigate(`/journal/${extremes.worst.t.id}`)}
             className="text-left rounded-xl p-3 -m-1 transition-colors hover:bg-muted/40 disabled:hover:bg-transparent"
           >
             <Label icon={TrendingDown} text="Biggest loss" />
