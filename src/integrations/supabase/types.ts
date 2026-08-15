@@ -208,6 +208,65 @@ export type Database = {
         }
         Relationships: []
       }
+      broker_account_snapshots: {
+        Row: {
+          balance: number | null
+          broker_account_id: string
+          captured_at: string
+          created_at: string
+          currency: string | null
+          equity: number | null
+          floating_pnl: number | null
+          free_margin: number | null
+          id: string
+          leverage: number | null
+          margin: number | null
+          margin_level: number | null
+          open_positions_count: number | null
+          user_id: string
+        }
+        Insert: {
+          balance?: number | null
+          broker_account_id: string
+          captured_at?: string
+          created_at?: string
+          currency?: string | null
+          equity?: number | null
+          floating_pnl?: number | null
+          free_margin?: number | null
+          id?: string
+          leverage?: number | null
+          margin?: number | null
+          margin_level?: number | null
+          open_positions_count?: number | null
+          user_id: string
+        }
+        Update: {
+          balance?: number | null
+          broker_account_id?: string
+          captured_at?: string
+          created_at?: string
+          currency?: string | null
+          equity?: number | null
+          floating_pnl?: number | null
+          free_margin?: number | null
+          id?: string
+          leverage?: number | null
+          margin?: number | null
+          margin_level?: number | null
+          open_positions_count?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "broker_account_snapshots_broker_account_id_fkey"
+            columns: ["broker_account_id"]
+            isOneToOne: false
+            referencedRelation: "broker_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       broker_accounts: {
         Row: {
           account_name: string
@@ -215,21 +274,26 @@ export type Database = {
           balance: number | null
           broker_name: string | null
           connection_status: string | null
+          connector_id: string | null
           created_at: string
           currency: string | null
           equity: number | null
+          floating_pnl: number | null
           free_margin: number | null
           id: string
           is_active: boolean | null
+          last_deal_time: string | null
           last_error: string | null
           last_sync_at: string | null
           leverage: number | null
           login_id: string | null
           margin: number | null
+          margin_level: number | null
           metaapi_account_id: string | null
           open_positions_count: number | null
           platform: string
           server_name: string | null
+          sync_source: string
           total_trades_imported: number | null
           updated_at: string
           user_id: string
@@ -240,21 +304,26 @@ export type Database = {
           balance?: number | null
           broker_name?: string | null
           connection_status?: string | null
+          connector_id?: string | null
           created_at?: string
           currency?: string | null
           equity?: number | null
+          floating_pnl?: number | null
           free_margin?: number | null
           id?: string
           is_active?: boolean | null
+          last_deal_time?: string | null
           last_error?: string | null
           last_sync_at?: string | null
           leverage?: number | null
           login_id?: string | null
           margin?: number | null
+          margin_level?: number | null
           metaapi_account_id?: string | null
           open_positions_count?: number | null
           platform?: string
           server_name?: string | null
+          sync_source?: string
           total_trades_imported?: number | null
           updated_at?: string
           user_id: string
@@ -265,26 +334,274 @@ export type Database = {
           balance?: number | null
           broker_name?: string | null
           connection_status?: string | null
+          connector_id?: string | null
           created_at?: string
           currency?: string | null
           equity?: number | null
+          floating_pnl?: number | null
           free_margin?: number | null
           id?: string
           is_active?: boolean | null
+          last_deal_time?: string | null
           last_error?: string | null
           last_sync_at?: string | null
           leverage?: number | null
           login_id?: string | null
           margin?: number | null
+          margin_level?: number | null
           metaapi_account_id?: string | null
           open_positions_count?: number | null
           platform?: string
           server_name?: string | null
+          sync_source?: string
           total_trades_imported?: number | null
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "broker_accounts_connector_id_fkey"
+            columns: ["connector_id"]
+            isOneToOne: false
+            referencedRelation: "broker_connectors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      broker_connectors: {
+        Row: {
+          broker_account_id: string | null
+          connector_version: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          last_error: string | null
+          last_heartbeat_at: string | null
+          machine_id: string | null
+          name: string
+          status: string
+          terminal_info: Json
+          token_hash: string
+          token_prefix: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          broker_account_id?: string | null
+          connector_version?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_heartbeat_at?: string | null
+          machine_id?: string | null
+          name?: string
+          status?: string
+          terminal_info?: Json
+          token_hash: string
+          token_prefix: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          broker_account_id?: string | null
+          connector_version?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_heartbeat_at?: string | null
+          machine_id?: string | null
+          name?: string
+          status?: string
+          terminal_info?: Json
+          token_hash?: string
+          token_prefix?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "broker_connectors_broker_account_id_fkey"
+            columns: ["broker_account_id"]
+            isOneToOne: false
+            referencedRelation: "broker_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      broker_credentials: {
+        Row: {
+          broker_account_id: string
+          created_at: string
+          encrypted_password: string
+          encryption_iv: string
+          id: string
+          is_investor: boolean
+          login_id: string
+          server_name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          broker_account_id: string
+          created_at?: string
+          encrypted_password: string
+          encryption_iv: string
+          id?: string
+          is_investor?: boolean
+          login_id: string
+          server_name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          broker_account_id?: string
+          created_at?: string
+          encrypted_password?: string
+          encryption_iv?: string
+          id?: string
+          is_investor?: boolean
+          login_id?: string
+          server_name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "broker_credentials_broker_account_id_fkey"
+            columns: ["broker_account_id"]
+            isOneToOne: false
+            referencedRelation: "broker_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      broker_sync_jobs: {
+        Row: {
+          broker_account_id: string
+          connector_id: string | null
+          created_at: string
+          deals_received: number
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          job_kind: string
+          orders_received: number
+          positions_received: number
+          range_from: string | null
+          range_to: string | null
+          started_at: string | null
+          status: string
+          trades_created: number
+          trades_updated: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          broker_account_id: string
+          connector_id?: string | null
+          created_at?: string
+          deals_received?: number
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          job_kind?: string
+          orders_received?: number
+          positions_received?: number
+          range_from?: string | null
+          range_to?: string | null
+          started_at?: string | null
+          status?: string
+          trades_created?: number
+          trades_updated?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          broker_account_id?: string
+          connector_id?: string | null
+          created_at?: string
+          deals_received?: number
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          job_kind?: string
+          orders_received?: number
+          positions_received?: number
+          range_from?: string | null
+          range_to?: string | null
+          started_at?: string | null
+          status?: string
+          trades_created?: number
+          trades_updated?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "broker_sync_jobs_broker_account_id_fkey"
+            columns: ["broker_account_id"]
+            isOneToOne: false
+            referencedRelation: "broker_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "broker_sync_jobs_connector_id_fkey"
+            columns: ["connector_id"]
+            isOneToOne: false
+            referencedRelation: "broker_connectors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      broker_sync_logs: {
+        Row: {
+          broker_account_id: string | null
+          context: Json
+          created_at: string
+          id: string
+          job_id: string | null
+          level: string
+          message: string
+          user_id: string
+        }
+        Insert: {
+          broker_account_id?: string | null
+          context?: Json
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          level?: string
+          message: string
+          user_id: string
+        }
+        Update: {
+          broker_account_id?: string | null
+          context?: Json
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          level?: string
+          message?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "broker_sync_logs_broker_account_id_fkey"
+            columns: ["broker_account_id"]
+            isOneToOne: false
+            referencedRelation: "broker_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "broker_sync_logs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "broker_sync_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       chart_layouts: {
         Row: {
@@ -558,6 +875,243 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      mt5_deals: {
+        Row: {
+          broker_account_id: string
+          comment: string | null
+          commission: number | null
+          created_at: string
+          deal_time: string
+          deal_type: number | null
+          entry_type: number | null
+          fee: number | null
+          id: string
+          magic: number | null
+          order_ticket: number | null
+          position_id: number | null
+          price: number | null
+          profit: number | null
+          raw: Json
+          reason: number | null
+          swap: number | null
+          symbol: string | null
+          ticket: number
+          user_id: string
+          volume: number | null
+        }
+        Insert: {
+          broker_account_id: string
+          comment?: string | null
+          commission?: number | null
+          created_at?: string
+          deal_time: string
+          deal_type?: number | null
+          entry_type?: number | null
+          fee?: number | null
+          id?: string
+          magic?: number | null
+          order_ticket?: number | null
+          position_id?: number | null
+          price?: number | null
+          profit?: number | null
+          raw?: Json
+          reason?: number | null
+          swap?: number | null
+          symbol?: string | null
+          ticket: number
+          user_id: string
+          volume?: number | null
+        }
+        Update: {
+          broker_account_id?: string
+          comment?: string | null
+          commission?: number | null
+          created_at?: string
+          deal_time?: string
+          deal_type?: number | null
+          entry_type?: number | null
+          fee?: number | null
+          id?: string
+          magic?: number | null
+          order_ticket?: number | null
+          position_id?: number | null
+          price?: number | null
+          profit?: number | null
+          raw?: Json
+          reason?: number | null
+          swap?: number | null
+          symbol?: string | null
+          ticket?: number
+          user_id?: string
+          volume?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mt5_deals_broker_account_id_fkey"
+            columns: ["broker_account_id"]
+            isOneToOne: false
+            referencedRelation: "broker_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mt5_orders: {
+        Row: {
+          broker_account_id: string
+          comment: string | null
+          created_at: string
+          id: string
+          magic: number | null
+          order_type: number | null
+          position_id: number | null
+          price_current: number | null
+          price_open: number | null
+          raw: Json
+          state: number | null
+          stop_loss: number | null
+          symbol: string | null
+          take_profit: number | null
+          ticket: number
+          time_done: string | null
+          time_setup: string | null
+          user_id: string
+          volume_current: number | null
+          volume_initial: number | null
+        }
+        Insert: {
+          broker_account_id: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          magic?: number | null
+          order_type?: number | null
+          position_id?: number | null
+          price_current?: number | null
+          price_open?: number | null
+          raw?: Json
+          state?: number | null
+          stop_loss?: number | null
+          symbol?: string | null
+          take_profit?: number | null
+          ticket: number
+          time_done?: string | null
+          time_setup?: string | null
+          user_id: string
+          volume_current?: number | null
+          volume_initial?: number | null
+        }
+        Update: {
+          broker_account_id?: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          magic?: number | null
+          order_type?: number | null
+          position_id?: number | null
+          price_current?: number | null
+          price_open?: number | null
+          raw?: Json
+          state?: number | null
+          stop_loss?: number | null
+          symbol?: string | null
+          take_profit?: number | null
+          ticket?: number
+          time_done?: string | null
+          time_setup?: string | null
+          user_id?: string
+          volume_current?: number | null
+          volume_initial?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mt5_orders_broker_account_id_fkey"
+            columns: ["broker_account_id"]
+            isOneToOne: false
+            referencedRelation: "broker_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mt5_positions: {
+        Row: {
+          broker_account_id: string
+          comment: string | null
+          commission: number | null
+          created_at: string
+          id: string
+          is_open: boolean
+          magic: number | null
+          position_type: number | null
+          price_current: number | null
+          price_open: number | null
+          profit: number | null
+          raw: Json
+          stop_loss: number | null
+          swap: number | null
+          symbol: string | null
+          take_profit: number | null
+          ticket: number
+          time_open: string | null
+          updated_at: string
+          user_id: string
+          volume: number | null
+        }
+        Insert: {
+          broker_account_id: string
+          comment?: string | null
+          commission?: number | null
+          created_at?: string
+          id?: string
+          is_open?: boolean
+          magic?: number | null
+          position_type?: number | null
+          price_current?: number | null
+          price_open?: number | null
+          profit?: number | null
+          raw?: Json
+          stop_loss?: number | null
+          swap?: number | null
+          symbol?: string | null
+          take_profit?: number | null
+          ticket: number
+          time_open?: string | null
+          updated_at?: string
+          user_id: string
+          volume?: number | null
+        }
+        Update: {
+          broker_account_id?: string
+          comment?: string | null
+          commission?: number | null
+          created_at?: string
+          id?: string
+          is_open?: boolean
+          magic?: number | null
+          position_type?: number | null
+          price_current?: number | null
+          price_open?: number | null
+          profit?: number | null
+          raw?: Json
+          stop_loss?: number | null
+          swap?: number | null
+          symbol?: string | null
+          take_profit?: number | null
+          ticket?: number
+          time_open?: string | null
+          updated_at?: string
+          user_id?: string
+          volume?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mt5_positions_broker_account_id_fkey"
+            columns: ["broker_account_id"]
+            isOneToOne: false
+            referencedRelation: "broker_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pnl_snapshots: {
         Row: {
