@@ -247,6 +247,39 @@ serve(async (req) => {
       const clientHeaders = { "auth-token": METAAPI_TOKEN };
       const metaAccId = ba.metaapi_account_id;
 
+      const from = startDate || ba.last_deal_time || "2000-01-01T00:00:00.000Z";
+      const to = new Date().toISOString();
+
+      // Sync-health record for this run.
+      const { data: job } = await supabase
+        .from("broker_sync_jobs")
+        .insert({
+          user_id: user.id,
+          broker_account_id: accountId,
+          job_kind: startDate || !ba.last_deal_time ? "historical" : "incremental",
+          status: "running",
+          range_from: new Date(from).toISOString(),
+          range_to: to,
+          started_at: new Date().toISOString(),
+        })
+        .select("id")
+        .maybeSingle();
+
+      const failJob = async (message: string) => {
+        if (!job) return;
+        await supabase
+          .from("broker_sync_jobs")
+          .update({ status: "failed", error_message: message, finished_at: new Date().toISOString() })
+          .eq("id", job.id);
+        await supabase.from("broker_sync_logs").insert({
+          user_id: user.id,
+          broker_account_id: accountId,
+          job_id: job.id,
+          level: "error",
+          message,
+        });
+      };
+
       // 1) OPEN POSITIONS — snapshot live trades with current SL/TP
       const openResp = await fetch(
         `${CLIENT_API}/users/current/accounts/${metaAccId}/positions`,
@@ -255,8 +288,6 @@ serve(async (req) => {
       const openPositions: any[] = openResp.ok ? await openResp.json() : [];
 
       // 2) HISTORY DEALS — for closed trades and to detect exits
-      const from = startDate || "2000-01-01T00:00:00.000Z";
-      const to = new Date().toISOString();
       const histResp = await fetch(
         `${CLIENT_API}/users/current/accounts/${metaAccId}/history-deals/time/${from}/${to}`,
         { headers: clientHeaders },
@@ -264,6 +295,7 @@ serve(async (req) => {
       if (!histResp.ok) {
         const errText = await histResp.text();
         console.error("MetaApi history error:", histResp.status, errText);
+        await failJob(`History fetch failed (${histResp.status}): ${errText.slice(0, 400)}`);
         return json(
           { error: "History fetch failed", status: histResp.status, details: errText },
           histResp.status,
