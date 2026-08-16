@@ -186,6 +186,13 @@ serve(async (req) => {
         status = provInfo?.connectionStatus || provInfo?.state || "deploying";
       }
 
+      const floatingPnl = positions.reduce(
+        (s: number, p: any) => s + (Number(p.unrealizedProfit) || 0) + (Number(p.swap) || 0),
+        0,
+      );
+      const marginLevel =
+        margin && margin > 0 && equity != null ? (equity / margin) * 100 : null;
+
       await supabase
         .from("broker_accounts")
         .update({
@@ -193,12 +200,32 @@ serve(async (req) => {
           equity,
           margin,
           free_margin: freeMargin,
+          margin_level: marginLevel,
+          floating_pnl: floatingPnl,
           leverage,
           connection_status: status,
           last_error: lastError,
           open_positions_count: positions.length,
+          sync_source: "metaapi",
         })
         .eq("id", accountId);
+
+      // Equity-curve grade snapshot — one row per poll while connected.
+      if (status === "connected") {
+        await supabase.from("broker_account_snapshots").insert({
+          user_id: user.id,
+          broker_account_id: accountId,
+          balance,
+          equity,
+          margin,
+          free_margin: freeMargin,
+          margin_level: marginLevel,
+          floating_pnl: floatingPnl,
+          open_positions_count: positions.length,
+          currency: ba.currency ?? null,
+          leverage,
+        });
+      }
 
       return json({ balance, equity, margin, freeMargin, leverage, status, positions });
     }
