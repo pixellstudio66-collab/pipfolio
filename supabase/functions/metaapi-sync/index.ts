@@ -186,6 +186,13 @@ serve(async (req) => {
         status = provInfo?.connectionStatus || provInfo?.state || "deploying";
       }
 
+      const floatingPnl = positions.reduce(
+        (s: number, p: any) => s + (Number(p.unrealizedProfit) || 0) + (Number(p.swap) || 0),
+        0,
+      );
+      const marginLevel =
+        margin && margin > 0 && equity != null ? (equity / margin) * 100 : null;
+
       await supabase
         .from("broker_accounts")
         .update({
@@ -193,12 +200,32 @@ serve(async (req) => {
           equity,
           margin,
           free_margin: freeMargin,
+          margin_level: marginLevel,
+          floating_pnl: floatingPnl,
           leverage,
           connection_status: status,
           last_error: lastError,
           open_positions_count: positions.length,
+          sync_source: "metaapi",
         })
         .eq("id", accountId);
+
+      // Equity-curve grade snapshot — one row per poll while connected.
+      if (status === "connected") {
+        await supabase.from("broker_account_snapshots").insert({
+          user_id: user.id,
+          broker_account_id: accountId,
+          balance,
+          equity,
+          margin,
+          free_margin: freeMargin,
+          margin_level: marginLevel,
+          floating_pnl: floatingPnl,
+          open_positions_count: positions.length,
+          currency: ba.currency ?? null,
+          leverage,
+        });
+      }
 
       return json({ balance, equity, margin, freeMargin, leverage, status, positions });
     }
@@ -220,6 +247,39 @@ serve(async (req) => {
       const clientHeaders = { "auth-token": METAAPI_TOKEN };
       const metaAccId = ba.metaapi_account_id;
 
+      const from = startDate || ba.last_deal_time || "2000-01-01T00:00:00.000Z";
+      const to = new Date().toISOString();
+
+      // Sync-health record for this run.
+      const { data: job } = await supabase
+        .from("broker_sync_jobs")
+        .insert({
+          user_id: user.id,
+          broker_account_id: accountId,
+          job_kind: startDate || !ba.last_deal_time ? "historical" : "incremental",
+          status: "running",
+          range_from: new Date(from).toISOString(),
+          range_to: to,
+          started_at: new Date().toISOString(),
+        })
+        .select("id")
+        .maybeSingle();
+
+      const failJob = async (message: string) => {
+        if (!job) return;
+        await supabase
+          .from("broker_sync_jobs")
+          .update({ status: "failed", error_message: message, finished_at: new Date().toISOString() })
+          .eq("id", job.id);
+        await supabase.from("broker_sync_logs").insert({
+          user_id: user.id,
+          broker_account_id: accountId,
+          job_id: job.id,
+          level: "error",
+          message,
+        });
+      };
+
       // 1) OPEN POSITIONS — snapshot live trades with current SL/TP
       const openResp = await fetch(
         `${CLIENT_API}/users/current/accounts/${metaAccId}/positions`,
@@ -228,8 +288,6 @@ serve(async (req) => {
       const openPositions: any[] = openResp.ok ? await openResp.json() : [];
 
       // 2) HISTORY DEALS — for closed trades and to detect exits
-      const from = startDate || "2000-01-01T00:00:00.000Z";
-      const to = new Date().toISOString();
       const histResp = await fetch(
         `${CLIENT_API}/users/current/accounts/${metaAccId}/history-deals/time/${from}/${to}`,
         { headers: clientHeaders },
@@ -237,6 +295,7 @@ serve(async (req) => {
       if (!histResp.ok) {
         const errText = await histResp.text();
         console.error("MetaApi history error:", histResp.status, errText);
+        await failJob(`History fetch failed (${histResp.status}): ${errText.slice(0, 400)}`);
         return json(
           { error: "History fetch failed", status: histResp.status, details: errText },
           histResp.status,
@@ -433,14 +492,39 @@ serve(async (req) => {
 
       }
 
+      // Watermark: newest deal time seen, minus a 1h overlap so late-arriving
+      // deals on the next incremental run are not missed.
+      const newestDeal = deals.reduce<number>((max, d) => {
+        const t = new Date(d.time).getTime();
+        return isFinite(t) && t > max ? t : max;
+      }, 0);
+      const watermark =
+        newestDeal > 0 ? new Date(newestDeal - 60 * 60 * 1000).toISOString() : null;
+
       await supabase
         .from("broker_accounts")
         .update({
           last_sync_at: new Date().toISOString(),
           total_trades_imported: Object.keys(grouped).length,
           open_positions_count: openPositions.length,
+          sync_source: "metaapi",
+          ...(watermark ? { last_deal_time: watermark } : {}),
         })
         .eq("id", accountId);
+
+      if (job) {
+        await supabase
+          .from("broker_sync_jobs")
+          .update({
+            status: "success",
+            deals_received: deals.length,
+            positions_received: openPositions.length,
+            trades_created: created,
+            trades_updated: updated,
+            finished_at: new Date().toISOString(),
+          })
+          .eq("id", job.id);
+      }
 
       return json({
         message: `Synced · ${created} new · ${updated} updated · ${openPositions.length} open`,
