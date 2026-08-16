@@ -492,14 +492,39 @@ serve(async (req) => {
 
       }
 
+      // Watermark: newest deal time seen, minus a 1h overlap so late-arriving
+      // deals on the next incremental run are not missed.
+      const newestDeal = deals.reduce<number>((max, d) => {
+        const t = new Date(d.time).getTime();
+        return isFinite(t) && t > max ? t : max;
+      }, 0);
+      const watermark =
+        newestDeal > 0 ? new Date(newestDeal - 60 * 60 * 1000).toISOString() : null;
+
       await supabase
         .from("broker_accounts")
         .update({
           last_sync_at: new Date().toISOString(),
           total_trades_imported: Object.keys(grouped).length,
           open_positions_count: openPositions.length,
+          sync_source: "metaapi",
+          ...(watermark ? { last_deal_time: watermark } : {}),
         })
         .eq("id", accountId);
+
+      if (job) {
+        await supabase
+          .from("broker_sync_jobs")
+          .update({
+            status: "success",
+            deals_received: deals.length,
+            positions_received: openPositions.length,
+            trades_created: created,
+            trades_updated: updated,
+            finished_at: new Date().toISOString(),
+          })
+          .eq("id", job.id);
+      }
 
       return json({
         message: `Synced · ${created} new · ${updated} updated · ${openPositions.length} open`,
