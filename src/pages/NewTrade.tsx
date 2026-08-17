@@ -25,7 +25,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronsUpDown, Upload, Star, Zap, Settings2, LineChart } from "lucide-react";
+import { ArrowLeft, Check, ChevronsUpDown, Upload, Star, Zap, Settings2, LineChart, TrendingUp, TrendingDown, Clock, Activity, Brain, Award, Camera, Target, Sparkles } from "lucide-react";
+import { OptionTile, SectionCard, haptic } from "@/components/trade/OptionTile";
 import { useTrades } from "@/hooks/useTrades";
 import { supabase } from "@/integrations/supabase/client";
 import { INSTRUMENTS, INSTRUMENT_LABELS, type InstrumentCategory } from "@/data/instruments";
