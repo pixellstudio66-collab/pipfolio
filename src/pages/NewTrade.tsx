@@ -616,72 +616,93 @@ const NewTrade = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="session_tag">Trading Session</Label>
-                  <Select value={formData.session_tag} onValueChange={(value) => setFormData({ ...formData, session_tag: value })}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select session" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="asia">Asia</SelectItem>
-                      <SelectItem value="london">London</SelectItem>
-                      <SelectItem value="ny">New York</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="market_condition">Market Condition</Label>
-                  <Select value={formData.market_condition} onValueChange={(value) => setFormData({ ...formData, market_condition: value })}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select condition" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="trending">Trending</SelectItem>
-                      <SelectItem value="range">Range-bound</SelectItem>
-                      <SelectItem value="news">News Event</SelectItem>
-                      <SelectItem value="volatile">Volatile</SelectItem>
-                      <SelectItem value="calm">Calm</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="emotion_tag">Emotion During Trade</Label>
-                  <Select value={formData.emotion_tag} onValueChange={(value) => setFormData({ ...formData, emotion_tag: value })}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select emotion" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="fear">Fear</SelectItem>
-                      <SelectItem value="greed">Greed</SelectItem>
-                      <SelectItem value="discipline">Discipline</SelectItem>
-                      <SelectItem value="revenge">Revenge</SelectItem>
-                      <SelectItem value="fomo">FOMO</SelectItem>
-                      <SelectItem value="calm">Calm</SelectItem>
-                      <SelectItem value="confident">Confident</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label>Trading Session</Label>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      { v: "asia", l: "Asia", h: "00–08 UTC" },
+                      { v: "london", l: "London", h: "07–16 UTC" },
+                      { v: "ny", l: "New York", h: "12–21 UTC" },
+                      { v: "other", l: "Other", h: "Off-session" },
+                    ].map((o) => (
+                      <OptionTile
+                        key={o.v}
+                        label={o.l}
+                        hint={o.h}
+                        icon={<Clock className="h-4 w-4" />}
+                        selected={formData.session_tag === o.v}
+                        onClick={() => setFormData({ ...formData, session_tag: formData.session_tag === o.v ? "" : o.v })}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="trade_grade">Trade Grade</Label>
-                <Select value={formData.trade_grade} onValueChange={(value) => setFormData({ ...formData, trade_grade: value })}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Grade this trade" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="A+">A+ (Perfect Execution)</SelectItem>
-                    <SelectItem value="A">A (Great Trade)</SelectItem>
-                    <SelectItem value="B">B (Good Trade)</SelectItem>
-                    <SelectItem value="C">C (Average Trade)</SelectItem>
-                    <SelectItem value="D">D (Poor Trade)</SelectItem>
-                    <SelectItem value="F">F (Failed Process)</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label>Market Condition</Label>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                  {[
+                    { v: "trending", l: "Trending" },
+                    { v: "range", l: "Range-bound" },
+                    { v: "news", l: "News Event" },
+                    { v: "volatile", l: "Volatile" },
+                    { v: "calm", l: "Calm" },
+                  ].map((o) => (
+                    <OptionTile
+                      key={o.v}
+                      label={o.l}
+                      icon={<Activity className="h-4 w-4" />}
+                      selected={formData.market_condition === o.v}
+                      onClick={() => setFormData({ ...formData, market_condition: formData.market_condition === o.v ? "" : o.v })}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Emotion During Trade</Label>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { v: "calm", l: "😌 Calm", tone: "success" },
+                    { v: "confident", l: "💪 Confident", tone: "success" },
+                    { v: "discipline", l: "🎯 Discipline", tone: "success" },
+                    { v: "fear", l: "😨 Fear", tone: "warning" },
+                    { v: "greed", l: "🤑 Greed", tone: "warning" },
+                    { v: "fomo", l: "⚡ FOMO", tone: "danger" },
+                    { v: "revenge", l: "🔥 Revenge", tone: "danger" },
+                  ].map((o) => (
+                    <OptionTile
+                      key={o.v}
+                      label={o.l}
+                      tone={o.tone as any}
+                      className="w-auto flex-none px-4"
+                      selected={formData.emotion_tag === o.v}
+                      onClick={() => setFormData({ ...formData, emotion_tag: formData.emotion_tag === o.v ? "" : o.v })}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Trade Grade</Label>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                  {[
+                    { v: "A+", h: "Perfect", tone: "success" },
+                    { v: "A", h: "Great", tone: "success" },
+                    { v: "B", h: "Good", tone: "default" },
+                    { v: "C", h: "Average", tone: "warning" },
+                    { v: "D", h: "Poor", tone: "danger" },
+                    { v: "F", h: "Failed", tone: "danger" },
+                  ].map((o) => (
+                    <OptionTile
+                      key={o.v}
+                      label={o.v}
+                      hint={o.h}
+                      tone={o.tone as any}
+                      selected={formData.trade_grade === o.v}
+                      onClick={() => setFormData({ ...formData, trade_grade: formData.trade_grade === o.v ? "" : o.v })}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
 
