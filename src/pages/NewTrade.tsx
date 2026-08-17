@@ -841,22 +841,47 @@ const NewTrade = () => {
             </div>
 
             {/* Submit Button */}
-            <div className="pt-4 flex gap-4">
-              <Button 
-                type="submit" 
-                variant="premium" 
-                size="lg" 
-                className="flex-1"
-                disabled={createTrade.isPending || updateTrade.isPending}
-              >
-                {createTrade.isPending || updateTrade.isPending ? "Saving..." : isEdit ? "Update Trade" : "Add Trade"}
-              </Button>
-              <Link to="/journal" className="flex-1">
-                <Button type="button" variant="outline" size="lg" className="w-full">
-                  Cancel
-                </Button>
-              </Link>
-            </div>
+            {(() => {
+              const checks = [
+                formData.instrument, formData.position_type, formData.position_size, formData.entry_price,
+                formData.stop_loss, formData.target, formData.exit_price, formData.session_tag,
+                formData.emotion_tag, formData.trade_grade, formData.reason, formData.setup_description,
+              ];
+              const done = checks.filter((v) => v && String(v).length > 0).length;
+              const pct = Math.round((done / checks.length) * 100);
+              return (
+                <div className="sticky bottom-3 z-20 mt-2 rounded-2xl border border-border/60 bg-background/80 p-3 backdrop-blur-xl shadow-[0_20px_60px_-20px_hsl(var(--primary)/0.45)]">
+                  <div className="mb-3 flex items-center gap-3">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    <span className="text-xs font-medium text-muted-foreground">Journal quality</span>
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-primary to-primary/50 transition-all duration-500"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="text-xs font-bold tabular-nums text-primary">{pct}%</span>
+                  </div>
+                  <div className="flex gap-3">
+                    <Button
+                      type="submit"
+                      variant="premium"
+                      size="lg"
+                      onClick={() => haptic(18)}
+                      className="flex-1 transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
+                      disabled={createTrade.isPending || updateTrade.isPending}
+                    >
+                      {createTrade.isPending || updateTrade.isPending ? "Saving..." : isEdit ? "Update Trade" : "Add Trade"}
+                    </Button>
+                    <Link to="/journal" className="flex-1">
+                      <Button type="button" variant="outline" size="lg" className="w-full active:scale-[0.98]">
+                        Cancel
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              );
+            })()}
           </form>
         </Card>
   ); }
