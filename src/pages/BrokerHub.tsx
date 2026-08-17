@@ -20,6 +20,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
+import { ConnectorPanel } from "@/components/broker/ConnectorPanel";
 
 interface BrokerAccount {
   id: string;
@@ -432,6 +433,16 @@ const BrokerHubContent = () => {
         </section>
 
         <TickerTape accounts={accounts} />
+
+        {/* ============ SELF-HOSTED CONNECTOR ============ */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-12">
+          <SectionHeading
+            eyebrow="§ 01B"
+            title="Self-Hosted Connector"
+            subtitle="Your own MT5 terminal, read-only, streaming straight into Pipfolio."
+          />
+          <ConnectorPanel />
+        </section>
 
         {/* ============ CONNECTED ACCOUNTS ============ */}
         <section className="max-w-7xl mx-auto px-4 sm:px-8 py-12">
