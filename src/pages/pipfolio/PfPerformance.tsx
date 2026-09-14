@@ -1,14 +1,14 @@
 import { useState } from "react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart,
-  PolarAngleAxis, PolarGrid, Radar, RadarChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { ChevronLeft, ChevronRight, Clock, BarChart3, Activity, Scale, TrendingDown, Flame, Target, Timer, Coins } from "lucide-react";
 import { PfLayout } from "@/components/pipfolio/PfLayout";
 import { PF_COLORS, PfCallout, PfCard, PfMiniStat, PfPills, PfSectionTitle, PfTooltip } from "@/components/pipfolio/PfKit";
 import {
   assetClasses, dailyPnl, drawdown, equityCurve, holdTime, money, pnlByDay, pnlDistribution,
-  profitDistribution, recentTrades, rolling, streak, symbolPnl, timeOfDay, winLoss,
+  profitDistribution, rolling, streak, symbolPnl, timeOfDay, winLoss,
 } from "@/data/pipfolioMock";
 
 const SUBNAV = ["Performance", "Reports", "Advanced Reports", "Day View", "Strategies", "Trade Replay"];
