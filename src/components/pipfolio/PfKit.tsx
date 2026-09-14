@@ -98,14 +98,14 @@ export const PfStatCard = ({
   </PfCard>
 );
 
-export const PfPills = <T extends string>({
+export const PfPills = ({
   options,
   value,
   onChange,
 }: {
-  options: readonly T[];
-  value: T;
-  onChange: (v: T) => void;
+  options: readonly string[];
+  value: string;
+  onChange: (v: any) => void;
 }) => (
   <div className="inline-flex rounded-full bg-white/[0.04] p-1">
     {options.map((o) => (
