@@ -50,6 +50,10 @@ import PerformanceLab from "./pages/PerformanceLab";
 import BehavioralEngine from "./pages/BehavioralEngine";
 import SharedView from "./pages/SharedView";
 import ShareCenter from "./pages/ShareCenter";
+import PfHome from "./pages/pipfolio/PfHome";
+import PfCalendar from "./pages/pipfolio/PfCalendar";
+import PfPerformance from "./pages/pipfolio/PfPerformance";
+import PfAI from "./pages/pipfolio/PfAI";
 
 const queryClient = new QueryClient();
 
@@ -99,6 +103,10 @@ function AppRoutes() {
         <Route path="/behavioral" element={<ProtectedRoute><BehavioralEngine /></ProtectedRoute>} />
         <Route path="/shared/:type/:token" element={<SharedView />} />
         <Route path="/settings/sharing" element={<ProtectedRoute><ShareCenter /></ProtectedRoute>} />
+        <Route path="/pipfolio" element={<PfHome />} />
+        <Route path="/pipfolio/calendar" element={<PfCalendar />} />
+        <Route path="/pipfolio/performance" element={<PfPerformance />} />
+        <Route path="/pipfolio/ai" element={<PfAI />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
 
