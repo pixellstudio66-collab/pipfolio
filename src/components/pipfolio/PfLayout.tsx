@@ -52,7 +52,7 @@ export const PfLayout = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation();
 
   return (
-    <div className="flex min-h-screen bg-[#0A0A0B] text-[#F5F5F5]">
+    <div className="pf-scope flex min-h-screen bg-[#0A0A0B] text-[#F5F5F5]">
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-40 hidden shrink-0 flex-col border-r border-white/[0.06] bg-[#0C0C0E] transition-all duration-300 md:flex",
