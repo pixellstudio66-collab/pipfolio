@@ -30,6 +30,8 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { ShareModal } from "@/components/sharing/ShareModal";
+import { DashboardModeSwitcher } from "@/components/dashboard/DashboardModeSwitcher";
+import { useDashboardLayout, WidgetId } from "@/hooks/useDashboardLayout";
 
 const DashboardContent = () => {
   const { trades, isLoading } = useTrades();
