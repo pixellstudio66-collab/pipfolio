@@ -1348,3 +1348,16 @@ html.dark body,
 @media (prefers-reduced-motion: reduce) {
   .coach-blob-aura { animation: none; }
 }
+
+/* ---- Pipfolio dashboard scope: opt out of global hero-theme text effects ---- */
+.pf-scope,
+.pf-scope * {
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+.pf-scope [class*="text-"],
+.pf-scope [class*="font-semibold"],
+.pf-scope [class*="font-bold"] {
+  background-image: none;
+  filter: none;
+}

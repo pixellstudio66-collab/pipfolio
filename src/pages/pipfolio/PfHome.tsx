@@ -74,7 +74,7 @@ export default function PfHome() {
                     </defs>
                     <CartesianGrid stroke={PF_COLORS.grid} vertical={false} />
                     <XAxis dataKey="day" tick={{ fill: PF_COLORS.axis, fontSize: 10 }} axisLine={false} tickLine={false} minTickGap={24} />
-                    <YAxis tick={{ fill: PF_COLORS.axis, fontSize: 10 }} axisLine={false} tickLine={false} width={56} />
+                    <YAxis domain={["auto", "auto"]} tick={{ fill: PF_COLORS.axis, fontSize: 10 }} axisLine={false} tickLine={false} width={56} />
                     <Tooltip content={<PfTooltip />} />
                     <Area type="monotone" dataKey="balance" name="Balance" stroke={PF_COLORS.green} strokeWidth={2} fill="url(#pfGreen)" />
                   </AreaChart>
@@ -82,7 +82,7 @@ export default function PfHome() {
                   <BarChart data={data}>
                     <CartesianGrid stroke={PF_COLORS.grid} vertical={false} />
                     <XAxis dataKey="day" tick={{ fill: PF_COLORS.axis, fontSize: 10 }} axisLine={false} tickLine={false} minTickGap={24} />
-                    <YAxis tick={{ fill: PF_COLORS.axis, fontSize: 10 }} axisLine={false} tickLine={false} width={56} />
+                    <YAxis domain={["auto", "auto"]} tick={{ fill: PF_COLORS.axis, fontSize: 10 }} axisLine={false} tickLine={false} width={56} />
                     <Tooltip cursor={{ fill: "rgba(255,255,255,0.03)" }} content={<PfTooltip />} />
                     <Bar dataKey="balance" name="Balance" fill={PF_COLORS.green} radius={[4, 4, 0, 0]} />
                   </BarChart>
@@ -156,7 +156,7 @@ export default function PfHome() {
               <button className="rounded-xl border border-white/[0.1] py-2 text-xs font-medium text-[#F5F5F5] hover:bg-white/[0.05]">
                 Credentials
               </button>
-              <button className="rounded-xl bg-[#00D964] py-2 text-xs font-semibold text-[#0A0A0B] hover:opacity-90">
+              <button style={{ background: "#00D964", color: "#0A0A0B" }} className="rounded-xl py-2 text-xs font-semibold hover:opacity-90">
                 Dashboard
               </button>
             </div>
@@ -197,7 +197,7 @@ export default function PfHome() {
             <p className="relative mt-2 text-xs text-[#9CA3AF]">
               Start now to access premium Pipfolio features and take control of your funded journey.
             </p>
-            <button className="relative mt-4 rounded-xl bg-[#00D964] px-4 py-2 text-xs font-semibold text-[#0A0A0B] hover:opacity-90">
+            <button style={{ background: "#00D964", color: "#0A0A0B" }} className="relative mt-4 rounded-xl px-4 py-2 text-xs font-semibold hover:opacity-90">
               Buy Challenge
             </button>
           </PfCard>
