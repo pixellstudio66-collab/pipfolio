@@ -40,6 +40,7 @@ const DashboardContent = () => {
   const { isCollapsed, isMobile } = useSidebarState();
   const sidebarWidth = isMobile ? "0px" : isCollapsed ? "64px" : "260px";
   const [showLegacy, setShowLegacy] = useState(false);
+  const { mode, setMode, layout, toggleWidget, moveWidget, resetLayout } = useDashboardLayout();
 
   if (isLoading) {
     return (
