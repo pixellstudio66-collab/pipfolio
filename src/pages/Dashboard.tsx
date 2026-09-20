@@ -30,6 +30,8 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { ShareModal } from "@/components/sharing/ShareModal";
+import { DashboardModeSwitcher } from "@/components/dashboard/DashboardModeSwitcher";
+import { useDashboardLayout, WidgetId } from "@/hooks/useDashboardLayout";
 
 const DashboardContent = () => {
   const { trades, isLoading } = useTrades();
@@ -38,6 +40,7 @@ const DashboardContent = () => {
   const { isCollapsed, isMobile } = useSidebarState();
   const sidebarWidth = isMobile ? "0px" : isCollapsed ? "64px" : "260px";
   const [showLegacy, setShowLegacy] = useState(false);
+  const { mode, setMode, layout, toggleWidget, moveWidget, resetLayout } = useDashboardLayout();
 
   if (isLoading) {
     return (
@@ -70,6 +73,42 @@ const DashboardContent = () => {
   const hour = now.getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const displayName = (user?.user_metadata?.full_name as string) || (user?.email?.split("@")[0]) || "Trader";
+
+  const widgets: Record<WidgetId, JSX.Element> = {
+    topRow: <DashboardTopRow trades={trades} startingBalance={startingBalance} />,
+    heroKPIs: <PipfolioHeroKPIs metrics={metrics} trades={trades} startingBalance={startingBalance} />,
+    coach: <CoachCompanion trades={trades} />,
+    insights: <AIInsightsFeed trades={trades} />,
+    radar: <TradeScoreRadar metrics={metrics} />,
+    activity: <TradingActivityHeatmap trades={trades} />,
+    kpiStrip: <PipfolioKPIStrip metrics={metrics} />,
+    equity: <InteractiveEquityCurve trades={trades} startingBalance={startingBalance} />,
+    commandGrid: <CommandKPIGrid metrics={metrics} />,
+    heatmaps: <HeatmapSuite trades={trades} />,
+  };
+
+  const legacyBlocks = (
+    <div className="space-y-6">
+      <KPIBlock
+        monthPnL={monthPnL}
+        winRate={metrics.winRate}
+        disciplineScore={10}
+        maxDrawdown={metrics.maxDrawdownPercent}
+      />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <TodayFocusBlock />
+        <QuickActionsBlock />
+        <MindsetRulesBlock />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <DailyJournalSection />
+        <TradesSection />
+      </div>
+      <TradingCalendarSection />
+      <AnalyticsSection />
+    </div>
+  );
+
 
   return (
     <div className="min-h-screen bg-background">
