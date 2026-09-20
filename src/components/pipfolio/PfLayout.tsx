@@ -67,7 +67,7 @@ export const PfLayout = ({ children }: { children: ReactNode }) => {
         </div>
 
         <div className="px-3">
-          <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00D964] py-2.5 text-sm font-semibold text-[#0A0A0B] transition-opacity hover:opacity-90">
+          <button style={{ background: "#00D964", color: "#0A0A0B" }} className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-opacity hover:opacity-90">
             <Plus className="h-4 w-4" />
             {!collapsed && "New Challenge"}
           </button>
