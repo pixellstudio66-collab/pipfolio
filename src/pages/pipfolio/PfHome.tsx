@@ -12,7 +12,7 @@ import { account, balanceSeries, currencyVolume, money, openPositions } from "@/
 const RANGES = ["Daily", "Weekly", "Monthly"] as const;
 const VIEWS = ["Line Chart", "Bar Chart"] as const;
 
-export default function PfHome() {
+export function PfHomeBody() {
   const [view, setView] = useState<(typeof VIEWS)[number]>("Line Chart");
   const [range, setRange] = useState<(typeof RANGES)[number]>("Daily");
   const [volRange, setVolRange] = useState<"Weekly" | "Monthly">("Weekly");
@@ -22,7 +22,7 @@ export default function PfHome() {
   const volume = volRange === "Weekly" ? currencyVolume : currencyVolume.map((c) => ({ ...c, value: Math.round(c.value * 3.4) }));
 
   return (
-    <PfLayout>
+    <div className="pf-scope text-[#F5F5F5]">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <PfStatCard icon={<CreditCard className="h-4 w-4" />} label="Account Balance" value={money(account.balance)} delta={account.balanceDelta} />
         <PfStatCard icon={<TrendingUp className="h-4 w-4" />} label="Today's P&L" value={`+${money(account.todayPnl)}`} valueColor={PF_COLORS.green} delta={account.todayPct} />
@@ -203,6 +203,14 @@ export default function PfHome() {
           </PfCard>
         </div>
       </div>
+    </div>
+  );
+}
+
+export default function PfHome() {
+  return (
+    <PfLayout>
+      <PfHomeBody />
     </PfLayout>
   );
 }
