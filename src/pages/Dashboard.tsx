@@ -32,6 +32,7 @@ import { ChevronDown } from "lucide-react";
 import { ShareModal } from "@/components/sharing/ShareModal";
 import { DashboardModeSwitcher } from "@/components/dashboard/DashboardModeSwitcher";
 import { useDashboardLayout, WidgetId } from "@/hooks/useDashboardLayout";
+import { PfHomeBody } from "@/pages/pipfolio/PfHome";
 
 const DashboardContent = () => {
   const { trades, isLoading } = useTrades();
@@ -149,6 +150,15 @@ const DashboardContent = () => {
 
           {mode === "classic" ? (
             legacyBlocks
+          ) : mode === "simple" ? (
+            <motion.div
+              key="simple"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <PfHomeBody />
+            </motion.div>
           ) : (
             <div className="space-y-6">
               {layout.map((id) => (
