@@ -137,71 +137,55 @@ const DashboardContent = () => {
             </div>
           </motion.div>
 
-          {/* Today / Balance / Streak / Monthly / Extremes */}
-          <DashboardTopRow trades={trades} startingBalance={startingBalance} />
+          {/* Dashboard mode switcher + widget designer */}
+          <DashboardModeSwitcher
+            mode={mode}
+            setMode={setMode}
+            layout={layout}
+            toggleWidget={toggleWidget}
+            moveWidget={moveWidget}
+            resetLayout={resetLayout}
+          />
 
-          {/* Hero KPIs */}
-          <PipfolioHeroKPIs metrics={metrics} trades={trades} startingBalance={startingBalance} />
-          {/* AI companion */}
-          <CoachCompanion trades={trades} />
+          {mode === "classic" ? (
+            legacyBlocks
+          ) : (
+            <div className="space-y-6">
+              {layout.map((id) => (
+                <motion.div
+                  key={id}
+                  layout
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {widgets[id]}
+                </motion.div>
+              ))}
+            </div>
+          )}
 
-          {/* AI Insights Feed — Bloomberg-style live discoveries */}
-          <AIInsightsFeed trades={trades} />
-
-
-
-          {/* Trade Score + Activity */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <TradeScoreRadar metrics={metrics} />
-            <TradingActivityHeatmap trades={trades} />
-          </div>
-
-          {/* KPI strip */}
-          <PipfolioKPIStrip metrics={metrics} />
-
-          {/* Equity Curve */}
-          <InteractiveEquityCurve trades={trades} startingBalance={startingBalance} />
-
-          {/* Command KPI Grid + heatmaps */}
-          <CommandKPIGrid metrics={metrics} />
-          <HeatmapSuite trades={trades} />
-
-          {/* Legacy toggle */}
-          <div className="pt-6 mt-6 border-t border-white/5">
-            <button
-              onClick={() => setShowLegacy(v => !v)}
-              className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40 hover:text-white/70 transition-colors"
-            >
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showLegacy ? "rotate-180" : ""}`} />
-              {showLegacy ? "Hide" : "Show"} Legacy Dashboard
-            </button>
-            {showLegacy && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="mt-6 space-y-6"
+          {mode === "advanced" && (
+            <div className="pt-6 mt-6 border-t border-white/5">
+              <button
+                onClick={() => setShowLegacy(v => !v)}
+                className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40 hover:text-white/70 transition-colors"
               >
-                <KPIBlock
-                  monthPnL={monthPnL}
-                  winRate={metrics.winRate}
-                  disciplineScore={10}
-                  maxDrawdown={metrics.maxDrawdownPercent}
-                />
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                  <TodayFocusBlock />
-                  <QuickActionsBlock />
-                  <MindsetRulesBlock />
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <DailyJournalSection />
-                  <TradesSection />
-                </div>
-                <TradingCalendarSection />
-                <AnalyticsSection />
-              </motion.div>
-            )}
-          </div>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showLegacy ? "rotate-180" : ""}`} />
+                {showLegacy ? "Hide" : "Show"} Legacy Dashboard
+              </button>
+              {showLegacy && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="mt-6"
+                >
+                  {legacyBlocks}
+                </motion.div>
+              )}
+            </div>
+          )}
         </div>
       </main>
     </div>
