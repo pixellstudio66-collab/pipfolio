@@ -68,15 +68,21 @@ const Journal = () => {
     }
   };
 
+  // Real P&L: direction-aware, instrument-aware, net of fees
   const calculatePnL = (trade: Trade) => {
-    if (!trade.exit_price) return 0;
-    return (trade.exit_price - trade.entry_price) * trade.position_size;
+    if (trade.exit_price === null || trade.exit_price === undefined) return 0;
+    return calculateTradeMetrics(trade).pnlNet;
   };
 
-  const totalPnL = trades.reduce((sum, t) => sum + calculatePnL(t), 0);
   const closedTrades = trades.filter((t) => t.exit_price !== null);
+  const totalPnL = closedTrades.reduce((sum, t) => sum + calculatePnL(t), 0);
   const winningTrades = closedTrades.filter((t) => calculatePnL(t) > 0).length;
+  const losingTrades = closedTrades.filter((t) => calculatePnL(t) < 0).length;
   const winRate = closedTrades.length > 0 ? (winningTrades / closedTrades.length) * 100 : 0;
+  const grossWin = closedTrades.reduce((s, t) => (calculatePnL(t) > 0 ? s + calculatePnL(t) : s), 0);
+  const grossLoss = Math.abs(closedTrades.reduce((s, t) => (calculatePnL(t) < 0 ? s + calculatePnL(t) : s), 0));
+  const profitFactor = grossLoss > 0 ? grossWin / grossLoss : grossWin > 0 ? Infinity : 0;
+  const avgTrade = closedTrades.length > 0 ? totalPnL / closedTrades.length : 0;
 
   // Calendar helpers
   const monthStart = startOfMonth(currentMonth);
@@ -148,29 +154,44 @@ const Journal = () => {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* Compact KPI strip */}
-        <div className="grid grid-cols-3 gap-3">
-          <Card className="p-4">
+        {/* Glass KPI strip — live journal numbers */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-2xl border border-primary/20 bg-primary/[0.06] backdrop-blur-xl p-4 shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.5)]">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Net P&L</p>
             <p
               className={`text-xl sm:text-2xl font-semibold mt-1 tabular-nums ${
                 totalPnL >= 0 ? "text-emerald-400" : "text-red-400"
               }`}
             >
-              {totalPnL >= 0 ? "+" : ""}${totalPnL.toFixed(2)}
+              {totalPnL >= 0 ? "+" : "-"}${Math.abs(totalPnL).toFixed(2)}
             </p>
-          </Card>
-          <Card className="p-4">
+            <p className="text-[10px] text-muted-foreground mt-0.5">
+              Avg {avgTrade >= 0 ? "+" : "-"}${Math.abs(avgTrade).toFixed(2)} / trade
+            </p>
+          </div>
+          <div className="rounded-2xl border border-primary/20 bg-primary/[0.06] backdrop-blur-xl p-4 shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.5)]">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Win rate</p>
             <p className="text-xl sm:text-2xl font-semibold mt-1 tabular-nums">{winRate.toFixed(0)}%</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
-              {winningTrades}/{closedTrades.length}
+              {winningTrades}W / {losingTrades}L of {closedTrades.length} closed
             </p>
-          </Card>
-          <Card className="p-4">
+          </div>
+          <div className="rounded-2xl border border-primary/20 bg-primary/[0.06] backdrop-blur-xl p-4 shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.5)]">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Profit factor</p>
+            <p className="text-xl sm:text-2xl font-semibold mt-1 tabular-nums">
+              {Number.isFinite(profitFactor) ? profitFactor.toFixed(2) : "∞"}
+            </p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">
+              ${grossWin.toFixed(0)} won / ${grossLoss.toFixed(0)} lost
+            </p>
+          </div>
+          <div className="rounded-2xl border border-primary/20 bg-primary/[0.06] backdrop-blur-xl p-4 shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.5)]">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Trades</p>
             <p className="text-xl sm:text-2xl font-semibold mt-1 tabular-nums">{trades.length}</p>
-          </Card>
+            <p className="text-[10px] text-muted-foreground mt-0.5">
+              {trades.length - closedTrades.length} still open
+            </p>
+          </div>
         </div>
 
         {/* Trades — primary content */}
