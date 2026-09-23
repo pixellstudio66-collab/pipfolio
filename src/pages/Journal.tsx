@@ -68,15 +68,21 @@ const Journal = () => {
     }
   };
 
+  // Real P&L: direction-aware, instrument-aware, net of fees
   const calculatePnL = (trade: Trade) => {
-    if (!trade.exit_price) return 0;
-    return (trade.exit_price - trade.entry_price) * trade.position_size;
+    if (trade.exit_price === null || trade.exit_price === undefined) return 0;
+    return calculateTradeMetrics(trade).pnlNet;
   };
 
-  const totalPnL = trades.reduce((sum, t) => sum + calculatePnL(t), 0);
   const closedTrades = trades.filter((t) => t.exit_price !== null);
+  const totalPnL = closedTrades.reduce((sum, t) => sum + calculatePnL(t), 0);
   const winningTrades = closedTrades.filter((t) => calculatePnL(t) > 0).length;
+  const losingTrades = closedTrades.filter((t) => calculatePnL(t) < 0).length;
   const winRate = closedTrades.length > 0 ? (winningTrades / closedTrades.length) * 100 : 0;
+  const grossWin = closedTrades.reduce((s, t) => (calculatePnL(t) > 0 ? s + calculatePnL(t) : s), 0);
+  const grossLoss = Math.abs(closedTrades.reduce((s, t) => (calculatePnL(t) < 0 ? s + calculatePnL(t) : s), 0));
+  const profitFactor = grossLoss > 0 ? grossWin / grossLoss : grossWin > 0 ? Infinity : 0;
+  const avgTrade = closedTrades.length > 0 ? totalPnL / closedTrades.length : 0;
 
   // Calendar helpers
   const monthStart = startOfMonth(currentMonth);
