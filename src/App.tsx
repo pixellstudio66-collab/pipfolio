@@ -11,6 +11,8 @@ import { CommandPalette, useCommandPalette } from "@/components/ui/command-palet
 import { AgentChatBubble } from "@/components/AIAgent/AgentChatBubble";
 import { RiskLockdownBanner } from "@/components/RiskLockdownBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { AppShell } from "@/components/layout/AppShell";
+import { SidebarStateProvider } from "@/hooks/useSidebarState";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
