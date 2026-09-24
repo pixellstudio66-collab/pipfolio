@@ -133,10 +133,12 @@ function AppContent() {
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <RiskLockdownBanner />
-        <AppRoutes />
-        <PersistentCharts />
-        <AgentChatBubble />
+        <SidebarStateProvider>
+          <RiskLockdownBanner />
+          <AppRoutes />
+          <PersistentCharts />
+          <AgentChatBubble />
+        </SidebarStateProvider>
       </BrowserRouter>
     </>
   );
