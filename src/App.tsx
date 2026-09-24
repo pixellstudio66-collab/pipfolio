@@ -11,6 +11,8 @@ import { CommandPalette, useCommandPalette } from "@/components/ui/command-palet
 import { AgentChatBubble } from "@/components/AIAgent/AgentChatBubble";
 import { RiskLockdownBanner } from "@/components/RiskLockdownBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { AppShell } from "@/components/layout/AppShell";
+import { SidebarStateProvider } from "@/hooks/useSidebarState";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
@@ -57,6 +59,15 @@ import PfAI from "./pages/pipfolio/PfAI";
 
 const queryClient = new QueryClient();
 
+/** Protected page wrapped in the universal sidebar + centered shell. */
+function Shell({ children, width }: { children: React.ReactNode; width?: "default" | "wide" | "full" }) {
+  return (
+    <ProtectedRoute>
+      <AppShell width={width}>{children}</AppShell>
+    </ProtectedRoute>
+  );
+}
+
 function AppRoutes() {
   const { open, setOpen } = useCommandPalette();
   
@@ -67,22 +78,22 @@ function AppRoutes() {
         <Route path="/" element={<Index />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-        <Route path="/journal" element={<ProtectedRoute><Journal /></ProtectedRoute>} />
-        <Route path="/journal/new" element={<ProtectedRoute><NewTrade /></ProtectedRoute>} />
-        <Route path="/journal/edit/:id" element={<ProtectedRoute><NewTrade /></ProtectedRoute>} />
-        <Route path="/journal/:id" element={<ProtectedRoute><TradeDetail /></ProtectedRoute>} />
-        <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
-        <Route path="/goals" element={<ProtectedRoute><Goals /></ProtectedRoute>} />
-        <Route path="/notes" element={<ProtectedRoute><Notes /></ProtectedRoute>} />
-        <Route path="/cars" element={<ProtectedRoute><Cars /></ProtectedRoute>} />
-        <Route path="/risk" element={<ProtectedRoute><RiskManagement /></ProtectedRoute>} />
-        <Route path="/ai-insights" element={<ProtectedRoute><AIInsights /></ProtectedRoute>} />
-        <Route path="/backtesting" element={<ProtectedRoute><Backtesting /></ProtectedRoute>} />
-        <Route path="/strategy-vault" element={<ProtectedRoute><StrategyVault /></ProtectedRoute>} />
-        <Route path="/gallery" element={<ProtectedRoute><TradingGallery /></ProtectedRoute>} />
-        <Route path="/themes" element={<ProtectedRoute><Themes /></ProtectedRoute>} />
+        <Route path="/journal" element={<Shell width="wide"><Journal /></Shell>} />
+        <Route path="/journal/new" element={<Shell><NewTrade /></Shell>} />
+        <Route path="/journal/edit/:id" element={<Shell><NewTrade /></Shell>} />
+        <Route path="/journal/:id" element={<Shell><TradeDetail /></Shell>} />
+        <Route path="/calendar" element={<Shell width="wide"><Calendar /></Shell>} />
+        <Route path="/goals" element={<Shell><Goals /></Shell>} />
+        <Route path="/notes" element={<Shell><Notes /></Shell>} />
+        <Route path="/cars" element={<Shell width="wide"><Cars /></Shell>} />
+        <Route path="/risk" element={<Shell><RiskManagement /></Shell>} />
+        <Route path="/ai-insights" element={<Shell><AIInsights /></Shell>} />
+        <Route path="/backtesting" element={<Shell width="wide"><Backtesting /></Shell>} />
+        <Route path="/strategy-vault" element={<Shell width="wide"><StrategyVault /></Shell>} />
+        <Route path="/gallery" element={<Shell width="wide"><TradingGallery /></Shell>} />
+        <Route path="/themes" element={<Shell><Themes /></Shell>} />
         <Route path="/trading-rules" element={<ProtectedRoute><TradingRules /></ProtectedRoute>} />
-        <Route path="/analytics" element={<ProtectedRoute><AdvancedAnalytics /></ProtectedRoute>} />
+        <Route path="/analytics" element={<Shell width="wide"><AdvancedAnalytics /></Shell>} />
         <Route path="/screener" element={<ProtectedRoute><MarketScreener /></ProtectedRoute>} />
         <Route path="/charts" element={<ProtectedRoute><div /></ProtectedRoute>} />
         <Route path="/import" element={<ProtectedRoute><TradeImporter /></ProtectedRoute>} />
@@ -96,8 +107,8 @@ function AppRoutes() {
         <Route path="/progress" element={<ProtectedRoute><ProgressTracker /></ProtectedRoute>} />
         <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
         <Route path="/broker-hub" element={<ProtectedRoute><BrokerHub /></ProtectedRoute>} />
-        <Route path="/journal-de" element={<ProtectedRoute><JournalDE /></ProtectedRoute>} />
-        <Route path="/trade-dna" element={<ProtectedRoute><TradeDNA /></ProtectedRoute>} />
+        <Route path="/journal-de" element={<Shell width="wide"><JournalDE /></Shell>} />
+        <Route path="/trade-dna" element={<Shell><TradeDNA /></Shell>} />
         <Route path="/setup-finder" element={<ProtectedRoute><AISetupFinder /></ProtectedRoute>} />
         <Route path="/performance-lab" element={<ProtectedRoute><PerformanceLab /></ProtectedRoute>} />
         <Route path="/behavioral" element={<ProtectedRoute><BehavioralEngine /></ProtectedRoute>} />
@@ -122,10 +133,12 @@ function AppContent() {
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <RiskLockdownBanner />
-        <AppRoutes />
-        <PersistentCharts />
-        <AgentChatBubble />
+        <SidebarStateProvider>
+          <RiskLockdownBanner />
+          <AppRoutes />
+          <PersistentCharts />
+          <AgentChatBubble />
+        </SidebarStateProvider>
       </BrowserRouter>
     </>
   );
