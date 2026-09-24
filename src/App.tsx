@@ -57,6 +57,15 @@ import PfAI from "./pages/pipfolio/PfAI";
 
 const queryClient = new QueryClient();
 
+/** Protected page wrapped in the universal sidebar + centered shell. */
+function Shell({ children, width }: { children: React.ReactNode; width?: "default" | "wide" | "full" }) {
+  return (
+    <ProtectedRoute>
+      <AppShell width={width}>{children}</AppShell>
+    </ProtectedRoute>
+  );
+}
+
 function AppRoutes() {
   const { open, setOpen } = useCommandPalette();
   
