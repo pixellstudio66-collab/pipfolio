@@ -78,22 +78,22 @@ function AppRoutes() {
         <Route path="/" element={<Index />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-        <Route path="/journal" element={<ProtectedRoute><Journal /></ProtectedRoute>} />
-        <Route path="/journal/new" element={<ProtectedRoute><NewTrade /></ProtectedRoute>} />
-        <Route path="/journal/edit/:id" element={<ProtectedRoute><NewTrade /></ProtectedRoute>} />
-        <Route path="/journal/:id" element={<ProtectedRoute><TradeDetail /></ProtectedRoute>} />
-        <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
-        <Route path="/goals" element={<ProtectedRoute><Goals /></ProtectedRoute>} />
-        <Route path="/notes" element={<ProtectedRoute><Notes /></ProtectedRoute>} />
-        <Route path="/cars" element={<ProtectedRoute><Cars /></ProtectedRoute>} />
-        <Route path="/risk" element={<ProtectedRoute><RiskManagement /></ProtectedRoute>} />
-        <Route path="/ai-insights" element={<ProtectedRoute><AIInsights /></ProtectedRoute>} />
-        <Route path="/backtesting" element={<ProtectedRoute><Backtesting /></ProtectedRoute>} />
-        <Route path="/strategy-vault" element={<ProtectedRoute><StrategyVault /></ProtectedRoute>} />
-        <Route path="/gallery" element={<ProtectedRoute><TradingGallery /></ProtectedRoute>} />
-        <Route path="/themes" element={<ProtectedRoute><Themes /></ProtectedRoute>} />
+        <Route path="/journal" element={<Shell width="wide"><Journal /></Shell>} />
+        <Route path="/journal/new" element={<Shell><NewTrade /></Shell>} />
+        <Route path="/journal/edit/:id" element={<Shell><NewTrade /></Shell>} />
+        <Route path="/journal/:id" element={<Shell><TradeDetail /></Shell>} />
+        <Route path="/calendar" element={<Shell width="wide"><Calendar /></Shell>} />
+        <Route path="/goals" element={<Shell><Goals /></Shell>} />
+        <Route path="/notes" element={<Shell><Notes /></Shell>} />
+        <Route path="/cars" element={<Shell width="wide"><Cars /></Shell>} />
+        <Route path="/risk" element={<Shell><RiskManagement /></Shell>} />
+        <Route path="/ai-insights" element={<Shell><AIInsights /></Shell>} />
+        <Route path="/backtesting" element={<Shell width="wide"><Backtesting /></Shell>} />
+        <Route path="/strategy-vault" element={<Shell width="wide"><StrategyVault /></Shell>} />
+        <Route path="/gallery" element={<Shell width="wide"><TradingGallery /></Shell>} />
+        <Route path="/themes" element={<Shell><Themes /></Shell>} />
         <Route path="/trading-rules" element={<ProtectedRoute><TradingRules /></ProtectedRoute>} />
-        <Route path="/analytics" element={<ProtectedRoute><AdvancedAnalytics /></ProtectedRoute>} />
+        <Route path="/analytics" element={<Shell width="wide"><AdvancedAnalytics /></Shell>} />
         <Route path="/screener" element={<ProtectedRoute><MarketScreener /></ProtectedRoute>} />
         <Route path="/charts" element={<ProtectedRoute><div /></ProtectedRoute>} />
         <Route path="/import" element={<ProtectedRoute><TradeImporter /></ProtectedRoute>} />
