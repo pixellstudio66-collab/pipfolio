@@ -107,8 +107,8 @@ function AppRoutes() {
         <Route path="/progress" element={<ProtectedRoute><ProgressTracker /></ProtectedRoute>} />
         <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
         <Route path="/broker-hub" element={<ProtectedRoute><BrokerHub /></ProtectedRoute>} />
-        <Route path="/journal-de" element={<ProtectedRoute><JournalDE /></ProtectedRoute>} />
-        <Route path="/trade-dna" element={<ProtectedRoute><TradeDNA /></ProtectedRoute>} />
+        <Route path="/journal-de" element={<Shell width="wide"><JournalDE /></Shell>} />
+        <Route path="/trade-dna" element={<Shell><TradeDNA /></Shell>} />
         <Route path="/setup-finder" element={<ProtectedRoute><AISetupFinder /></ProtectedRoute>} />
         <Route path="/performance-lab" element={<ProtectedRoute><PerformanceLab /></ProtectedRoute>} />
         <Route path="/behavioral" element={<ProtectedRoute><BehavioralEngine /></ProtectedRoute>} />
