@@ -1499,3 +1499,4 @@ html.dark body,
   backdrop-filter: blur(24px) saturate(170%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
 }
+html.hero-theme .app-shell, html.hero-theme body { background: transparent !important; }
