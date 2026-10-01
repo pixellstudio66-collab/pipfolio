@@ -3,6 +3,7 @@ import { useEffect, useState, Suspense, lazy } from "react";
 import { ParticleEffect } from "@/components/ui/particle-effect";
 import { BackgroundCircles, CircleVariant } from "@/components/ui/background-circles";
 import { usePerformanceMode } from "@/hooks/usePerformanceMode";
+import grapeDusk from "@/assets/grape-dusk.mp4.asset.json";
 
 const DotScreenShader = lazy(() => 
   import("@/components/ui/dot-shader-background").then(mod => ({ default: mod.DotScreenShader }))
@@ -41,6 +42,7 @@ const circlesVariantMap: Record<string, CircleVariant> = {
 const themeVideos: Record<string, string> = {};
 
 const heroVideos: Record<string, string> = {
+  "hero-grape-dusk": grapeDusk.url,
   "hero-liquid-glass-1": "/themes/liquid-glass-1.webm",
   "hero-liquid-glass-2": "/themes/liquid-glass-2.webm",
   "hero-liquid-glass-3": "/themes/liquid-glass-3.webm",
@@ -78,8 +80,8 @@ export function ThemeBackground() {
       setSelectedShader(saved);
     } else {
       // Default theme — Pipfolio Neon
-      setSelectedShader("pipfolio-neon");
-      localStorage.setItem("selected-shader", "pipfolio-neon");
+      setSelectedShader("hero-grape-dusk");
+      localStorage.setItem("selected-shader", "hero-grape-dusk");
     }
     const savedParticles = localStorage.getItem("particles-enabled");
     if (savedParticles) {
@@ -267,9 +269,9 @@ export function ThemeBackground() {
             }
           }}
         >
-          <source src={heroVideos[selectedShader]} type="video/webm" />
+          <source src={heroVideos[selectedShader]} type={heroVideos[selectedShader].endsWith(".mp4") ? "video/mp4" : "video/webm"} />
         </video>
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-black/60" />
+        <div className={`absolute inset-0 ${selectedShader === "hero-grape-dusk" ? "grape-dusk-veil" : "bg-gradient-to-b from-black/30 via-black/40 to-black/60"}`} />
         {particlesEnabled && <ParticleEffect />}
       </div>
     );

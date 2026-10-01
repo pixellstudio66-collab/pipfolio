@@ -21,7 +21,7 @@ const bucketLabel = (n: number) =>
 
 /** Real analytics for the Pipfolio screens, derived from the user's synced + journaled trades. */
 export function usePfAnalytics() {
-  const { trades, loading } = useTrades();
+  const { trades, isLoading: loading } = useTrades();
   const [brokerBalance, setBrokerBalance] = useState<number | null>(null);
 
   useEffect(() => {

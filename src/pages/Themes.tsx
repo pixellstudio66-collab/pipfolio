@@ -13,7 +13,9 @@ const shaderEffects = [
   { id: "warp-shader", label: "Warp Shader", description: "Fluid distortion effect", preview: null },
 ];
 
+import grapeDusk from "@/assets/grape-dusk.mp4.asset.json";
 const heroThemes = [
+  { id: "hero-grape-dusk", label: "Grape Dusk", preview: null, description: "Drifting violet clouds — signature theme", isVideo: grapeDusk.url },
   { id: "neon-nebula", label: "Neon Nebula", preview: "https://assets.21st.dev/ascii-recipes/thumbnails/user_3GfKZHMVrEGaZQLVz5Qufduwjfk/5a2bb8d2-7315-4c9d-a2ff-0b1bc615c76c.webp", description: "Purple ASCII nebula" },
   { id: "hero-liquid-glass-1", label: "Liquid Glass", preview: null, description: "Animated gradient liquid glass", isVideo: "/themes/liquid-glass-1.webm" },
   { id: "hero-liquid-glass-2", label: "Liquid Glass II", preview: null, description: "Flowing gradient animation", isVideo: "/themes/liquid-glass-2.webm" },
