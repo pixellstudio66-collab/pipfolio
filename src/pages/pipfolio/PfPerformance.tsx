@@ -6,24 +6,22 @@ import {
 import { ChevronLeft, ChevronRight, Clock, BarChart3, Activity, Scale, TrendingDown, Flame, Target, Timer, Coins } from "lucide-react";
 import { PfLayout } from "@/components/pipfolio/PfLayout";
 import { PF_COLORS, PfCallout, PfCard, PfMiniStat, PfPills, PfSectionTitle, PfTooltip } from "@/components/pipfolio/PfKit";
-import {
-  assetClasses, dailyPnl, drawdown, equityCurve, holdTime, money, pnlByDay, pnlDistribution,
-  profitDistribution, rolling, streak, symbolPnl, timeOfDay, winLoss,
-} from "@/data/pipfolioMock";
+import { money } from "@/data/pipfolioMock";
+import { usePfAnalytics } from "@/hooks/usePfAnalytics";
 
 const SUBNAV = ["Performance", "Reports", "Advanced Reports", "Day View", "Strategies", "Trade Replay"];
 const SCOPES = ["Year", "Month", "Week"] as const;
 
 export default function PfPerformance() {
+  const { assetClasses, dailyPnl, drawdown, equityCurve, holdTime, pnlByDay, pnlDistribution, profitDistribution, rolling, streak, symbolPnl, timeOfDay, winLoss, netPnl } = usePfAnalytics();
   const [sub, setSub] = useState("Performance");
   const [scope, setScope] = useState<string>("Month");
   const [monthOffset, setMonthOffset] = useState(0);
 
   const scoped =
-    scope === "Week" ? dailyPnl.slice(0, 7) : scope === "Month" ? dailyPnl : dailyPnl.concat(dailyPnl).slice(0, 52);
+    scope === "Week" ? dailyPnl.slice(0, 7) : scope === "Month" ? dailyPnl : dailyPnl;
   const scopedTotal = scoped.reduce((s, d) => s + d.pnl, 0);
   const monthLabel = new Date(2026, 8 + monthOffset, 1).toLocaleString("en-US", { month: "long", year: "numeric" });
-  const netPnl = 43110.28;
 
   return (
     <PfLayout>

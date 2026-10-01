@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp, Activity } from "lucide-react";
 import { PfLayout } from "@/components/pipfolio/PfLayout";
 import { PF_COLORS, PfCard } from "@/components/pipfolio/PfKit";
-import { buildCalendar, compact, money } from "@/data/pipfolioMock";
+import { compact, money } from "@/data/pipfolioMock";
+import { usePfAnalytics } from "@/hooks/usePfAnalytics";
 
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -10,7 +11,8 @@ export default function PfCalendar() {
   const today = new Date();
   const [cursor, setCursor] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
 
-  const days = useMemo(() => buildCalendar(cursor.getFullYear(), cursor.getMonth()), [cursor]);
+  const { buildCalendar } = usePfAnalytics();
+  const days = useMemo(() => buildCalendar(cursor.getFullYear(), cursor.getMonth()), [cursor, buildCalendar]);
   const byDay = useMemo(() => new Map(days.map((d) => [d.date.getDate(), d])), [days]);
 
   const total = days.reduce((s, d) => s + d.pnl, 0);
