@@ -83,7 +83,7 @@ export function TradeResultCard({ trade, username, open, onOpenChange }: {
             <span className={`text-xs font-bold px-2 py-1 rounded-md ${trade.position_type === "short" ? "bg-destructive/15 text-destructive" : "bg-success/15 text-success"}`}>
               {(trade.position_type || "long").toUpperCase()}
             </span>
-            {trade.magic_number && <span className="text-xs px-2 py-1 rounded-md border border-border text-muted-foreground">MT5: {trade.magic_number}</span>}
+            {(trade as any).magic_number && <span className="text-xs px-2 py-1 rounded-md border border-border text-muted-foreground">MT5: {(trade as any).magic_number}</span>}
           </div>
           <div>
             <div className="text-xs tracking-widest uppercase text-muted-foreground">Profit / Loss</div>

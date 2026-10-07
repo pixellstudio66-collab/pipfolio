@@ -36,7 +36,7 @@ function stats(trades: Trade[]) {
   const days = Object.entries(byDay).sort((a, b) => b[1] - a[1]);
   const syms = Object.entries(bySym);
   const dir = (d: string) => { const r = rows.filter((x) => (x.t.position_type || "long") === d); return r.length ? (r.filter((x) => x.p > 0).length / r.length) * 100 : null; };
-  const durs = closed.map((t) => t.trade_duration_minutes).filter((x): x is number => typeof x === "number" && x >= 0);
+  const durs = closed.map((t) => (t as any).trade_duration_minutes).filter((x): x is number => typeof x === "number" && x >= 0);
   return {
     n: rows.length, pnl: gw - gl, winRate: rows.length ? (wins.length / rows.length) * 100 : 0,
     pf: gl > 0 ? gw / gl : gw > 0 ? Infinity : 0,
