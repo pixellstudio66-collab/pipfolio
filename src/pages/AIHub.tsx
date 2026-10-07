@@ -85,7 +85,7 @@ export default function AIHub() {
     return { s, e, cur: stats(inR(s, e)), prev: stats(inR(ps, pe)) };
   }, [trades, offset]);
   const all = useMemo(() => stats(trades), [trades]);
-  const weeklyInsight = insights.find((i) => i.insight_type === "weekly" && i.start_date === iso(week.s));
+  const weeklyInsight = insights.find((i) => i.insight_type === "weekly_summary" && i.start_date === iso(week.s));
 
   const hour = new Date().getHours();
   const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -157,7 +157,7 @@ export default function AIHub() {
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3"><div className="h-11 w-11 rounded-xl grid place-items-center bg-primary/15"><Sparkles className="w-5 h-5 text-primary" /></div>
                 <div><div className="text-xl font-semibold">AI Weekly Analysis</div><div className="text-sm text-muted-foreground">Personalized insights for this week</div></div></div>
-              <Button onClick={() => generateInsight.mutate({ analysisType: "weekly", timeRange: { start: iso(week.s), end: iso(week.e) } })} disabled={generateInsight.isPending}>
+              <Button onClick={() => generateInsight.mutate({ analysisType: "weekly_summary", timeRange: { start: iso(week.s), end: iso(week.e) } })} disabled={generateInsight.isPending}>
                 {generateInsight.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}Generate
               </Button>
             </div>
@@ -176,7 +176,7 @@ export default function AIHub() {
               return (
                 <div key={k} className="tj-card p-5">
                   <div className="flex justify-between items-start"><div className="font-semibold">{k}</div>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${good ? "bg-success/15 text-success" : v.p < 0 ? "bg-destructive/15 text-destructive" : "bg-warning/15 text-warning"}`}>{good ? "EDGE" : v.p < 0 ? "LEAK" : "WATCH"}</span></div>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${good ? "bg-success/15 text-success" : v.p < 0 ? "bg-destructive/15 text-destructive" : "bg-primary/15 text-primary"}`}>{good ? "EDGE" : v.p < 0 ? "LEAK" : "WATCH"}</span></div>
                   <div className={`text-2xl font-bold mt-2 ${pnlTone(v.p)}`}>{money(v.p)}</div>
                   <div className="text-xs text-muted-foreground mt-1">{v.n} trades · {wr.toFixed(0)}% win rate</div>
                 </div>);
