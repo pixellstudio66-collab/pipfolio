@@ -1500,3 +1500,23 @@ html.dark body,
   -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
 }
 html.hero-theme .app-shell, html.hero-theme body { background: transparent !important; }
+
+/* ===== Tradinjournal 2.0 Cardmatic cards ===== */
+.tj-card {
+  background: hsl(240 12% 9%);
+  border: 1px solid hsl(240 8% 100% / 0.07);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px hsl(0 0% 0% / 0.3);
+  transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s, border-color .25s;
+}
+.tj-card:hover {
+  transform: translateY(-3px);
+  border-color: hsl(var(--primary) / 0.3);
+  box-shadow: 0 12px 28px -12px hsl(0 0% 0% / 0.6), 0 0 0 1px hsl(var(--primary) / 0.08);
+}
+.tj-hero { background: linear-gradient(120deg, hsl(var(--primary) / 0.14), hsl(240 12% 9%) 55%); }
+.tj-cert {
+  background: radial-gradient(120% 80% at 0% 0%, hsl(var(--success) / 0.12), transparent 60%), hsl(240 12% 9%);
+  border: 1px solid hsl(240 8% 100% / 0.08);
+}
+@media (prefers-reduced-motion: reduce) { .tj-card, .tj-card:hover { transition: none; transform: none; } }
