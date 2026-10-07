@@ -10,6 +10,7 @@ import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { TradeCard, type TradeCardData } from "@/components/TradeCard";
 import { TradeShareDialog } from "@/components/TradeShareDialog";
 import { TradeDoctorCard } from "@/components/ai/TradeDoctorCard";
+import { TradeResultCard } from "@/components/sharing/TradeResultCard";
 
 const TradeDetail = () => {
   const { id } = useParams();
@@ -18,6 +19,7 @@ const TradeDetail = () => {
   const { user } = useAuth();
   const { settings } = useRiskSettings();
   const [shareOpen, setShareOpen] = useState(false);
+  const [cardOpen, setCardOpen] = useState(false);
 
   const trade = trades.find((t) => t.id === id);
 
@@ -116,6 +118,10 @@ const TradeDetail = () => {
               <Pencil className="w-4 h-4 mr-2" /> Edit
             </Button>
           </Link>
+          <Button variant="outline" size="sm" onClick={() => setCardOpen(true)}>
+            <Download className="w-4 h-4 mr-2" /> Share Card
+          </Button>
+          <TradeResultCard trade={trade} open={cardOpen} onOpenChange={setCardOpen} username={(user?.user_metadata as any)?.full_name || user?.email?.split("@")[0] || "Trader"} />
           <Button size="sm" onClick={() => setShareOpen(true)}>
             <Share2 className="w-4 h-4 mr-2" /> Certificate
           </Button>

@@ -73,6 +73,7 @@ const SECTIONS: NavSection[] = [
   {
     title: "Intelligence",
     items: [
+      { icon: <Sparkles className="w-4 h-4" />, label: "Tradinjournal AI 2.0", href: "/ai-hub", badge: "2.0" },
       { icon: <Sparkles className="w-4 h-4" />, label: "AI Intelligence", href: "/ai-intelligence", badge: "AI" },
       { icon: <Trophy className="w-4 h-4" />, label: "Setup Finder", href: "/setup-finder", badge: "AI" },
       { icon: <Brain className="w-4 h-4" />, label: "Behavioral Engine", href: "/behavioral", badge: "NEW" },

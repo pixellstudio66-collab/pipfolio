@@ -52,6 +52,7 @@ import PerformanceLab from "./pages/PerformanceLab";
 import BehavioralEngine from "./pages/BehavioralEngine";
 import SharedView from "./pages/SharedView";
 import ShareCenter from "./pages/ShareCenter";
+import AIHub from "./pages/AIHub";
 import PfHome from "./pages/pipfolio/PfHome";
 import PfCalendar from "./pages/pipfolio/PfCalendar";
 import PfPerformance from "./pages/pipfolio/PfPerformance";
@@ -103,6 +104,7 @@ function AppRoutes() {
         <Route path="/risk-command" element={<ProtectedRoute><RiskCommand /></ProtectedRoute>} />
         <Route path="/ai-coach" element={<ProtectedRoute><AICoach /></ProtectedRoute>} />
         <Route path="/replay/:tradeId" element={<ProtectedRoute><TradeReplayStudio /></ProtectedRoute>} />
+        <Route path="/ai-hub" element={<Shell width="wide"><AIHub /></Shell>} />
         <Route path="/ai-intelligence" element={<ProtectedRoute><AIIntelligence /></ProtectedRoute>} />
         <Route path="/progress" element={<ProtectedRoute><ProgressTracker /></ProtectedRoute>} />
         <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
