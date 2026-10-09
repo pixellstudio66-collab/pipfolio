@@ -1529,13 +1529,13 @@ html.hero-theme .app-shell, html.hero-theme body { background: transparent !impo
   --trade-green: 154 65% 28%;
   --trade-red: 0 68% 34%;
   --trade-loss-base: 350 55% 13%;
-  --trade-profit-gradient: linear-gradient(165deg, hsl(var(--trade-green)) 0%, hsl(164 55% 18%) 22%, hsl(var(--trade-violet))  60%, hsl(var(--trade-night)) 100%);
+  --trade-profit-gradient: linear-gradient(160deg, hsl(var(--trade-green)) 0%, hsl(160 48% 19%) 23%, hsl(var(--trade-violet)) 60%, hsl(var(--trade-night)) 100%);
   --trade-loss-gradient: linear-gradient(160deg, hsl(var(--trade-red)), hsl(350 65% 25%) 45%, hsl(var(--trade-loss-base)));
 }
 .trade-result-art {
   position: relative; width: 1080px; height: 1000px; padding: 60px;
   box-sizing: border-box; overflow: hidden; border-radius: 8px;
-  background: linear-gradient(160deg, hsl(var(--trade-green)) 0%, hsl(160 48% 19%) 23%, hsl(var(--trade-violet))  60%, hsl(var(--trade-night)) 100%);
+  background: var(--trade-profit-gradient);
   color: hsl(var(--trade-ink)); font-family: var(--font-sans); isolation: isolate;
 }
 .trade-result-art[data-outcome="loss"] { background: var(--trade-loss-gradient); }
@@ -1545,7 +1545,8 @@ html.hero-theme .app-shell, html.hero-theme body { background: transparent !impo
   text-shadow: none !important; animation: none !important; letter-spacing: 0 !important;
 }
 .trade-result-art h2, .trade-result-art p { background: none !important; margin: 0; }
-.trade-result-grain { position: absolute; inset: 0; pointer-events: none; opacity: .14; z-index: -1;
+.trade-result-art header { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+.trade-result-grain { position: absolute; inset: 0; pointer-events: none; opacity: .1; z-index: -1; background-size: 180px 180px;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.65' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .trade-result-header, .trade-result-identity, .trade-result-market, .trade-result-footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .trade-result-brand { display: flex; align-items: center; gap: 20px; font-size: 38px; font-weight: 700; }
