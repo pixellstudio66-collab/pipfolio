@@ -10,7 +10,6 @@ import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { TradeCard, type TradeCardData } from "@/components/TradeCard";
 import { TradeShareDialog } from "@/components/TradeShareDialog";
 import { TradeDoctorCard } from "@/components/ai/TradeDoctorCard";
-import { TradeResultCard } from "@/components/sharing/TradeResultCard";
 
 const TradeDetail = () => {
   const { id } = useParams();
@@ -19,7 +18,6 @@ const TradeDetail = () => {
   const { user } = useAuth();
   const { settings } = useRiskSettings();
   const [shareOpen, setShareOpen] = useState(false);
-  const [cardOpen, setCardOpen] = useState(false);
 
   const trade = trades.find((t) => t.id === id);
 
@@ -33,6 +31,7 @@ const TradeDetail = () => {
       "Trader";
     const balance = settings?.account_balance ?? null;
     return {
+      resourceId: trade.id,
       date: trade.entry_date,
       symbol: trade.instrument,
       direction: trade.position_type,
@@ -118,12 +117,8 @@ const TradeDetail = () => {
               <Pencil className="w-4 h-4 mr-2" /> Edit
             </Button>
           </Link>
-          <Button variant="outline" size="sm" onClick={() => setCardOpen(true)}>
-            <Download className="w-4 h-4 mr-2" /> Share Card
-          </Button>
-          <TradeResultCard trade={trade} open={cardOpen} onOpenChange={setCardOpen} username={(user?.user_metadata as any)?.full_name || user?.email?.split("@")[0] || "Trader"} />
           <Button size="sm" onClick={() => setShareOpen(true)}>
-            <Share2 className="w-4 h-4 mr-2" /> Certificate
+            <Share2 className="w-4 h-4 mr-2" /> Share Trade Result
           </Button>
         </div>
       </div>
@@ -175,24 +170,16 @@ const TradeDetail = () => {
       {/* Certificate preview */}
       <Card className="p-3 sm:p-5 overflow-hidden">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold">Trade Certificate</h2>
+          <h2 className="text-lg font-semibold">Trade Result</h2>
           <Button size="sm" variant="outline" onClick={() => setShareOpen(true)}>
             <Download className="w-4 h-4 mr-2" /> Export
           </Button>
         </div>
         <div className="tc-wrap w-full overflow-hidden rounded-lg">
-          <div className="tc-inner origin-top-left" style={{ width: 1080 }}>
+          <div className="origin-top-left" style={{ width: 1080, zoom: "var(--trade-preview-scale)" }}>
             <TradeCard trade={cardData} />
           </div>
-          <style>{`
-            .tc-wrap { --tc-scale: 1; height: calc(880px * var(--tc-scale)); }
-            .tc-inner { transform: scale(var(--tc-scale)); transform-origin: top left; }
-            @media (max-width: 1120px) { .tc-wrap { --tc-scale: 0.85; } }
-            @media (max-width: 960px)  { .tc-wrap { --tc-scale: 0.72; } }
-            @media (max-width: 780px)  { .tc-wrap { --tc-scale: 0.58; } }
-            @media (max-width: 620px)  { .tc-wrap { --tc-scale: 0.46; } }
-            @media (max-width: 480px)  { .tc-wrap { --tc-scale: 0.34; } }
-          `}</style>
+          <style>{`.tc-wrap { container-type: inline-size; } .tc-wrap > div { --trade-preview-scale: 1; zoom: calc(100cqw / 1080px) !important; }`}</style>
         </div>
       </Card>
 

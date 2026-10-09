@@ -23,6 +23,8 @@ export async function generateTradeImage(element: HTMLElement): Promise<string> 
 
   await document.fonts?.ready;
 
+  try {
+  await Promise.all(Array.from(clone.querySelectorAll("img")).map(image => image.decode().catch(() => undefined)));
   const canvas = await html2canvas(clone, {
     scale: 2,
     backgroundColor: null,
@@ -35,8 +37,8 @@ export async function generateTradeImage(element: HTMLElement): Promise<string> 
     windowWidth: width,
     windowHeight: height,
   });
-  sandbox.remove();
   return canvas.toDataURL("image/png");
+  } finally { sandbox.remove(); }
 }
 
 export function downloadImage(dataUrl: string, filename = "trade.png") {

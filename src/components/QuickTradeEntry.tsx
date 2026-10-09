@@ -12,6 +12,7 @@ import { useRiskSettings } from "@/hooks/useRiskSettings";
 import { supabase } from "@/integrations/supabase/client";
 
 type QuickSavedPayload = {
+  resourceId?: string;
   instrument: string;
   direction: "long" | "short";
   entry_price: number;
@@ -89,7 +90,7 @@ export const QuickTradeEntry = ({ onSaved }: { onSaved?: (payload?: QuickSavedPa
       position_size: payload.lots,
       fees: payload.fees,
       screenshot_after: form.screenshot || null,
-    }, { onSuccess: () => { setForm({ instrument: "", direction: "long", entry_price: "", stop_loss: "", target: "", exit_price: "", lots: "", fees: "0", screenshot: "" }); onSaved?.(payload); } });
+    }, { onSuccess: (saved) => { setForm({ instrument: "", direction: "long", entry_price: "", stop_loss: "", target: "", exit_price: "", lots: "", fees: "0", screenshot: "" }); onSaved?.({ ...payload, resourceId: saved.id }); } });
   };
 
   return (

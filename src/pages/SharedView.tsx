@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { Lock, ShieldCheck, TriangleAlert } from "lucide-react";
+import { calculatePnL } from "@/utils/pnlCalculator";
+import { TradeCard } from "@/components/TradeCard";
 import type { ShareSettings } from "@/hooks/useShareLinks";
 
 type SharedTrade = {
@@ -32,8 +34,7 @@ type Payload = {
 
 const pnlOf = (t: SharedTrade) => {
   if (t.entry_price == null || t.exit_price == null || t.position_size == null) return null;
-  const dir = t.position_type === "short" ? -1 : 1;
-  return (t.exit_price - t.entry_price) * dir * t.position_size - (t.fees || 0);
+  return calculatePnL({ instrument: t.instrument, direction: t.position_type === "short" ? "short" : "long", entryPrice: t.entry_price, exitPrice: t.exit_price, lots: t.position_size, fees: t.fees || 0 }).netPnL;
 };
 
 const fmt = (n: number) => `${n >= 0 ? "+" : "-"}$${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
@@ -236,26 +237,14 @@ export default function SharedView() {
         )}
 
         {kind === "trade" && data.trades.map(t => (
-          <Card key={t.id} className="p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-bold">{t.instrument}</h2>
-                <p className="text-xs uppercase tracking-widest text-muted-foreground">{t.position_type ?? "—"}</p>
-              </div>
-              {showPnl && pnlOf(t) !== null && (
-                <p className={`text-2xl font-semibold tabular-nums ${(pnlOf(t) as number) >= 0 ? "text-emerald-400" : "text-red-400"}`}>
-                  {fmt(pnlOf(t) as number)}
-                </p>
-              )}
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-              {showPnl && <div><p className="text-xs text-muted-foreground">Entry</p><p className="tabular-nums">{t.entry_price ?? "—"}</p></div>}
-              {showPnl && <div><p className="text-xs text-muted-foreground">Exit</p><p className="tabular-nums">{t.exit_price ?? "—"}</p></div>}
-              {s.showDates && <div><p className="text-xs text-muted-foreground">Date</p><p>{t.entry_date}</p></div>}
-              {s.showStrategies && <div><p className="text-xs text-muted-foreground">Strategy</p><p>{t.strategy_tag ?? "—"}</p></div>}
-            </div>
-            {s.showNotes && t.notes && <p className="text-sm text-muted-foreground whitespace-pre-wrap border-t border-border/50 pt-3">{t.notes}</p>}
-          </Card>
+          showPnl && t.entry_price != null && t.exit_price != null && t.position_size != null ?
+          <div key={t.id} className="tc-wrap overflow-hidden" style={{ containerType: "inline-size" }}>
+            <div style={{ zoom: "calc(100cqw / 1080px)" }}><TradeCard shareLink={window.location.href} trade={{
+              date: s.showDates ? (t.exit_date || t.entry_date) : "", symbol: t.instrument, direction: t.position_type,
+              entryPrice: t.entry_price, exitPrice: t.exit_price, positionSize: t.position_size,
+              pnl: pnlOf(t) ?? 0, pnlPercent: 0, rr: null,
+            }} /></div>
+          </div> : <Card key={t.id} className="p-5"><h2>{t.instrument}</h2><p>{t.position_type}</p></Card>
         ))}
 
         {stats.total === 0 && (
