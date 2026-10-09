@@ -184,7 +184,7 @@ const NewTrade = () => {
       reason: formData.reason || null,
     };
 
-    const showCard = () => {
+    const showCard = (resourceId?: string) => {
       if (!tradeData.exit_price) return false;
       const r = calculatePnL({
         instrument: tradeData.instrument,
@@ -198,6 +198,7 @@ const NewTrade = () => {
         leverage: accountLeverage,
       });
       setShareTrade({
+        resourceId,
         date: tradeData.entry_date,
         symbol: tradeData.instrument,
         direction: tradeData.position_type ?? null,
@@ -233,14 +234,14 @@ const NewTrade = () => {
         { id, ...tradeData },
         {
           onSuccess: () => {
-            if (!showCard()) navigate("/journal");
+            if (!showCard(id)) navigate("/journal");
           },
         }
       );
     } else {
       createTrade.mutate(tradeData, {
-        onSuccess: () => {
-          if (!showCard()) navigate("/journal");
+        onSuccess: (saved) => {
+          if (!showCard(saved.id)) navigate("/journal");
         },
       });
     }
@@ -310,6 +311,7 @@ const NewTrade = () => {
                   });
                   const today = new Date();
                   setShareTrade({
+                    resourceId: p.resourceId,
                     date: today.toISOString().split("T")[0],
                     symbol: p.instrument,
                     direction: p.direction,

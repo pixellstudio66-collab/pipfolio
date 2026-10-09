@@ -1520,3 +1520,54 @@ html.hero-theme .app-shell, html.hero-theme body { background: transparent !impo
   border: 1px solid hsl(240 8% 100% / 0.08);
 }
 @media (prefers-reduced-motion: reduce) { .tj-card, .tj-card:hover { transition: none; transform: none; } }
+
+/* Export-safe trade artwork: independent of animated glass text. */
+:root {
+  --trade-ink: 0 0% 100%;
+  --trade-night: 255 45% 10%;
+  --trade-violet: 268 70% 45%;
+  --trade-green: 154 65% 28%;
+  --trade-red: 0 68% 34%;
+  --trade-loss-base: 350 55% 13%;
+  --trade-profit-gradient: linear-gradient(160deg, hsl(var(--trade-green)) 0%, hsl(160 48% 19%) 23%, hsl(var(--trade-violet)) 60%, hsl(var(--trade-night)) 100%);
+  --trade-loss-gradient: linear-gradient(160deg, hsl(var(--trade-red)), hsl(350 65% 25%) 45%, hsl(var(--trade-loss-base)));
+}
+.trade-result-art {
+  position: relative; width: 1080px; height: 1000px; padding: 60px;
+  box-sizing: border-box; overflow: hidden; border-radius: 8px;
+  background: var(--trade-profit-gradient);
+  color: hsl(var(--trade-ink)); font-family: var(--font-sans); isolation: isolate;
+}
+.trade-result-art[data-outcome="loss"] { background: var(--trade-loss-gradient); }
+.trade-result-art *, html.hero-theme .trade-result-art * {
+  color: inherit !important; -webkit-text-fill-color: currentColor !important;
+  background-clip: border-box !important; -webkit-background-clip: border-box !important;
+  text-shadow: none !important; animation: none !important; letter-spacing: 0 !important;
+}
+.trade-result-art h2, .trade-result-art p { background: none !important; margin: 0; }
+.trade-result-art header { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+.trade-result-grain { position: absolute; inset: 0; pointer-events: none; opacity: .1; z-index: -1; background-size: 180px 180px;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.65' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.trade-result-header, .trade-result-identity, .trade-result-market, .trade-result-footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.trade-result-brand { display: flex; align-items: center; gap: 20px; font-size: 38px; font-weight: 700; }
+.trade-result-brand img { width: 76px; height: 76px; object-fit: contain; }
+.trade-result-status { font-size: 18px; opacity: .8; }
+.trade-result-identity { margin-top: 34px; padding-bottom: 30px; border-bottom: 1px solid hsl(var(--trade-ink) / .22); font-size: 22px; }
+.trade-result-identity span:first-child { overflow-wrap: anywhere; max-width: 70%; }
+.trade-result-main { padding: 52px 0; }
+.trade-result-market h2 { font-size: 52px; line-height: 1.3; overflow-wrap: anywhere; }
+.trade-result-market > span { border: 1px solid hsl(var(--trade-ink) / .3); border-radius: 8px; padding: 12px 20px; font-size: 20px; }
+.trade-result-label { margin-top: 42px !important; font-size: 19px; opacity: .8; }
+.trade-result-amount { font-size: 104px; line-height: 1.3; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trade-result-amount[data-length="long"] { font-size:  70px; }
+.trade-result-caption { font-size: 20px; opacity: .7; margin-top: 10px !important; }
+.trade-result-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); padding: 32px 0; border-top: 1px solid hsl(var(--trade-ink) / .22); border-bottom: 1px solid hsl(var(--trade-ink) / .22); }
+.trade-result-stats > div { padding: 0 24px; border-left: 1px solid hsl(var(--trade-ink) / .22); }
+.trade-result-stats > div:first-child { padding-left: 0; border: 0; }
+.trade-result-stats span { display: block; font-size: 16px; opacity: .7; margin-bottom: 14px; }
+.trade-result-stats strong { font-size: 30px; font-weight: 600; overflow-wrap: anywhere; }
+.trade-result-footer { margin-top:  40px; }
+.trade-result-footer strong, .trade-result-footer span { display: block; }
+.trade-result-footer strong { font-size: 28px; }
+.trade-result-footer span { font-size: 18px; opacity: .7; margin-top: 8px; }
+.trade-result-qr { background: hsl(var(--trade-ink)); border-radius: 8px; padding: 6px; }
