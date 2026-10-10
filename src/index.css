@@ -1571,3 +1571,75 @@ html.hero-theme .app-shell, html.hero-theme body { background: transparent !impo
 .trade-result-footer strong { font-size: 28px; }
 .trade-result-footer span { font-size: 18px; opacity: .7; margin-top: 8px; }
 .trade-result-qr { background: hsl(var(--trade-ink)); border-radius: 8px; padding: 6px; }
+
+/* Pipfolio 3.0 — unified liquid materials, independent of hero text clipping. */
+:root {
+  --liquid-tint: 268 74% 68%;
+  --liquid-highlight: 0 0% 100%;
+  --liquid-shadow: 260 30% 3%;
+  --liquid-base: 0 0% 100%;
+  --liquid-fill: linear-gradient(135deg, hsl(var(--liquid-highlight) / .55), hsl(var(--liquid-tint) / .04) 65%, hsl(var(--liquid-highlight) / .25));
+  --liquid-edge: 260 15% 70%;
+  --liquid-depth: inset 0 1px 0 hsl(var(--liquid-highlight) / .7), 0 8px 24px -16px hsl(var(--liquid-shadow) / .18);
+}
+.dark, .hero-theme, .pipfolio-theme {
+  --liquid-base: 260 16% 10%;
+  --liquid-fill: linear-gradient(135deg, hsl(var(--liquid-highlight) / .09), hsl(var(--liquid-tint) / .035) 65%, hsl(var(--liquid-highlight) / .02));
+  --liquid-edge: 268 30% 80%;
+  --liquid-depth: inset 0 1px 0 hsl(var(--liquid-highlight) / .16), inset 0 -1px 0 hsl(var(--liquid-highlight) / .03), 0 12px 34px -24px hsl(var(--liquid-shadow) / .8);
+}
+html .pipfolio-workspace *, html.hero-theme .pipfolio-workspace * {
+  -webkit-text-fill-color: currentColor !important;
+  background-clip: border-box !important; -webkit-background-clip: border-box !important;
+  text-shadow: none !important;
+}
+html .pipfolio-workspace :is(h1,h2,h3,h4,h5,h6),
+html.hero-theme .pipfolio-workspace :is(h1,h2,h3,h4,h5,h6) { background: transparent !important; filter: none !important; }
+html .pipfolio-workspace :is(.font-semibold,.font-bold,.font-medium) { background-image: none; }
+html .pipfolio-workspace :is(.liquid-widget,.glass-surface,.glass-gloss,.notion-card,.notion-card-elevated,.notion-kpi,.pf-glass-card,.pf-glass,.tj-card),
+html .liquid-widget {
+  background: var(--liquid-fill) !important;
+  border: 1px solid hsl(var(--liquid-edge) / .17) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--liquid-depth) !important;
+  backdrop-filter: blur(22px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+  transition: border-color .25s ease, box-shadow .25s ease;
+  transform: none;
+}
+html .pipfolio-workspace :is(.liquid-widget,.glass-surface,.glass-gloss,.notion-card,.notion-card-elevated,.notion-kpi,.pf-glass-card,.tj-card):hover {
+  transform: none !important; border-color: hsl(var(--liquid-tint) / .35) !important;
+  box-shadow: var(--liquid-depth), inset 0 0 28px hsl(var(--liquid-highlight) / .035) !important;
+}
+html .pipfolio-workspace :is(input,textarea,[role="tablist"],.notion-sidebar) {
+  background: var(--liquid-fill) !important; backdrop-filter: blur(24px) saturate(145%);
+  border-color: hsl(var(--liquid-edge) / .18) !important;
+}
+html .pipfolio-workspace header:not(.daily-plan-header) { background: transparent; }
+html .pipfolio-workspace .daily-plan { padding: 24px; align-self: start; height: auto; min-height: 0; container-type: inline-size; }
+.daily-plan-header { display:flex; justify-content:space-between; align-items:center; gap:12px; background:transparent !important; padding-bottom:20px; }
+.plan-status { font-size:10px; font-weight:600; white-space:normal; text-align:right; }
+.daily-plan-options { display:grid; grid-template-columns:1fr; gap:18px; }
+.plan-label { display:flex; align-items:center; gap:6px; font-size:12px; color:hsl(var(--muted-foreground)); margin-bottom:8px; }
+.plan-segments { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.plan-session { grid-template-columns:repeat(4,minmax(0,1fr)); }
+html .pipfolio-workspace .plan-choice {
+  min-width:0; padding:10px 8px; height:auto; min-height:40px;
+  white-space:normal; line-height:1.3; gap:6px; font-size:12px;
+  color:hsl(var(--foreground)) !important; border:1px solid hsl(var(--liquid-edge) / .13);
+  background:hsl(var(--liquid-highlight) / .035) !important; border-radius:8px;
+  -webkit-text-fill-color:currentColor !important;
+}
+html .pipfolio-workspace .plan-choice[aria-pressed="true"] {
+  background:hsl(var(--liquid-tint) / .18) !important; border-color:hsl(var(--liquid-tint) / .55);
+  box-shadow:inset 0 1px 0 hsl(var(--liquid-highlight) / .13);
+}
+.plan-checks { display:flex; flex-wrap:wrap; gap:14px 20px; padding:20px 0; margin-top:20px; border-top:1px solid hsl(var(--liquid-edge) / .13); }
+.daily-plan-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.plan-context { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-top:1px solid hsl(var(--liquid-edge) / .13); }
+.plan-context > div { padding:16px 0; }
+.plan-context span { display:block; color:hsl(var(--muted-foreground)); font-size:12px; margin-bottom:8px; }
+.plan-context strong { font-size:22px; font-weight:600; overflow-wrap:anywhere; }
+@container (max-width: 310px) { .plan-session { grid-template-columns:repeat(2,minmax(0,1fr)); } .plan-choice svg { display:none; } }
+@container (min-width: 750px) { .daily-plan-options { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (prefers-reduced-motion: reduce) { .liquid-widget,.plan-choice { transition:none !important; } }

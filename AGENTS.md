@@ -1,3 +1,5 @@
 # Architecture rules
 - Trade result previews and exports use the same TradeCard component and generateTradeImage utility, isolating text from animated hero-theme CSS to keep PNG output faithful.
 - Trade result sharing reuses the existing token-based share_links system; only the selected trade's result is exposed by default.
+- Daily planning uses one shared DailyPlan component in the hub and dashboard, with user-and-local-date-scoped device persistence so both views remain consistent without introducing a new backend.
+- Widget materials are defined centrally through semantic liquid-glass CSS tokens and shared Card primitives, while page text opts out of hero background clipping to keep controls readable.

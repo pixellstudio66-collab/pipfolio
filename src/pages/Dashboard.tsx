@@ -96,7 +96,7 @@ const DashboardContent = () => {
         disciplineScore={10}
         maxDrawdown={metrics.maxDrawdownPercent}
       />
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         <TodayFocusBlock />
         <QuickActionsBlock />
         <MindsetRulesBlock />
@@ -112,7 +112,7 @@ const DashboardContent = () => {
 
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pipfolio-workspace">
       <NotionSidebar />
       <main style={{ marginLeft: sidebarWidth }} className="transition-all duration-300">
         <DashboardHeader />
