@@ -1,5 +1,6 @@
 import { ReactNode, useCallback } from "react";
 import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { NotionSidebar } from "@/components/dashboard/NotionSidebar";
@@ -28,7 +29,7 @@ export const AppShell = ({ children, width = "default" }: AppShellProps) => {
 
   // Pointer-reactive glass: feed cursor position to CSS vars for the sheen.
   const handlePointer = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const target = (e.target as HTMLElement)?.closest?.(".glass-surface") as HTMLElement | null;
+    const target = (e.target as HTMLElement)?.closest?.(".glass-surface, .liquid-widget, .notion-card, .notion-card-elevated, .pf-glass-card, .tj-card") as HTMLElement | null;
     if (!target) return;
     const r = target.getBoundingClientRect();
     target.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
@@ -36,17 +37,19 @@ export const AppShell = ({ children, width = "default" }: AppShellProps) => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background app-shell" onPointerMove={handlePointer}>
+    <div className="min-h-screen bg-background app-shell pipfolio-workspace" onPointerMove={handlePointer}>
       <NotionSidebar />
 
       {isMobile && (
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={toggleMobile}
           aria-label="Open navigation"
-          className="fixed bottom-5 left-4 z-40 h-12 w-12 rounded-2xl glass-surface flex items-center justify-center text-white/80 active:scale-95 transition-transform"
+          className="fixed bottom-5 left-4 z-40 h-12 w-12 rounded-2xl glass-surface flex items-center justify-center text-foreground active:scale-95 transition-transform"
         >
           <Menu className="w-5 h-5" />
-        </button>
+        </Button>
       )}
 
       <main

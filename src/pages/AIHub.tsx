@@ -5,11 +5,13 @@ import { Calendar, ChevronLeft, ChevronRight, DollarSign, Zap, Percent, Trophy, 
 import { useTrades, type Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { useAIInsights } from "@/hooks/useAIInsights";
+import { DailyPlan } from "@/components/dashboard/DailyPlan";
+import pipfolioLogo from "@/assets/pipfolio-logo.png";
 import { Button } from "@/components/ui/button";
 
 type Tab = "plan" | "vision" | "coach" | "weekly" | "patterns" | "alerts" | "overview";
 const TABS: { id: Tab; label: string; icon: any; href?: string }[] = [
-  { id: "plan", label: "Today's Plan", icon: ListChecks, href: "/setup-finder" },
+  { id: "plan", label: "Today's Plan", icon: ListChecks },
   { id: "vision", label: "Chart Vision", icon: Camera, href: "/ai-panel" },
   { id: "coach", label: "AI Coach", icon: MessageCircle, href: "/ai-coach" },
   { id: "weekly", label: "Weekly Summary", icon: Calendar },
@@ -64,7 +66,7 @@ function Kpi({ label, value, sub, icon: Icon, tone }: any) {
 }
 
 function Row({ l, v, tone }: { l: string; v: React.ReactNode; tone?: string }) {
-  return <div className="flex justify-between py-1.5 text-sm"><span className="text-muted-foreground">{l}</span><span className={`font-medium tabular-nums ${tone ?? "text-foreground"}`}>{v}</span></div>;
+  return <div className="flex flex-wrap justify-between gap-2 py-1.5 text-sm"><span className="text-muted-foreground">{l}</span><span className={`font-medium tabular-nums ${tone ?? "text-foreground"}`}>{v}</span></div>;
 }
 
 function Panel({ title, icon: Icon, children }: any) {
@@ -73,7 +75,7 @@ function Panel({ title, icon: Icon, children }: any) {
 
 export default function AIHub() {
   const { trades, isLoading } = useTrades();
-  const [tab, setTab] = useState<Tab>("weekly");
+  const [tab, setTab] = useState<Tab>("plan");
   const [offset, setOffset] = useState(0);
   const { insights, generateInsight } = useAIInsights();
 
@@ -93,27 +95,34 @@ export default function AIHub() {
   const pnlTone = (n: number) => (n >= 0 ? "text-success" : "text-destructive");
 
   return (
-    <div className="py-6 space-y-6">
-      <div className="tj-card tj-hero p-6 flex items-center gap-4">
-        <div className="h-14 w-14 rounded-2xl grid place-items-center bg-primary/20 border border-primary/40"><Sparkles className="w-6 h-6 text-primary" /></div>
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-3">Tradinjournal AI 2.0
-            <span className="text-[10px] font-semibold tracking-widest px-2 py-0.5 rounded-full border border-success/40 text-success">● LIVE</span></h1>
-          <p className="text-sm text-muted-foreground">{greet}. Your edge, decoded.</p>
-        </div>
-      </div>
+    <div className="py-6 space-y-6 pipfolio-workspace">
+      <header className="flex flex-wrap items-center justify-between gap-4 pb-3">
+        <div className="flex items-center gap-4"><img src={pipfolioLogo} alt="Pipfolio" className="w-12 h-12" /><div><h1 className="text-3xl font-semibold">Pipfolio 3.0</h1><p className="text-sm text-muted-foreground">{greet}. Make every decision count.</p></div></div>
+        <Button variant="outline" asChild><Link to="/journal/new"><Zap className="w-4 h-4 mr-2" />Log trade</Link></Button>
+      </header>
 
       <div className="flex gap-1 overflow-x-auto pb-1">
         {TABS.map((t) => {
           const cls = `flex items-center gap-2 px-4 py-2 rounded-xl text-sm whitespace-nowrap transition-colors ${tab === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`;
           return t.href
             ? <Link key={t.id} to={t.href} className={cls}><t.icon className="w-4 h-4" />{t.label}</Link>
-            : <button key={t.id} onClick={() => setTab(t.id)} className={cls}><t.icon className="w-4 h-4" />{t.label}</button>;
+            : <Button key={t.id} variant="ghost" onClick={() => setTab(t.id)} className={cls} aria-pressed={tab === t.id}><t.icon className="w-4 h-4" />{t.label}</Button>;
         })}
       </div>
 
       {isLoading ? <div className="grid place-items-center py-20"><Loader2 className="animate-spin text-primary" /></div> : (
       <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+        {tab === "plan" && (
+          <div className="grid xl:grid-cols-[minmax(0,1.6fr)_minmax(260px,1fr)] gap-5 items-start">
+            <DailyPlan />
+            <aside className="space-y-4">
+              <div className="liquid-widget p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><LineChart className="w-4 h-4" />Journal context</div><div className="text-3xl font-semibold mt-3 tabular-nums">{all.n}</div><p className="text-sm text-muted-foreground mt-1">Closed trades in your journal</p><div className="flex justify-between mt-5 pt-4 border-t border-border"><span className="text-sm text-muted-foreground">Win rate</span><span className="font-semibold">{all.n ? `${all.winRate.toFixed(1)}%` : "—"}</span></div><div className="flex justify-between mt-2"><span className="text-sm text-muted-foreground">Net P&L</span><span className={`font-semibold ${pnlTone(all.pnl)}`}>{money(all.pnl)}</span></div></div>
+              <div className="space-y-2">
+                {[{ href: "/setup-finder", title: "Setup Finder", detail: "Market preparation", Icon: ListChecks }, { href: "/journal", title: "Trade Journal", detail: "Execution & review", Icon: Zap }, { href: "/behavioral", title: "Behavioral Engine", detail: "Discipline & patterns", Icon: Shield }].map(({ href, title, detail, Icon }) => <Button key={href} variant="ghost" asChild className="liquid-widget w-full h-auto p-4 justify-start"><Link to={href}><Icon className="w-5 h-5 mr-3 shrink-0 text-primary" /><span className="text-left"><span className="block text-sm font-semibold">{title}</span><span className="block text-xs text-muted-foreground mt-1">{detail}</span></span><ChevronRight className="w-4 h-4 ml-auto" /></Link></Button>)}
+              </div>
+            </aside>
+          </div>
+        )}
         {tab === "weekly" && (<>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
