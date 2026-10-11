@@ -6,6 +6,7 @@ import {
   Search, Grid2x2, HelpCircle, ShoppingCart, Bell, Plus, PanelLeft, BarChart3, Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { pipfolioLogo } from "@/lib/brand";
 
 const GROUPS = [
   {
@@ -60,9 +61,7 @@ export const PfLayout = ({ children }: { children: ReactNode }) => {
         )}
       >
         <div className="flex items-center gap-2 px-5 py-5">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#00D964] text-sm font-black text-[#0A0A0B]">
-            P
-          </span>
+          <img src={pipfolioLogo} alt="Pipfolio" className="h-8 w-8 object-contain" />
           {!collapsed && <span className="text-[15px] font-bold tracking-tight">Pipfolio</span>}
         </div>
 
