@@ -17,7 +17,7 @@ import {
   X
 } from "lucide-react";
 import { useState } from "react";
-import pipfolioLogo from "@/assets/pipfolio-logo.png";
+import { pipfolioLogo } from "@/lib/brand";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },

@@ -29,7 +29,7 @@ import {
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import pipfolioLogo from "@/assets/pipfolio-logo.png";
+import { pipfolioLogo } from "@/lib/brand";
 
 type NavItem = {
   icon: React.ReactNode;

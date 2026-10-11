@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import pipfolioLogo from "@/assets/pipfolio-logo.png";
+import { pipfolioLogo } from "@/lib/brand";
 
 export const Footer = () => {
   return (
