@@ -1,4 +1,8 @@
 # Pipfolio 3.0 upgrade
+- [ ] Fix blank glass controls across the website without removing useful controls.
+- [ ] Enhance loss artwork with a red-to-purple gradient and eliminate export header/logo bars.
+- [ ] Replace all displayed brand logos and sign-in branding with the uploaded neon mark; update favicon and entrance animation.
+- [ ] Verify sign-in, dashboard controls and real trade exports.
 - [x] Rename the intelligence hub and navigation to Pipfolio 3.0.
 - [x] Replace broken Today's Focus with a shared, saved daily plan and real journal context.
 - [x] Unify glass widgets and readable controls across the existing app.
