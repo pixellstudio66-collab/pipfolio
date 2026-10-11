@@ -6,6 +6,7 @@ import { ShaderSelector } from "@/components/ShaderSelector";
 import { useSidebarState } from "@/hooks/useSidebarState";
 
 import { Link } from "react-router-dom";
+import { pipfolioLogo } from "@/lib/brand";
 
 export const DashboardHeader = () => {
   const currentDate = format(new Date(), "EEEE, MMMM d");
@@ -39,10 +40,7 @@ export const DashboardHeader = () => {
               </Button>
             )}
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              <div className="p-2 sm:p-2.5 rounded-xl border flex-shrink-0"
-                style={{ background: "linear-gradient(135deg, rgba(139,92,246,0.25), rgba(109,40,255,0.08))", borderColor: "rgba(139,92,246,0.28)" }}>
-                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-[#A78BFA]" />
-              </div>
+              <img src={pipfolioLogo} alt="Pipfolio" className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 brand-entrance" />
               <div className="min-w-0">
                 <h1 className="text-base sm:text-xl font-bold tracking-tight truncate pf-gradient-text">Pipfolio</h1>
                 <p className="text-xs text-white/50 hidden sm:block">Trade Like a System. Think Like a Pro.</p>

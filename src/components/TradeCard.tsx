@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import pipfolioLogo from "@/assets/pipfolio-logo.png";
+import { pipfolioLogo } from "@/lib/brand";
 
 export interface TradeCardData {
   date: string;

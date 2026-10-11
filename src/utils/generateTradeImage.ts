@@ -36,6 +36,14 @@ export async function generateTradeImage(element: HTMLElement): Promise<string> 
     height,
     windowWidth: width,
     windowHeight: height,
+    onclone: (documentClone) => {
+      // Backdrop filters capture the page behind the header as black bands.
+      // Artwork owns its complete palette and must not inherit hero shaders.
+      if (clone.classList.contains("trade-result-art")) {
+        documentClone.documentElement.classList.remove("hero-theme", "shader-active");
+        documentClone.body.classList.remove("hero-theme", "shader-active");
+      }
+    },
   });
   return canvas.toDataURL("image/png");
   } finally { sandbox.remove(); }

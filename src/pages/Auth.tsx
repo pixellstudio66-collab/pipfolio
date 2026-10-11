@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
 import { CoachBlob } from "@/components/ai/CoachBlob";
 import type { JellyBlobMood } from "feral-blob";
+import { pipfolioLogo } from "@/lib/brand";
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -47,8 +48,8 @@ const Auth = () => {
     return () => subscription.unsubscribe();
   }, [navigate]);
 
-  const handleSignUp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSignUp = async () => {
+    if (!email || password.length < 6) { toast.error("Enter your email and a password of at least 6 characters."); return; }
     setLoading(true);
 
     const { error } = await supabase.auth.signUp({
@@ -68,8 +69,8 @@ const Auth = () => {
     }
   };
 
-  const handleSignIn = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSignIn = async () => {
+    if (!email || !password) { toast.error("Enter your email and password."); return; }
     setLoading(true);
 
     const { error } = await supabase.auth.signInWithPassword({
@@ -101,9 +102,10 @@ const Auth = () => {
             gaze={field === "email" ? { x: 10, y: 10 } : undefined}
           />
         </div>
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
-            TradeJournal
+        <div className="text-center mb-8 brand-entrance">
+          <img src={pipfolioLogo} alt="Pipfolio" className="brand-mark mx-auto mb-4" fetchPriority="high" />
+          <h1 className="text-3xl font-bold text-foreground mb-2">
+            Pipfolio
           </h1>
           <p className="text-muted-foreground">Track your trading journey</p>
         </div>
@@ -115,7 +117,7 @@ const Auth = () => {
           </TabsList>
 
           <TabsContent value="signin">
-            <form onSubmit={handleSignIn} className="space-y-4">
+            <div className="space-y-4" onKeyDown={e => { if (e.key === "Enter" && !loading) void handleSignIn(); }}>
               <div className="space-y-2">
                 <Label htmlFor="signin-email">Email</Label>
                 <Input
@@ -145,18 +147,19 @@ const Auth = () => {
               </div>
 
               <Button
-                type="submit"
+                type="button"
+                onClick={handleSignIn}
                 variant="premium"
                 className="w-full"
                 disabled={loading}
               >
                 {loading ? "Signing in..." : "Sign In"}
               </Button>
-            </form>
+            </div>
           </TabsContent>
 
           <TabsContent value="signup">
-            <form onSubmit={handleSignUp} className="space-y-4">
+            <div className="space-y-4" onKeyDown={e => { if (e.key === "Enter" && !loading) void handleSignUp(); }}>
               <div className="space-y-2">
                 <Label htmlFor="signup-email">Email</Label>
                 <Input
@@ -187,14 +190,15 @@ const Auth = () => {
               </div>
 
               <Button
-                type="submit"
+                type="button"
+                onClick={handleSignUp}
                 variant="premium"
                 className="w-full"
                 disabled={loading}
               >
                 {loading ? "Creating account..." : "Create Account"}
               </Button>
-            </form>
+            </div>
           </TabsContent>
         </Tabs>
       </Card>

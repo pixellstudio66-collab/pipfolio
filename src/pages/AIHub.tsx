@@ -6,7 +6,7 @@ import { useTrades, type Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { useAIInsights } from "@/hooks/useAIInsights";
 import { DailyPlan } from "@/components/dashboard/DailyPlan";
-import pipfolioLogo from "@/assets/pipfolio-logo.png";
+import { pipfolioLogo } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
 
 type Tab = "plan" | "vision" | "coach" | "weekly" | "patterns" | "alerts" | "overview";
