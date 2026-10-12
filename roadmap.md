@@ -1,4 +1,8 @@
 # Pipfolio 3.0 upgrade
+- [ ] Apply crisp bold typography and smoother lightweight widget motion across existing pages.
+- [ ] Remove bright shader presets and modernize plain light/dark modes with purple accents.
+- [ ] Build editable profiles, avatar uploads, follows, friend invitations and journal sharing.
+- [ ] Verify signed-in profile editing, upload, sharing and theme readability.
 - [x] Fix blank glass controls across the website without removing useful controls.
 - [x] Enhance loss artwork with a red-to-purple gradient and eliminate export header/logo bars.
 - [x] Replace all displayed brand logos and sign-in branding with the uploaded neon mark; update favicon and entrance animation.
