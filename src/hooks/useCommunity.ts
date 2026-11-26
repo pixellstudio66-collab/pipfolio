@@ -10,7 +10,7 @@ export function useCommunity() {
     queryKey: ['community', user?.id], enabled: !!user,
     queryFn: async () => {
       const [profiles, follows, requests] = await Promise.all([
-        supabase.from('community_profiles').select('*').order('username').limit(200),
+        supabase.from('community_profiles').select('*').order('username').limit(500),
         supabase.from('profile_follows').select('*'),
         supabase.from('friend_requests').select('*'),
       ]);

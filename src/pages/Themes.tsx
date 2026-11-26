@@ -1,224 +1,38 @@
-import { useState, useEffect } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Check, Sparkles, Image, Stars, Palette, ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-
-const shaderEffects = [
-  { id: "none", label: "No Effect", description: "Clean, minimal background", preview: null },
-  { id: "dot-shader", label: "Dot Shader", description: "Interactive dot grid effect", preview: null },
-  { id: "warp-shader", label: "Warp Shader", description: "Fluid distortion effect", preview: null },
-];
-
-import grapeDusk from "@/assets/grape-dusk.mp4.asset.json";
-const heroThemes = [
-  { id: "hero-grape-dusk", label: "Grape Dusk", preview: null, description: "Drifting violet clouds — signature theme", isVideo: grapeDusk.url },
-  { id: "neon-nebula", label: "Neon Nebula", preview: "https://assets.21st.dev/ascii-recipes/thumbnails/user_3GfKZHMVrEGaZQLVz5Qufduwjfk/5a2bb8d2-7315-4c9d-a2ff-0b1bc615c76c.webp", description: "Purple ASCII nebula" },
-  { id: "hero-liquid-glass-1", label: "Liquid Glass", preview: null, description: "Animated gradient liquid glass", isVideo: "/themes/liquid-glass-1.webm" },
-  { id: "hero-liquid-glass-2", label: "Liquid Glass II", preview: null, description: "Flowing gradient animation", isVideo: "/themes/liquid-glass-2.webm" },
-  { id: "hero-horizon", label: "Golden Horizon", preview: "/themes/golden-horizon.jpg" },
-  { id: "hero-meadow", label: "Pink Meadow", preview: "/themes/pink-meadow.jpg" },
-  { id: "hero-moonlit", label: "Moonlit Jungle", preview: "/themes/moonlit-jungle.jpg" },
-  { id: "hero-tropical", label: "Tropical Paradise", preview: "/themes/tropical-paradise.jpg" },
-  { id: "hero-storm", label: "Storm Valley", preview: "/themes/storm-valley.jpg" },
-  { id: "hero-twilight", label: "Twilight Forest", preview: "/themes/twilight-forest.jpg" },
-  { id: "hero-hills", label: "Moonlit Hills", preview: "/themes/moonlit-hills.jpg" },
-  { id: "hero-rainbow", label: "Rainbow Temple", preview: "/themes/rainbow-temple.jpg" },
-  { id: "hero-temple", label: "Asian Temple", preview: "/themes/asian-temple.jpg" },
-  { id: "hero-anime-purple", label: "Anime Moon Purple", preview: "/themes/anime-moon-purple.jpg" },
-  { id: "hero-anime-golden", label: "Anime Moon Golden", preview: "/themes/anime-moon-golden.jpg" },
-  { id: "hero-liquid-glass-3", label: "Liquid Glass III", preview: null, description: "Vibrant gradient animation", isVideo: "/themes/liquid-glass-3.webm" },
-  { id: "hero-liquid-glass-4", label: "Liquid Glass IV", preview: null, description: "Flowing color gradient", isVideo: "/themes/liquid-glass-4.webm" },
-];
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+import { Check, Sparkles, Palette } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { backgroundCatalog, effectCatalog, normalizeBackground } from '@/lib/themeCatalog';
 
 export default function Themes() {
-  const [selectedTheme, setSelectedTheme] = useState("none");
-  const [particlesEnabled, setParticlesEnabled] = useState(false);
-
+  const [selected, setSelected] = useState(() => normalizeBackground(localStorage.getItem('selected-shader')));
+  const [particles, setParticles] = useState(localStorage.getItem('particles-enabled') === 'true');
   useEffect(() => {
-    const saved = localStorage.getItem("selected-shader");
-    if (saved) setSelectedTheme(saved);
-    const savedParticles = localStorage.getItem("particles-enabled");
-    if (savedParticles) setParticlesEnabled(savedParticles === "true");
+    const sync = (e: Event) => setSelected(normalizeBackground((e as CustomEvent<string>).detail));
+    window.addEventListener('shader-change', sync);
+    return () => window.removeEventListener('shader-change', sync);
   }, []);
-
-  const handleThemeChange = (themeId: string) => {
-    setSelectedTheme(themeId);
-    localStorage.setItem("selected-shader", themeId);
-    window.dispatchEvent(new CustomEvent("shader-change", { detail: themeId }));
+  const choose = (id: string) => {
+    setSelected(id); localStorage.setItem('selected-shader', id);
+    window.dispatchEvent(new CustomEvent('shader-change', { detail: id }));
   };
-
-  const handleParticlesToggle = (enabled: boolean) => {
-    setParticlesEnabled(enabled);
-    localStorage.setItem("particles-enabled", String(enabled));
-    window.dispatchEvent(new CustomEvent("particles-change", { detail: enabled }));
-  };
-
-  const isHeroTheme = selectedTheme.startsWith("hero-");
-
-  return (
-    <div className="container mx-auto py-8 px-4 space-y-8">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link to="/dashboard">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-3xl font-bold flex items-center gap-3">
-              <Palette className="h-8 w-8" />
-              Theme Selector
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Personalize your dashboard with stunning backgrounds
-            </p>
-          </div>
-        </div>
-        {isHeroTheme && (
-          <div className="flex items-center gap-3 bg-card/50 backdrop-blur-sm border rounded-lg px-4 py-2">
-            <Stars className="h-5 w-5 text-primary" />
-            <span className="text-sm font-medium">Particles</span>
-            <Switch
-              checked={particlesEnabled}
-              onCheckedChange={handleParticlesToggle}
-            />
-          </div>
-        )}
-      </div>
-
-      <Tabs defaultValue="backgrounds" className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-2">
-          <TabsTrigger value="backgrounds" className="flex items-center gap-2">
-            <Image className="h-4 w-4" />
-            Backgrounds
-          </TabsTrigger>
-          <TabsTrigger value="effects" className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4" />
-            Effects
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="backgrounds" className="mt-6">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-            {heroThemes.map((theme, index) => (
-              <motion.div
-                key={theme.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <Card
-                  className={`cursor-pointer overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-xl ${
-                    selectedTheme === theme.id
-                      ? "ring-2 ring-primary shadow-lg shadow-primary/20"
-                      : "hover:ring-1 hover:ring-muted-foreground/20"
-                  }`}
-                  onClick={() => handleThemeChange(theme.id)}
-                >
-                  <CardContent className="p-0 relative">
-                    <div className="aspect-video relative overflow-hidden">
-                      {(theme as any).isVideo ? (
-                        <video
-                          src={(theme as any).isVideo}
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          className="w-full h-full object-cover"
-                        />
-                      ) : theme.preview ? (
-                        <img
-                          src={theme.preview}
-                          alt={theme.label}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-[#0F1115] flex items-center justify-center">
-                          <div className="text-center">
-                            <div className="w-10 h-10 mx-auto mb-2 rounded-lg bg-primary/20 flex items-center justify-center">
-                              <Sparkles className="h-5 w-5 text-primary" />
-                            </div>
-                            <span className="text-xs text-muted-foreground">{(theme as any).description || "Solid Theme"}</span>
-                          </div>
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                      {selectedTheme === theme.id && (
-                        <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
-                          <Check className="h-4 w-4" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-3 text-center">
-                      <p className="font-medium text-sm truncate">{theme.label}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="effects" className="mt-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {shaderEffects.map((effect, index) => (
-              <motion.div
-                key={effect.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card
-                  className={`cursor-pointer transition-all duration-300 hover:scale-105 ${
-                    selectedTheme === effect.id
-                      ? "ring-2 ring-primary shadow-lg shadow-primary/20"
-                      : "hover:ring-1 hover:ring-muted-foreground/20"
-                  }`}
-                  onClick={() => handleThemeChange(effect.id)}
-                >
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                        <Sparkles className="h-6 w-6 text-primary" />
-                      </div>
-                      {selectedTheme === effect.id && (
-                        <div className="bg-primary text-primary-foreground rounded-full p-1">
-                          <Check className="h-4 w-4" />
-                        </div>
-                      )}
-                    </div>
-                    <h3 className="font-semibold text-lg">{effect.label}</h3>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {effect.description}
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </TabsContent>
-      </Tabs>
-
-      <Card className="bg-muted/30">
-        <CardContent className="p-6">
-          <div className="flex items-start gap-4">
-            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-              <Sparkles className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <h3 className="font-semibold">Pro Tip</h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                Enable the particle effect overlay on hero backgrounds for an extra layer of visual depth. 
-                The particles add a subtle, animated sparkle that enhances the premium feel of your dashboard.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  );
+  return <div className="space-y-8 py-4">
+    <PageHeader title="Appearance" icon={Palette} />
+    <section className="flex items-center justify-between border-b border-border pb-6">
+      <h2 className="text-xl font-bold">Light / Dark</h2><ThemeToggle />
+    </section>
+    <section className="space-y-4"><h2 className="text-xl font-bold">Effects</h2>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{effectCatalog.map(effect => <Button key={effect.id} variant="outline" aria-pressed={selected === effect.id} className="h-16 justify-start gap-3 whitespace-normal" onClick={() => choose(effect.id)}>
+        <Sparkles className="h-4 w-4 text-primary shrink-0" /><span className="flex-1 text-left">{effect.label}</span>{selected === effect.id && <Check className="h-4 w-4 text-primary shrink-0" />}
+      </Button>)}</div>
+    </section>
+    <section className="space-y-4"><div className="flex items-center justify-between"><h2 className="text-xl font-bold">Backgrounds</h2><div className="flex items-center gap-2"><Label htmlFor="particles">Particles</Label><Switch id="particles" checked={particles} onCheckedChange={value => { setParticles(value); localStorage.setItem('particles-enabled', String(value)); window.dispatchEvent(new CustomEvent('particles-change', { detail: value })); }} /></div></div>
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">{backgroundCatalog.map(bg => <Button key={bg.id} variant="outline" aria-pressed={selected === bg.id} onClick={() => choose(bg.id)} className="h-auto p-0 flex-col overflow-hidden gap-0 text-left">
+        <div className="aspect-video w-full relative bg-secondary">{bg.video ? <video src={bg.video} muted playsInline preload="metadata" className="w-full h-full object-cover" /> : <img src={bg.image} alt={bg.label} loading="lazy" className="w-full h-full object-cover" />}{selected === bg.id && <span className="absolute top-3 right-3 p-1 bg-primary text-primary-foreground rounded-full"><Check className="h-4 w-4" /></span>}</div><span className="w-full p-4 font-semibold">{bg.label}</span>
+      </Button>)}</div>
+    </section>
+  </div>;
 }

@@ -42,7 +42,7 @@ export const WinLossDistribution = ({ trades }: WinLossDistributionProps) => {
       <div className="h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
             <XAxis 
               dataKey="label" 
               stroke="hsl(var(--muted-foreground))"
@@ -56,14 +56,14 @@ export const WinLossDistribution = ({ trades }: WinLossDistributionProps) => {
               fontSize={12}
               label={{ value: 'Trades', angle: -90, position: 'insideLeft' }}
             />
-            <Tooltip 
+            <Tooltip cursor={{ fill: 'hsl(var(--primary) / 0.08)' }} formatter={(v: number) => [`${v} trade${v === 1 ? '' : 's'}`, 'Trades']} 
               contentStyle={{
                 backgroundColor: 'hsl(var(--card))',
                 border: '1px solid hsl(var(--border))',
                 borderRadius: '0.5rem',
               }}
             />
-            <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+            <Bar dataKey="count" maxBarSize={64} radius={[6, 6, 0, 0]}>
               {data.map((entry, index) => (
                 <Cell 
                   key={`cell-${index}`} 

@@ -126,10 +126,10 @@ const DashboardContent = () => {
           >
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                <span className="text-white/95">{greeting}, </span>
+                <span className="text-foreground">{greeting}, </span>
                 <span className="pf-gradient-text">{displayName}</span>
               </h1>
-              <p className="text-sm text-white/55 mt-1">Here's your trading performance overview</p>
+              <p className="text-sm text-muted-foreground mt-1">Here's your trading performance overview</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <ShareModal resourceType="dashboard" defaultTitle="My dashboard" />

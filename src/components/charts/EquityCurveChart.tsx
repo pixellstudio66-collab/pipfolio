@@ -18,7 +18,7 @@ export const EquityCurveChart = ({ data }: EquityCurveChartProps) => {
       <div className="h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
             <XAxis 
               dataKey="date" 
               stroke="hsl(var(--muted-foreground))"
@@ -27,8 +27,9 @@ export const EquityCurveChart = ({ data }: EquityCurveChartProps) => {
             <YAxis 
               stroke="hsl(var(--muted-foreground))"
               fontSize={12}
+              tickFormatter={(v) => `$${Number(v).toLocaleString()}`}
             />
-            <Tooltip 
+            <Tooltip formatter={(v: number) => [`$${v.toLocaleString(undefined, { maximumFractionDigits: 2 })}`, 'Balance']} 
               contentStyle={{
                 backgroundColor: 'hsl(var(--card))',
                 border: '1px solid hsl(var(--border))',
@@ -39,8 +40,10 @@ export const EquityCurveChart = ({ data }: EquityCurveChartProps) => {
               type="monotone" 
               dataKey="balance" 
               stroke="hsl(var(--primary))" 
-              strokeWidth={2}
+              strokeWidth={2.5}
               dot={false}
+              activeDot={{ r: 5 }}
+              name="Balance"
             />
           </LineChart>
         </ResponsiveContainer>

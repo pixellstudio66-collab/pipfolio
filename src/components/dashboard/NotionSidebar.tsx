@@ -25,6 +25,7 @@ import {
   Trophy,
   Link2,
   Dna,
+  UserRound,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -88,6 +89,7 @@ const SECTIONS: NavSection[] = [
   {
     title: "Account",
     items: [
+      { icon: <UserRound className="w-4 h-4" />, label: "Profile", href: "/profile" },
       { icon: <Link2 className="w-4 h-4" />, label: "Broker Hub", href: "/broker-hub" },
       { icon: <Target className="w-4 h-4" />, label: "Goals", href: "/goals" },
       { icon: <PlusSquare className="w-4 h-4" />, label: "Log Trade", href: "/journal/new" },
@@ -186,8 +188,8 @@ export const NotionSidebar = () => {
                       transition={{ duration: 0.15 }}
                       className={`relative flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer group transition-colors duration-200 ${
                         isActive
-                          ? "text-white"
-                          : "text-muted-foreground hover:text-white"
+                          ? "text-foreground"
+                          : "text-muted-foreground hover:text-foreground"
                       }`}
                       style={
                         isActive

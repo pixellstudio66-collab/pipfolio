@@ -1,6 +1,14 @@
 import { ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+const HINTS: Record<string, string> = {
+  "Net P&L": "Total result of closed trades after fees.",
+  "Win Rate": "Share of closed trades that finished in profit.",
+  "Profit Factor": "Gross profit divided by gross loss. Above 1 means profitable.",
+  "Journaled Trades": "Every trade logged in your journal.",
+};
 
 export const PF_COLORS = {
   green: "#00D964",
@@ -79,8 +87,9 @@ export const PfStatCard = ({
   valueColor?: string;
   delta?: number;
   subtext?: string;
-}) => (
-  <PfCard>
+}) => {
+  const card = (
+  <PfCard className="h-full">
     <span className="mb-4 grid h-10 w-10 place-items-center rounded-full bg-white/[0.05] text-[#9CA3AF]">
       {icon}
     </span>
@@ -96,7 +105,11 @@ export const PfStatCard = ({
       {subtext && <span className="text-xs text-[#6B7280]">{subtext}</span>}
     </div>
   </PfCard>
-);
+  );
+  return HINTS[label] ? (
+    <Tooltip><TooltipTrigger asChild><div tabIndex={0} className="h-full rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{card}</div></TooltipTrigger><TooltipContent className="max-w-[260px]">{HINTS[label]}</TooltipContent></Tooltip>
+  ) : card;
+};
 
 export const PfPills = ({
   options,

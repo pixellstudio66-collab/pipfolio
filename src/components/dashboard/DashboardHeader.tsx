@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { TrendingUp, Bell, Settings, Zap, Command, Menu } from "lucide-react";
+import { TrendingUp, Settings, Zap, Command, Menu, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShaderSelector } from "@/components/ShaderSelector";
@@ -43,7 +43,7 @@ export const DashboardHeader = () => {
               <img src={pipfolioLogo} alt="Pipfolio" className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 brand-entrance" />
               <div className="min-w-0">
                 <h1 className="text-base sm:text-xl font-bold tracking-tight truncate pf-gradient-text">Pipfolio</h1>
-                <p className="text-xs text-white/50 hidden sm:block">Trade Like a System. Think Like a Pro.</p>
+                <p className="text-xs text-muted-foreground hidden sm:block">Trade Like a System. Think Like a Pro.</p>
               </div>
             </div>
           </div>
@@ -77,10 +77,7 @@ export const DashboardHeader = () => {
             {/* Actions */}
             <ShaderSelector />
             <ThemeToggle />
-            <Button variant="ghost" size="icon" className="relative hover:bg-muted/50">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full" />
-            </Button>
+            <Button asChild variant="ghost" size="icon"><Link to="/profile" aria-label="My profile" title="My profile"><UserRound className="w-4 h-4" /></Link></Button>
             <Link to="/themes">
               <Button variant="ghost" size="icon" className="hover:bg-muted/50">
                 <Settings className="w-4 h-4" />

@@ -18,22 +18,26 @@ interface PerformanceProfile {
 }
 
 export function usePerformanceMode(): PerformanceProfile {
+  const [width, setWidth] = useState(window.innerWidth);
+  const [reduced, setReduced] = useState(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [isPageHidden, setIsPageHidden] = useState(document.hidden);
 
   useEffect(() => {
     const onChange = () => setIsPageHidden(document.hidden);
     document.addEventListener("visibilitychange", onChange);
-    return () => document.removeEventListener("visibilitychange", onChange);
+    const onResize = () => setWidth(window.innerWidth);
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onMotion = () => setReduced(mq.matches);
+    window.addEventListener("resize", onResize);
+    mq.addEventListener("change", onMotion);
+    return () => { document.removeEventListener("visibilitychange", onChange); window.removeEventListener("resize", onResize); mq.removeEventListener("change", onMotion); };
   }, []);
 
   return useMemo(() => {
-    const width = window.innerWidth;
     const isMobile = width < 768;
     const isTablet = width >= 768 && width < 1024;
 
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const prefersReducedMotion = reduced;
 
     // Detect low-end devices (be conservative — cheap laptops have 4 cores too)
     const nav = navigator as any;
@@ -43,7 +47,7 @@ export function usePerformanceMode(): PerformanceProfile {
 
     // Disable heavy effects on: reduced motion, ANY mobile, OR any low-end device
     const disableHeavyEffects =
-      prefersReducedMotion || isMobile || isLowEnd;
+      prefersReducedMotion || isMobile || isTablet || isLowEnd;
 
     let particleMultiplier = 1;
     if (prefersReducedMotion) particleMultiplier = 0;
@@ -59,5 +63,5 @@ export function usePerformanceMode(): PerformanceProfile {
       particleMultiplier,
       disableHeavyEffects,
     };
-  }, [isPageHidden]);
+  }, [isPageHidden, width, reduced]);
 }

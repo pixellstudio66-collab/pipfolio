@@ -5,6 +5,17 @@ import type { AdvancedPortfolioMetrics } from "@/utils/advancedMetrics";
 import type { Trade } from "@/hooks/useTrades";
 import { calculateTradeMetrics } from "@/utils/tradeCalculations";
 import { ReactNode, useMemo } from "react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+const HINTS: Record<string, string> = {
+  "Today": "Net result of trades closed today.",
+  "Current Balance": "Starting balance plus net journal P&L.",
+  "Total P&L": "All closed trades after fees.",
+  "Streak": "Consecutive wins or losses from your latest trades.",
+  "Profit Factor": "Gross profit divided by gross loss.",
+  "Biggest Win": "Your largest single profitable trade.",
+  "Best Day": "Your most profitable trading day.",
+};
 
 interface Props {
   metrics: AdvancedPortfolioMetrics;
@@ -38,11 +49,13 @@ const HeroCard = ({
     tone === "warn" ? "#F59E0B" : "#E5E7EB";
 
   return (
+    <Tooltip><TooltipTrigger asChild>
     <motion.div
+      tabIndex={0}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -3, transition: { duration: 0.15 } }}
+            whileHover={{ y: -3 }}
+      transition={{ type: "spring", stiffness: 320, damping: 28, delay }}
       className="pf-glass-card relative overflow-hidden group"
     >
       <div
@@ -51,7 +64,7 @@ const HeroCard = ({
       />
       <div className="relative p-5 sm:p-6">
         <div className="flex items-start justify-between mb-3">
-          <span className="text-[11px] uppercase tracking-[0.14em] text-white/50 font-semibold">{label}</span>
+          <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-bold">{label}</span>
           <span className="text-white/40" style={{ color: `${toneColor}CC` }}>{icon}</span>
         </div>
         <div
@@ -61,10 +74,11 @@ const HeroCard = ({
         >
           {value}
         </div>
-        {sub && <div className="text-xs text-white/50 mt-2">{sub}</div>}
+        {sub && <div className="text-xs text-muted-foreground mt-2">{sub}</div>}
       </div>
       <div className="absolute inset-x-0 bottom-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${toneColor}66, transparent)` }} />
     </motion.div>
+    </TooltipTrigger>{HINTS[label] && <TooltipContent className="max-w-[260px]">{HINTS[label]}</TooltipContent>}</Tooltip>
   );
 };
 

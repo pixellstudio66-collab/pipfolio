@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -13,7 +11,7 @@
 @layer base {
   :root {
     /* Attio-inspired pure white minimal light theme */
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
     
     --background: 0 0% 100%;
     --foreground: 0 0% 9%;
@@ -1598,8 +1596,8 @@ html .liquid-widget {
   border: 1px solid hsl(var(--liquid-edge) / .17) !important;
   border-radius: 8px !important;
   box-shadow: var(--liquid-depth) !important;
-  backdrop-filter: blur(22px) saturate(145%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+  backdrop-filter: blur(var(--glass-blur, 10px)) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 10px)) saturate(130%) !important;
   transition: border-color .25s ease, box-shadow .25s ease;
   transform: none;
 }
@@ -1608,7 +1606,7 @@ html .pipfolio-workspace :is(.liquid-widget,.glass-surface,.glass-gloss,.notion-
   box-shadow: var(--liquid-depth), inset 0 0 28px hsl(var(--liquid-highlight) / .035) !important;
 }
 html .pipfolio-workspace :is(input,textarea,[role="tablist"],.notion-sidebar) {
-  background: var(--liquid-fill) !important; backdrop-filter: blur(24px) saturate(145%);
+  background: var(--liquid-fill) !important; backdrop-filter: blur(var(--glass-blur, 10px)) saturate(130%);
   border-color: hsl(var(--liquid-edge) / .18) !important;
 }
 html.hero-theme .pipfolio-workspace header,
@@ -1618,7 +1616,7 @@ html :is(.notion-card,.notion-card-elevated,.notion-kpi,.pf-glass-card,.tj-card)
   background: var(--liquid-fill) !important;
   border: 1px solid hsl(var(--liquid-edge) / .17) !important;
   border-radius: 8px !important; box-shadow: var(--liquid-depth) !important;
-  backdrop-filter: blur(22px) saturate(145%) !important;
+  backdrop-filter: blur(var(--glass-blur, 10px)) saturate(130%) !important;
 }
 html .pipfolio-workspace :is(.liquid-widget,.notion-card,.notion-card-elevated,.pf-glass-card,.tj-card):hover {
   background: linear-gradient(110deg, transparent, hsl(var(--liquid-highlight) / .055) var(--mx,50%), transparent), var(--liquid-fill) !important;
@@ -1671,3 +1669,56 @@ html.hero-theme img { filter: none !important; background: none !important; }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) { .brand-entrance { animation: none; } }
+
+/* Crisp materials: purple-accented light/dark, no animated glyph filters. */
+:root {
+  --background: 270 25% 98%; --foreground: 260 20% 13%;
+  --card: 0 0% 100%; --card-foreground: 260 20% 13%;
+  --popover: 0 0% 100%; --popover-foreground: 260 20% 13%;
+  --primary: 266 72% 48%; --primary-foreground: 0 0% 100%;
+  --secondary: 265 30% 94%; --secondary-foreground: 260 20% 20%;
+  --muted: 265 22% 94%; --muted-foreground: 260 12% 38%;
+  --accent: 267 65% 93%; --accent-foreground: 266 72% 36%;
+  --border: 263 20% 85%; --input: 263 20% 85%; --ring: 266 72% 48%;
+  --success: 153 83% 28%; --glass-blur: 10px;
+  --liquid-fill: linear-gradient(135deg,hsl(var(--card) / .92),hsl(var(--secondary) / .65));
+}
+html.dark, html.hero-theme {
+  --foreground: 260 15% 96%; --card: 260 16% 10%; --card-foreground: 260 15% 96%;
+  --popover: 260 16% 10%; --popover-foreground: 260 15% 96%;
+  --primary: 267 88% 76%; --primary-foreground: 260 30% 10%;
+  --secondary: 260 15% 16%; --secondary-foreground: 260 15% 94%;
+  --muted: 260 12% 16%; --muted-foreground: 260 12% 72%;
+  --accent: 265 35% 22%; --accent-foreground: 268 90% 85%;
+  --border: 260 15% 25%; --input: 260 15% 25%; --ring: 267 88% 76%;
+  --success: 153 73% 55%;
+  --liquid-fill: linear-gradient(135deg,hsl(var(--card) / .78),hsl(var(--secondary) / .55));
+}
+html.dark:not(.hero-theme) { --background: 260 12% 5%; }
+html :is(h1,h2,h3,h4,h5,h6,.card-title,.kpi-num,.pf-gradient-text,.obsidian-gradient-text) {
+  -webkit-text-fill-color: currentColor !important; background-image:none !important;
+  text-shadow:none !important; filter:none !important; animation:none !important;
+}
+html :is(h1,h2,h3,h4,h5,h6) { font-weight:700; color:hsl(var(--foreground)); }
+html .kpi-num { font-weight:800; }
+html.hero-theme :is(.text-foreground,.text-muted-foreground,.font-bold,.font-semibold) {
+  -webkit-text-fill-color:currentColor !important; background-image:none !important; text-shadow:none !important; filter:none !important;
+}
+html .pf-scope { color:hsl(var(--foreground)); }
+html .pf-scope :is([class*="text-[#9CA3AF]"],[class*="text-[#6B7280]"]) { color:hsl(var(--muted-foreground)) !important; }
+html .pf-scope [class*="text-[#F5F5F5]"] { color:hsl(var(--foreground)) !important; }
+html:not(.dark):not(.hero-theme) [class*="text-white/"] { color:hsl(var(--muted-foreground)) !important; }
+html .notion-sidebar { background:hsl(var(--card) / .93) !important; color:hsl(var(--foreground)); border-color:hsl(var(--border)) !important; }
+html :is(.pf-card,.notion-card,.notion-card-elevated,.pf-glass-card,.liquid-widget,.tj-card) {
+  transition:transform 240ms cubic-bezier(.22,1,.36,1),border-color 180ms ease,box-shadow 240ms ease !important;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  html .pipfolio-workspace :is(.pf-glass-card,.notion-kpi,.notion-card):hover { transform:translateY(-2px) !important; }
+}
+html :is(input,textarea,button) { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+html .recharts-cartesian-grid line { stroke:hsl(var(--border) / .55); }
+html .recharts-cartesian-axis-tick text { fill:hsl(var(--muted-foreground)); }
+html .recharts-default-tooltip { background:hsl(var(--popover)) !important; color:hsl(var(--popover-foreground)) !important; border:1px solid hsl(var(--border)) !important; border-radius:8px !important; box-shadow:0 12px 32px -12px hsl(260 40% 5% / .5); }
+html .recharts-tooltip-wrapper { transition:transform 160ms ease-out !important; }
+.profile-banner { background:var(--gradient-premium); border-radius:8px; }
+@media (max-width:1023px) { :root { --glass-blur:6px; } }

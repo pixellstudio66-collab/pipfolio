@@ -16,6 +16,7 @@ import { SidebarStateProvider } from "@/hooks/useSidebarState";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
+import Profile from "./pages/Profile";
 import Journal from "./pages/Journal";
 import NewTrade from "./pages/NewTrade";
 import Calendar from "./pages/Calendar";
@@ -84,6 +85,8 @@ function AppRoutes() {
         <Route path="/journal/edit/:id" element={<Shell><NewTrade /></Shell>} />
         <Route path="/journal/:id" element={<Shell><TradeDetail /></Shell>} />
         <Route path="/calendar" element={<Shell width="wide"><Calendar /></Shell>} />
+        <Route path="/profile" element={<Shell><Profile /></Shell>} />
+        <Route path="/profile/:username" element={<Shell><Profile /></Shell>} />
         <Route path="/goals" element={<Shell><Goals /></Shell>} />
         <Route path="/notes" element={<Shell><Notes /></Shell>} />
         <Route path="/cars" element={<Shell width="wide"><Cars /></Shell>} />
@@ -150,7 +153,7 @@ const App = () => (
   <ErrorBoundary>
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
       <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
+        <TooltipProvider delayDuration={180} skipDelayDuration={100}>
           <AppContent />
         </TooltipProvider>
       </QueryClientProvider>

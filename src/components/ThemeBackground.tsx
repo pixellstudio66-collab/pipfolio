@@ -1,4 +1,4 @@
-import { useTheme } from "next-themes";
+import { normalizeBackground } from "@/lib/themeCatalog";
 import { useEffect, useState, Suspense, lazy } from "react";
 import { ParticleEffect } from "@/components/ui/particle-effect";
 import { BackgroundCircles, CircleVariant } from "@/components/ui/background-circles";
@@ -67,7 +67,6 @@ const heroImages: Record<string, string> = {
 const solidThemes: Record<string, boolean> = {};
 
 export function ThemeBackground() {
-  const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [selectedShader, setSelectedShader] = useState<string>("none");
   const [particlesEnabled, setParticlesEnabled] = useState(false);
@@ -77,7 +76,8 @@ export function ThemeBackground() {
     setMounted(true);
     const saved = localStorage.getItem("selected-shader");
     if (saved) {
-      setSelectedShader(saved);
+      setSelectedShader(normalizeBackground(saved));
+      localStorage.setItem("selected-shader", normalizeBackground(saved));
     } else {
       // Default theme — Pipfolio Neon
       setSelectedShader("hero-grape-dusk");
@@ -90,7 +90,7 @@ export function ThemeBackground() {
 
     const handleShaderChange = (e: Event) => {
       const customEvent = e as CustomEvent;
-      setSelectedShader(customEvent.detail);
+      setSelectedShader(normalizeBackground(customEvent.detail));
     };
 
     const handleParticlesChange = (e: Event) => {
@@ -149,7 +149,7 @@ export function ThemeBackground() {
     selectedShader === "canvas-trails" ||
     selectedShader === "canvas-trails-gold";
 
-  if (isHeavyShader && disableHeavyEffects) {
+  if ((isHeavyShader || selectedShader === "pipfolio-neon" || selectedShader.startsWith("circles-")) && disableHeavyEffects) {
     return <div className="fixed inset-0 -z-10 bg-background" />;
   }
 
@@ -161,7 +161,7 @@ export function ThemeBackground() {
           <NeonNebula className="absolute inset-0 w-full h-full opacity-80" />
         </Suspense>
         <div className="absolute inset-0 bg-gradient-to-b from-purple-950/30 via-background/40 to-background/70 mix-blend-multiply" />
-        {particlesEnabled && <ParticleEffect />}
+        {particlesEnabled && !disableHeavyEffects && <ParticleEffect />}
       </div>
     );
   }
@@ -262,7 +262,7 @@ export function ThemeBackground() {
           style={{ transform: "scale(1.05)" }}
           // Pause video on mobile to reduce GPU load
           ref={(el) => {
-            if (el && isMobile) {
+            if (el && disableHeavyEffects) {
               el.addEventListener("loadeddata", () => {
                 setTimeout(() => el.pause(), 2000);
               }, { once: true });
@@ -272,7 +272,7 @@ export function ThemeBackground() {
           <source src={heroVideos[selectedShader]} type={heroVideos[selectedShader].endsWith(".mp4") ? "video/mp4" : "video/webm"} />
         </video>
         <div className={`absolute inset-0 ${selectedShader === "hero-grape-dusk" ? "grape-dusk-veil" : "bg-gradient-to-b from-black/30 via-black/40 to-black/60"}`} />
-        {particlesEnabled && <ParticleEffect />}
+        {particlesEnabled && !disableHeavyEffects && <ParticleEffect />}
       </div>
     );
   }
@@ -291,30 +291,7 @@ export function ThemeBackground() {
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/40 to-background/70" />
-        {particlesEnabled && <ParticleEffect />}
-      </div>
-    );
-  }
-
-  // Video backgrounds (only if no shader is selected)
-  if (theme && themeVideos[theme]) {
-    return (
-      <div className="fixed inset-0 -z-10 overflow-hidden">
-        <video
-          key={theme}
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover opacity-30"
-          style={{ 
-            filter: "blur(0px)",
-            transform: "scale(1.1)"
-          }}
-        >
-          <source src={themeVideos[theme]} type="video/mp4" />
-        </video>
-        <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background/95" />
+        {particlesEnabled && !disableHeavyEffects && <ParticleEffect />}
       </div>
     );
   }
