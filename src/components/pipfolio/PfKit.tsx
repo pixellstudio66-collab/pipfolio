@@ -11,15 +11,15 @@ const HINTS: Record<string, string> = {
 };
 
 export const PF_COLORS = {
-  green: "#00D964",
-  greenSoft: "rgba(0,217,100,0.15)",
-  red: "#F0424D",
-  redSoft: "rgba(240,66,77,0.15)",
-  purple: "#8B5CF6",
-  blue: "#3B82F6",
-  orange: "#F97316",
-  grid: "rgba(255,255,255,0.05)",
-  axis: "#6B7280",
+  green: "hsl(var(--success))",
+  greenSoft: "hsl(var(--success) / 0.12)",
+  red: "hsl(var(--destructive))",
+  redSoft: "hsl(var(--destructive) / 0.12)",
+  purple: "hsl(var(--primary))",
+  blue: "hsl(213 82% 55%)",
+  orange: "hsl(26 90% 52%)",
+  grid: "hsl(var(--border) / 0.7)",
+  axis: "hsl(var(--muted-foreground))",
 };
 
 export const PfCard = ({
@@ -34,7 +34,7 @@ export const PfCard = ({
   <div
     onClick={onClick}
     className={cn(
-      "rounded-2xl border border-[rgba(255,255,255,0.06)] bg-[#131316] p-5 sm:p-6 transition-colors hover:bg-[#18181C]",
+      "liquid-widget rounded-lg border p-5 text-card-foreground transition-all duration-200 sm:p-6",
       className
     )}
   >
@@ -43,15 +43,15 @@ export const PfCard = ({
 );
 
 export const PfLabel = ({ children }: { children: ReactNode }) => (
-  <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#9CA3AF]">{children}</p>
+  <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">{children}</p>
 );
 
 export const PfSectionTitle = ({ children, icon }: { children: ReactNode; icon?: ReactNode }) => (
   <div className="flex items-center gap-2.5">
     {icon && (
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-white/[0.04] text-[#8B5CF6]">{icon}</span>
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-primary">{icon}</span>
     )}
-    <h2 className="text-lg font-semibold text-[#F5F5F5] sm:text-xl">{children}</h2>
+    <h2 className="text-lg font-semibold text-foreground sm:text-xl">{children}</h2>
   </div>
 );
 
@@ -90,24 +90,24 @@ export const PfStatCard = ({
 }) => {
   const card = (
   <PfCard className="h-full">
-    <span className="mb-4 grid h-10 w-10 place-items-center rounded-full bg-white/[0.05] text-[#9CA3AF]">
+    <span className="mb-4 grid h-10 w-10 place-items-center rounded-full bg-secondary text-primary">
       {icon}
     </span>
     <PfLabel>{label}</PfLabel>
     <p
       className="mt-1.5 text-[28px] font-bold leading-none tabular-nums sm:text-[32px]"
-      style={{ color: valueColor ?? "#F5F5F5" }}
+      style={{ color: valueColor ?? "hsl(var(--foreground))" }}
     >
       {value}
     </p>
     <div className="mt-3 flex items-center gap-2">
       {delta !== undefined && <PfDelta value={delta} />}
-      {subtext && <span className="text-xs text-[#6B7280]">{subtext}</span>}
+      {subtext && <span className="text-xs text-muted-foreground">{subtext}</span>}
     </div>
   </PfCard>
   );
   return HINTS[label] ? (
-    <Tooltip><TooltipTrigger asChild><div tabIndex={0} className="h-full rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{card}</div></TooltipTrigger><TooltipContent className="max-w-[260px]">{HINTS[label]}</TooltipContent></Tooltip>
+    <Tooltip><TooltipTrigger asChild><div tabIndex={0} className="h-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">{card}</div></TooltipTrigger><TooltipContent className="max-w-[260px]">{HINTS[label]}</TooltipContent></Tooltip>
   ) : card;
 };
 
@@ -120,14 +120,14 @@ export const PfPills = ({
   value: string;
   onChange: (v: any) => void;
 }) => (
-  <div className="inline-flex rounded-full bg-white/[0.04] p-1">
+  <div className="inline-flex rounded-full bg-secondary/70 p-1">
     {options.map((o) => (
       <button
         key={o}
         onClick={() => onChange(o)}
         className={cn(
           "rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
-          value === o ? "bg-white/10 text-[#F5F5F5]" : "text-[#9CA3AF] hover:text-[#F5F5F5]"
+          value === o ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
         )}
       >
         {o}
@@ -139,10 +139,10 @@ export const PfPills = ({
 export const PfTooltip = ({ active, payload, label, prefix = "$" }: any) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-white/10 bg-[#0A0A0B]/95 px-3 py-2 text-xs shadow-xl">
-      {label !== undefined && <p className="mb-1 text-[#9CA3AF]">{label}</p>}
+    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg">
+      {label !== undefined && <p className="mb-1 text-muted-foreground">{label}</p>}
       {payload.map((p: any, i: number) => (
-        <p key={i} className="font-semibold tabular-nums" style={{ color: p.color || p.fill || "#F5F5F5" }}>
+        <p key={i} className="font-semibold tabular-nums" style={{ color: p.color || p.fill || "hsl(var(--foreground))" }}>
           {p.name}: {prefix}
           {Number(p.value).toLocaleString()}
         </p>
@@ -162,12 +162,12 @@ export const PfMiniStat = ({
   color?: string;
   sub?: string;
 }) => (
-  <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3">
-    <p className="text-[10px] uppercase tracking-wider text-[#6B7280]">{label}</p>
-    <p className="mt-1 text-base font-bold tabular-nums" style={{ color: color ?? "#F5F5F5" }}>
+  <div className="rounded-lg border border-border/70 bg-secondary/45 px-3.5 py-3">
+    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+    <p className="mt-1 text-base font-bold tabular-nums" style={{ color: color ?? "hsl(var(--foreground))" }}>
       {value}
     </p>
-    {sub && <p className="mt-0.5 text-[10px] text-[#6B7280]">{sub}</p>}
+    {sub && <p className="mt-0.5 text-[10px] text-muted-foreground">{sub}</p>}
   </div>
 );
 
@@ -175,9 +175,9 @@ export const PfCallout = ({ tone = "red", children }: { tone?: "red" | "orange";
   <div
     className="mt-4 rounded-xl border px-4 py-3 text-sm"
     style={{
-      borderColor: tone === "red" ? "rgba(240,66,77,0.25)" : "rgba(249,115,22,0.25)",
-      background: tone === "red" ? PF_COLORS.redSoft : "rgba(249,115,22,0.1)",
-      color: tone === "red" ? "#FCA5A5" : "#FDBA74",
+      borderColor: tone === "red" ? "hsl(var(--destructive) / 0.28)" : "hsl(26 90% 52% / 0.28)",
+      background: tone === "red" ? PF_COLORS.redSoft : "hsl(26 90% 52% / 0.1)",
+      color: tone === "red" ? "hsl(var(--destructive))" : "hsl(26 78% 38%)",
     }}
   >
     {children}

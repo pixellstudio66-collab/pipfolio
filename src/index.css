@@ -1722,3 +1722,112 @@ html .recharts-default-tooltip { background:hsl(var(--popover)) !important; colo
 html .recharts-tooltip-wrapper { transition:transform 160ms ease-out !important; }
 .profile-banner { background:var(--gradient-premium); border-radius:8px; }
 @media (max-width:1023px) { :root { --glass-blur:6px; } }
+
+/* Premium white theme: quiet surfaces, delicate violet depth, and crisp data contrast. */
+:root:not(.dark):not(.hero-theme):not(.pipfolio-theme) {
+  --background: 0 0% 99.3%;
+  --foreground: 257 22% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 257 22% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 257 22% 13%;
+  --primary: 265 76% 48%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 264 25% 96%;
+  --secondary-foreground: 257 20% 20%;
+  --muted: 264 20% 96%;
+  --muted-foreground: 257 10% 40%;
+  --accent: 264 62% 94%;
+  --accent-foreground: 265 70% 36%;
+  --border: 264 18% 88%;
+  --input: 264 18% 86%;
+  --ring: 265 76% 48%;
+  --success: 152 67% 31%;
+  --destructive: 0 68% 47%;
+  --glass-blur: 4px;
+  --liquid-tint: 265 76% 58%;
+  --liquid-highlight: 0 0% 100%;
+  --liquid-shadow: 260 30% 42%;
+  --liquid-base: 0 0% 100%;
+  --liquid-edge: 264 26% 82%;
+  --liquid-fill: linear-gradient(145deg, hsl(var(--card) / .99), hsl(265 55% 99% / .96) 68%, hsl(var(--card) / .98));
+  --liquid-depth: inset 0 1px 0 hsl(var(--liquid-highlight) / .96), 0 5px 18px -15px hsl(var(--liquid-shadow) / .22);
+}
+
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) :is(.liquid-widget,.glass-surface,.glass-gloss,.notion-card,.notion-card-elevated,.notion-kpi,.pf-glass-card,.pf-glass,.tj-card) {
+  background: var(--liquid-fill) !important;
+  border-color: hsl(var(--liquid-edge) / .72) !important;
+  box-shadow: var(--liquid-depth) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(115%) !important;
+}
+
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) :is(.liquid-widget,.glass-surface,.notion-card,.notion-card-elevated,.notion-kpi,.pf-glass-card,.tj-card):hover {
+  border-color: hsl(var(--primary) / .22) !important;
+  box-shadow: inset 0 1px 0 hsl(var(--liquid-highlight) / .98), 0 8px 22px -17px hsl(var(--primary) / .32) !important;
+}
+
+/* Bring legacy fixed-dark utility surfaces into the active light palette. */
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) :is(
+  [class~="bg-[#1F2023]"], [class~="bg-[#131316]"], [class~="bg-[#0A0A0B]"],
+  [class~="bg-[#0C0C0E]"], [class~="bg-[#0a0514]"], [class~="bg-[#2E3033]"],
+  [class~="bg-[#3A3A40]"], [class~="bg-[#111827]"], [class~="bg-[#1a1f36]"],
+  [class~="bg-[#18181C]"]
+) {
+  background: var(--liquid-fill) !important;
+  color: hsl(var(--foreground)) !important;
+  border-color: hsl(var(--border) / .8) !important;
+}
+
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) [class*="bg-white/["] {
+  background-color: hsl(var(--secondary) / .72) !important;
+}
+
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) [class*="border-white/"] {
+  border-color: hsl(var(--border) / .78) !important;
+}
+
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) [class*="text-white/"] {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) :is(
+  [class*="text-[#F5F5F5]"], [class*="text-[#FFFFFF]"], [class*="text-[#fff]"]
+) {
+  color: hsl(var(--foreground)) !important;
+}
+
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) :is(
+  [class*="text-[#9CA3AF]"], [class*="text-[#6B7280]"], [class*="text-[#98989D]"]
+) {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) :is(.notion-sidebar,.pf-scope aside,.pf-scope header) {
+  background: hsl(var(--card) / .94) !important;
+  border-color: hsl(var(--border) / .82) !important;
+  color: hsl(var(--foreground));
+  box-shadow: 0 4px 18px -16px hsl(var(--primary) / .3);
+}
+
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) :is(.app-shell input,.app-shell textarea,.app-shell select,.pipfolio-workspace input,.pipfolio-workspace textarea,.pipfolio-workspace select,.pf-scope input) {
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+  background: hsl(var(--card) / .9);
+}
+
+html:not(.dark):not(.hero-theme):not(.pipfolio-theme) :is(.app-shell input,.app-shell textarea,.app-shell select,.pipfolio-workspace input,.pipfolio-workspace textarea,.pipfolio-workspace select,.pf-scope input)::placeholder {
+  color: hsl(var(--muted-foreground) / .8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.dark):not(.hero-theme):not(.pipfolio-theme) :is(.liquid-widget,.glass-surface,.notion-card,.notion-card-elevated,.pf-glass-card,.tj-card) {
+    transition: none !important;
+    transform: none !important;
+  }
+}

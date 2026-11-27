@@ -53,10 +53,10 @@ export const PfLayout = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation();
 
   return (
-    <div className="pf-scope flex min-h-screen bg-[#0A0A0B] text-[#F5F5F5]">
+    <div className="pf-scope flex min-h-screen bg-background text-foreground">
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 hidden shrink-0 flex-col border-r border-white/[0.06] bg-[#0C0C0E] transition-all duration-300 md:flex",
+          "fixed inset-y-0 left-0 z-40 hidden shrink-0 flex-col border-r border-border/70 bg-card/85 transition-all duration-300 md:flex",
           collapsed ? "w-[76px]" : "w-[240px]"
         )}
       >
@@ -66,7 +66,7 @@ export const PfLayout = ({ children }: { children: ReactNode }) => {
         </div>
 
         <div className="px-3">
-          <button style={{ background: "#00D964", color: "#0A0A0B" }} className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-opacity hover:opacity-90">
+          <button className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
             <Plus className="h-4 w-4" />
             {!collapsed && "New Challenge"}
           </button>
@@ -76,7 +76,7 @@ export const PfLayout = ({ children }: { children: ReactNode }) => {
           {GROUPS.map((g) => (
             <div key={g.label}>
               {!collapsed && (
-                <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+                <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   {g.label}
                 </p>
               )}
@@ -90,12 +90,12 @@ export const PfLayout = ({ children }: { children: ReactNode }) => {
                       className={cn(
                         "flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] transition-colors",
                         active
-                          ? "bg-white/[0.07] font-medium text-[#F5F5F5]"
-                          : "text-[#9CA3AF] hover:bg-white/[0.04] hover:text-[#F5F5F5]"
+                          ? "bg-accent font-medium text-accent-foreground"
+                          : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
                       )}
                       title={it.title}
                     >
-                      <it.icon className="h-4 w-4 shrink-0" style={active ? { color: "#00D964" } : undefined} />
+                      <it.icon className="h-4 w-4 shrink-0" style={active ? { color: "hsl(var(--primary))" } : undefined} />
                       {!collapsed && <span className="truncate">{it.title}</span>}
                     </NavLink>
                   );
@@ -107,48 +107,48 @@ export const PfLayout = ({ children }: { children: ReactNode }) => {
       </aside>
 
       <div className={cn("flex min-w-0 flex-1 flex-col transition-all duration-300", collapsed ? "md:ml-[76px]" : "md:ml-[240px]")}>
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-white/[0.06] bg-[#0A0A0B]/90 px-4 py-3 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border/70 bg-background/90 px-4 py-3 backdrop-blur sm:px-6">
           <button
             onClick={() => setCollapsed((v) => !v)}
-            className="hidden h-9 w-9 place-items-center rounded-xl border border-white/[0.06] text-[#9CA3AF] hover:text-[#F5F5F5] md:grid"
+            className="hidden h-9 w-9 place-items-center rounded-lg border border-border/70 text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground md:grid"
           >
             <PanelLeft className="h-4 w-4" />
           </button>
           <div className="relative w-full max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               placeholder="Search"
-              className="h-9 w-full rounded-full border border-white/[0.06] bg-[#131316] pl-9 pr-3 text-sm text-[#F5F5F5] placeholder:text-[#6B7280] focus:outline-none focus:ring-1 focus:ring-[#00D964]/40"
+              className="h-9 w-full rounded-lg border border-border/70 bg-card/80 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
             />
           </div>
           <div className="ml-auto flex items-center gap-2">
             {[Grid2x2, HelpCircle, ShoppingCart, Bell].map((Icon, i) => (
               <button
                 key={i}
-                className="hidden h-9 w-9 place-items-center rounded-full border border-white/[0.06] bg-[#131316] text-[#9CA3AF] transition-colors hover:text-[#F5F5F5] sm:grid"
+                className="hidden h-9 w-9 place-items-center rounded-full border border-border/70 bg-card/80 text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground sm:grid"
               >
                 <Icon className="h-4 w-4" />
               </button>
             ))}
-            <div className="flex items-center gap-2 rounded-full border border-white/[0.06] bg-[#131316] py-1 pl-1 pr-3">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#8B5CF6] text-xs font-bold">J</span>
+            <div className="flex items-center gap-2 rounded-full border border-border/70 bg-card/80 py-1 pl-1 pr-3">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">J</span>
               <div className="leading-tight">
                 <p className="text-xs font-medium">John Doe</p>
-                <p className="text-[10px] text-[#6B7280]">User1</p>
+                <p className="text-[10px] text-muted-foreground">User1</p>
               </div>
             </div>
           </div>
         </header>
 
         {/* Mobile nav */}
-        <div className="flex gap-2 overflow-x-auto border-b border-white/[0.06] px-4 py-2 md:hidden">
+        <div className="flex gap-2 overflow-x-auto border-b border-border/70 px-4 py-2 md:hidden">
           {GROUPS[1].items.slice(0, 3).concat(GROUPS[0].items[0]).map((it) => (
             <NavLink
               key={it.url}
               to={it.url}
               className={cn(
                 "whitespace-nowrap rounded-full px-3 py-1.5 text-xs",
-                pathname === it.url ? "bg-white/10 text-[#F5F5F5]" : "text-[#9CA3AF]"
+                pathname === it.url ? "bg-accent text-accent-foreground" : "text-muted-foreground"
               )}
             >
               {it.title}

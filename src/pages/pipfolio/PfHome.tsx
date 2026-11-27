@@ -97,7 +97,7 @@ export function PfHomeBody() {
     return (
       <div className="pf-scope grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-28 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]" />
+          <div key={i} className="h-28 animate-pulse rounded-lg border border-border/70 bg-secondary/60" />
         ))}
       </div>
     );
@@ -107,14 +107,13 @@ export function PfHomeBody() {
     return (
       <div className="pf-scope">
         <PfCard className="text-center">
-          <h2 className="text-lg font-semibold text-[#F5F5F5]">No trades journaled yet</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#9CA3AF]">
+          <h2 className="text-lg font-semibold text-foreground">No trades journaled yet</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
             This dashboard is built entirely from your own journal. Log your first trade and every number here fills in.
           </p>
           <Link
             to="/journal/new"
-            className="mt-5 inline-flex rounded-xl px-4 py-2 text-xs font-semibold"
-            style={{ background: PURPLE, color: "#fff" }}
+            className="mt-5 inline-flex rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
           >
             Log a trade
           </Link>
@@ -124,7 +123,7 @@ export function PfHomeBody() {
   }
 
   return (
-    <div className="pf-scope text-[#F5F5F5]">
+    <div className="pf-scope text-foreground">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <PfStatCard
           icon={<TrendingUp className="h-4 w-4" />}
@@ -162,7 +161,7 @@ export function PfHomeBody() {
                 <PfPills options={VIEWS} value={view} onChange={setView} />
                 <button
                   onClick={() => setRange(RANGES[(RANGES.indexOf(range) + 1) % RANGES.length])}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.06] px-3 py-1.5 text-xs text-[#9CA3AF] hover:text-[#F5F5F5]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
                 >
                   {range} <ChevronDown className="h-3.5 w-3.5" />
                 </button>
@@ -187,7 +186,7 @@ export function PfHomeBody() {
 
             <div className="h-[280px]">
               {equity.length === 0 ? (
-                <div className="grid h-full place-items-center text-sm text-[#6B7280]">
+                <div className="grid h-full place-items-center text-sm text-muted-foreground">
                   No closed trades in this range.
                 </div>
               ) : (
@@ -211,7 +210,7 @@ export function PfHomeBody() {
                       <CartesianGrid stroke={PF_COLORS.grid} vertical={false} />
                       <XAxis dataKey="day" tick={{ fill: PF_COLORS.axis, fontSize: 10 }} axisLine={false} tickLine={false} minTickGap={24} />
                       <YAxis domain={["auto", "auto"]} tick={{ fill: PF_COLORS.axis, fontSize: 10 }} axisLine={false} tickLine={false} width={64} />
-                      <Tooltip cursor={{ fill: "rgba(255,255,255,0.03)" }} content={<PfTooltip />} />
+                      <Tooltip cursor={{ fill: "hsl(var(--muted) / 0.6)" }} content={<PfTooltip />} />
                       <Bar dataKey="balance" name="Balance" fill={PURPLE} radius={[4, 4, 0, 0]} />
                     </BarChart>
                   )}
@@ -223,18 +222,18 @@ export function PfHomeBody() {
           <PfCard>
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-lg font-semibold">P&L by Instrument</h2>
-              <span className="text-xs text-[#6B7280]">From your journaled trades</span>
+              <span className="text-xs text-muted-foreground">From your journaled trades</span>
             </div>
             <div className="h-[260px]">
               {bySymbol.length === 0 ? (
-                <div className="grid h-full place-items-center text-sm text-[#6B7280]">No closed trades yet.</div>
+                <div className="grid h-full place-items-center text-sm text-muted-foreground">No closed trades yet.</div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={bySymbol}>
                     <CartesianGrid stroke={PF_COLORS.grid} vertical={false} />
                     <XAxis dataKey="symbol" tick={{ fill: PF_COLORS.axis, fontSize: 10 }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fill: PF_COLORS.axis, fontSize: 10 }} axisLine={false} tickLine={false} width={56} />
-                    <Tooltip cursor={{ fill: "rgba(255,255,255,0.03)" }} content={<PfTooltip />} />
+                    <Tooltip cursor={{ fill: "hsl(var(--muted) / 0.6)" }} content={<PfTooltip />} />
                     <Bar dataKey="value" name="Net P&L" radius={[6, 6, 0, 0]}>
                       {bySymbol.map((s, i) => (
                         <Cell key={i} fill={s.value >= 0 ? PF_COLORS.green : PF_COLORS.red} />
@@ -251,16 +250,16 @@ export function PfHomeBody() {
           <PfCard>
             <h2 className="mb-4 text-lg font-semibold">Journal Health</h2>
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-                <CalendarCheck className="mb-2 h-4 w-4 text-[#6B7280]" />
+              <div className="rounded-lg border border-border/70 bg-secondary/40 p-3">
+                <CalendarCheck className="mb-2 h-4 w-4 text-primary" />
                 <p className="text-lg font-bold tabular-nums">{daysJournaled}</p>
                 <p className="text-[10px] uppercase tracking-wider text-[#6B7280]">Days journaled</p>
               </div>
-              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-                <Flame className="mb-2 h-4 w-4 text-[#6B7280]" />
+              <div className="rounded-lg border border-border/70 bg-secondary/40 p-3">
+                <Flame className="mb-2 h-4 w-4 text-primary" />
                 <p className="text-lg font-bold tabular-nums">
                   {metrics.currentStreak.count}
-                  <span className="ml-1 text-[11px] font-medium uppercase text-[#9CA3AF]">
+                  <span className="ml-1 text-[11px] font-medium uppercase text-muted-foreground">
                     {metrics.currentStreak.type}
                   </span>
                 </p>
@@ -273,10 +272,10 @@ export function PfHomeBody() {
                 <PfLabel>Notes completeness</PfLabel>
                 <span className="text-xs font-semibold tabular-nums">{journalQuality}%</span>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
                 <div className="h-full rounded-full" style={{ width: `${journalQuality}%`, background: PURPLE }} />
               </div>
-              <p className="mt-2 text-[11px] text-[#6B7280]">
+              <p className="mt-2 text-[11px] text-muted-foreground">
                 {withNotes} of {trades.length} trades have notes or a reason logged.
               </p>
             </div>
@@ -298,8 +297,7 @@ export function PfHomeBody() {
 
             <Link
               to="/journal/new"
-              className="mt-5 flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold"
-              style={{ background: PURPLE, color: "#fff" }}
+              className="mt-5 flex items-center justify-center gap-2 rounded-lg bg-primary py-2 text-xs font-semibold text-primary-foreground"
             >
               <Sparkles className="h-3.5 w-3.5" /> Log a trade
             </Link>
@@ -308,7 +306,7 @@ export function PfHomeBody() {
           <PfCard>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold">Recent Trades</h2>
-              <Link to="/journal" className="text-xs text-[#9CA3AF] hover:text-[#F5F5F5]">
+              <Link to="/journal" className="text-xs text-muted-foreground hover:text-foreground">
                 View all
               </Link>
             </div>
@@ -320,23 +318,23 @@ export function PfHomeBody() {
                   <Link
                     key={t.id}
                     to={`/trade/${t.id}`}
-                    className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-white/[0.03]"
+                      className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-accent/60"
                   >
                     <span
                       className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[10px] font-bold"
-                      style={{ background: "rgba(139,92,246,0.15)", color: PURPLE }}
+                      style={{ background: "hsl(var(--primary) / 0.1)", color: "hsl(var(--primary))" }}
                     >
                       {t.instrument.slice(0, 3).toUpperCase()}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{t.instrument}</p>
-                      <p className="text-[11px] text-[#6B7280]">
+                      <p className="text-[11px] text-muted-foreground">
                         {(t.position_type || "long").toUpperCase()} · {format(new Date(t.entry_date), "MMM d")}
                       </p>
                     </div>
                     <span
                       className="text-sm font-bold tabular-nums"
-                      style={{ color: open ? "#9CA3AF" : m.pnlNet >= 0 ? PF_COLORS.green : PF_COLORS.red }}
+                      style={{ color: open ? "hsl(var(--muted-foreground))" : m.pnlNet >= 0 ? PF_COLORS.green : PF_COLORS.red }}
                     >
                       {open ? "OPEN" : money(m.pnlNet)}
                     </span>
