@@ -1,4 +1,6 @@
 # Pipfolio 3.0 upgrade
+- [ ] Apply a clean premium white liquid-glass theme across existing pages and widgets while preserving dark mode and functionality.
+- [ ] Verify the light theme on dashboard, journal, analytics and mobile layouts.
 - [x] Apply crisp bold typography and smoother lightweight widget motion across existing pages.
 - [x] Remove bright shader presets and modernize plain light/dark modes with purple accents.
 - [x] Build editable profiles, avatar uploads, follows, friend invitations and journal sharing.
