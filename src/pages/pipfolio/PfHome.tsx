@@ -253,7 +253,7 @@ export function PfHomeBody() {
               <div className="rounded-lg border border-border/70 bg-secondary/40 p-3">
                 <CalendarCheck className="mb-2 h-4 w-4 text-primary" />
                 <p className="text-lg font-bold tabular-nums">{daysJournaled}</p>
-                <p className="text-[10px] uppercase tracking-wider text-[#6B7280]">Days journaled</p>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Days journaled</p>
               </div>
               <div className="rounded-lg border border-border/70 bg-secondary/40 p-3">
                 <Flame className="mb-2 h-4 w-4 text-primary" />
@@ -263,7 +263,7 @@ export function PfHomeBody() {
                     {metrics.currentStreak.type}
                   </span>
                 </p>
-                <p className="text-[10px] uppercase tracking-wider text-[#6B7280]">Current streak</p>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Current streak</p>
               </div>
             </div>
 

@@ -1,5 +1,6 @@
 import { normalizeBackground } from "@/lib/themeCatalog";
 import { useEffect, useState, Suspense, lazy } from "react";
+import { useTheme } from "next-themes";
 import { ParticleEffect } from "@/components/ui/particle-effect";
 import { BackgroundCircles, CircleVariant } from "@/components/ui/background-circles";
 import { usePerformanceMode } from "@/hooks/usePerformanceMode";
@@ -71,6 +72,8 @@ export function ThemeBackground() {
   const [selectedShader, setSelectedShader] = useState<string>("none");
   const [particlesEnabled, setParticlesEnabled] = useState(false);
   const { disableHeavyEffects, isMobile } = usePerformanceMode();
+  const { resolvedTheme } = useTheme();
+  const activeShader = resolvedTheme === "light" ? "none" : selectedShader;
 
   useEffect(() => {
     setMounted(true);
@@ -109,13 +112,12 @@ export function ThemeBackground() {
 
   // Apply hero-theme class for glassmorphism on all shader/hero backgrounds
   useEffect(() => {
-    const isHeroTheme = selectedShader?.startsWith("hero-");
-    const isHeroVideo = selectedShader ? !!heroVideos[selectedShader] : false;
-    const isCirclesShader = selectedShader && circlesVariantMap[selectedShader];
-    const isSolidTheme = selectedShader && solidThemes[selectedShader];
-    const isShader = selectedShader === "dot-shader" || selectedShader === "warp-shader" || selectedShader === "falling-pattern" || selectedShader?.startsWith("canvas-trails");
-    const isPipfolio = selectedShader === "pipfolio-neon";
-    const isNeonNebula = selectedShader === "neon-nebula";
+    const isHeroTheme = activeShader.startsWith("hero-");
+    const isCirclesShader = activeShader && circlesVariantMap[activeShader];
+    const isSolidTheme = activeShader && solidThemes[activeShader];
+    const isShader = activeShader === "dot-shader" || activeShader === "warp-shader" || activeShader === "falling-pattern" || activeShader.startsWith("canvas-trails");
+    const isPipfolio = activeShader === "pipfolio-neon";
+    const isNeonNebula = activeShader === "neon-nebula";
 
     
     // Remove all theme classes first
@@ -135,7 +137,7 @@ export function ThemeBackground() {
     return () => {
       document.documentElement.classList.remove("hero-theme", "shader-active", "pipfolio-theme");
     };
-  }, [selectedShader]);
+  }, [activeShader]);
 
   if (!mounted) {
     return null;
@@ -143,18 +145,18 @@ export function ThemeBackground() {
 
   // On low-end mobile, skip WebGL/Canvas shaders entirely — fall back to static bg
   const isHeavyShader =
-    selectedShader === "dot-shader" ||
-    selectedShader === "warp-shader" ||
-    selectedShader === "falling-pattern" ||
-    selectedShader === "canvas-trails" ||
-    selectedShader === "canvas-trails-gold";
+    activeShader === "dot-shader" ||
+    activeShader === "warp-shader" ||
+    activeShader === "falling-pattern" ||
+    activeShader === "canvas-trails" ||
+    activeShader === "canvas-trails-gold";
 
-  if ((isHeavyShader || selectedShader === "pipfolio-neon" || selectedShader.startsWith("circles-")) && disableHeavyEffects) {
+  if ((isHeavyShader || activeShader === "pipfolio-neon" || activeShader.startsWith("circles-")) && disableHeavyEffects) {
     return <div className="fixed inset-0 -z-10 bg-background" />;
   }
 
   // Neon Nebula — purple ASCII hero theme
-  if (selectedShader === "neon-nebula") {
+  if (activeShader === "neon-nebula") {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden bg-[#0a0514]">
         <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
@@ -167,7 +169,7 @@ export function ThemeBackground() {
   }
 
   // Pipfolio Neon signature theme
-  if (selectedShader === "pipfolio-neon") {
+  if (activeShader === "pipfolio-neon") {
     return (
       <Suspense fallback={<div className="fixed inset-0 -z-10 bg-background" />}>
         <PipfolioBackground />
@@ -177,7 +179,7 @@ export function ThemeBackground() {
 
 
   // Shader backgrounds (always render on top if selected)
-  if (selectedShader === "dot-shader") {
+  if (activeShader === "dot-shader") {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
@@ -187,7 +189,7 @@ export function ThemeBackground() {
     );
   }
 
-  if (selectedShader === "warp-shader") {
+  if (activeShader === "warp-shader") {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
@@ -197,7 +199,7 @@ export function ThemeBackground() {
     );
   }
 
-  if (selectedShader === "falling-pattern") {
+  if (activeShader === "falling-pattern") {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
@@ -212,7 +214,7 @@ export function ThemeBackground() {
   }
 
   // Canvas Trails shader
-  if (selectedShader === "canvas-trails") {
+  if (activeShader === "canvas-trails") {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
@@ -222,7 +224,7 @@ export function ThemeBackground() {
     );
   }
 
-  if (selectedShader === "canvas-trails-gold") {
+  if (activeShader === "canvas-trails-gold") {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
@@ -233,27 +235,22 @@ export function ThemeBackground() {
   }
 
   // Circles shader backgrounds
-  if (selectedShader && circlesVariantMap[selectedShader]) {
-    return (
-      <BackgroundCircles variant={circlesVariantMap[selectedShader]} />
-    );
+  if (activeShader && circlesVariantMap[activeShader]) {
+    return <BackgroundCircles variant={circlesVariantMap[activeShader]} />;
   }
 
-  // Check if hero theme is active for particles
-  const isHeroTheme = selectedShader?.startsWith("hero-");
-
   // Solid background themes (like AI Studio - no image needed)
-  if (selectedShader && solidThemes[selectedShader]) {
+  if (activeShader && solidThemes[activeShader]) {
     return null; // Theme is applied via CSS class, no background element needed
   }
 
   // Hero video backgrounds (liquid glass etc.)
   // On mobile, use a static frame instead of looping video to save battery
-  if (selectedShader && heroVideos[selectedShader]) {
+  if (activeShader && heroVideos[activeShader]) {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <video
-          key={selectedShader}
+          key={activeShader}
           autoPlay
           loop
           muted
@@ -269,21 +266,21 @@ export function ThemeBackground() {
             }
           }}
         >
-          <source src={heroVideos[selectedShader]} type={heroVideos[selectedShader].endsWith(".mp4") ? "video/mp4" : "video/webm"} />
+          <source src={heroVideos[activeShader]} type={heroVideos[activeShader].endsWith(".mp4") ? "video/mp4" : "video/webm"} />
         </video>
-        <div className={`absolute inset-0 ${selectedShader === "hero-grape-dusk" ? "grape-dusk-veil" : "bg-gradient-to-b from-black/30 via-black/40 to-black/60"}`} />
+        <div className={`absolute inset-0 ${activeShader === "hero-grape-dusk" ? "grape-dusk-veil" : "bg-gradient-to-b from-black/30 via-black/40 to-black/60"}`} />
         {particlesEnabled && !disableHeavyEffects && <ParticleEffect />}
       </div>
     );
   }
 
   // Hero image backgrounds
-  if (selectedShader && heroImages[selectedShader]) {
+  if (activeShader && heroImages[activeShader]) {
     return (
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <img
-          key={selectedShader}
-          src={heroImages[selectedShader]}
+          key={activeShader}
+          src={heroImages[activeShader]}
           alt="Background"
           className="absolute inset-0 w-full h-full object-cover opacity-80 transition-opacity duration-1000"
           style={{ 
