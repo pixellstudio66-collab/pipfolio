@@ -156,7 +156,7 @@ const Journal = () => {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {/* Glass KPI strip — live journal numbers */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-2xl border border-primary/20 bg-primary/[0.06] backdrop-blur-xl p-4 shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.5)]">
+          <div className="liquid-widget rounded-lg border p-4">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Net P&L</p>
             <p
               className={`text-xl sm:text-2xl font-semibold mt-1 tabular-nums ${
@@ -169,14 +169,14 @@ const Journal = () => {
               Avg {avgTrade >= 0 ? "+" : "-"}${Math.abs(avgTrade).toFixed(2)} / trade
             </p>
           </div>
-          <div className="rounded-2xl border border-primary/20 bg-primary/[0.06] backdrop-blur-xl p-4 shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.5)]">
+          <div className="liquid-widget rounded-lg border p-4">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Win rate</p>
             <p className="text-xl sm:text-2xl font-semibold mt-1 tabular-nums">{winRate.toFixed(0)}%</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
               {winningTrades}W / {losingTrades}L of {closedTrades.length} closed
             </p>
           </div>
-          <div className="rounded-2xl border border-primary/20 bg-primary/[0.06] backdrop-blur-xl p-4 shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.5)]">
+          <div className="liquid-widget rounded-lg border p-4">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Profit factor</p>
             <p className="text-xl sm:text-2xl font-semibold mt-1 tabular-nums">
               {Number.isFinite(profitFactor) ? profitFactor.toFixed(2) : "∞"}
@@ -185,7 +185,7 @@ const Journal = () => {
               ${grossWin.toFixed(0)} won / ${grossLoss.toFixed(0)} lost
             </p>
           </div>
-          <div className="rounded-2xl border border-primary/20 bg-primary/[0.06] backdrop-blur-xl p-4 shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.5)]">
+          <div className="liquid-widget rounded-lg border p-4">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Trades</p>
             <p className="text-xl sm:text-2xl font-semibold mt-1 tabular-nums">{trades.length}</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -285,7 +285,7 @@ const Journal = () => {
             <TabsContent value="table" className="mt-0">
               <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full min-w-[760px] text-sm">
                     <thead>
                       <tr className="border-b border-border/50 text-muted-foreground">
                         <th className="text-left px-4 py-2.5 text-[11px] uppercase tracking-wider font-medium">Date</th>
