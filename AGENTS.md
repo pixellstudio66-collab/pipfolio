@@ -5,3 +5,4 @@
 - Widget materials are defined centrally through semantic liquid-glass CSS tokens and shared Card primitives, while page text opts out of hero background clipping to keep controls readable.
 - All displayed brand marks import the shared brand asset from src/lib/brand.ts so navigation, authentication and trade exports cannot drift to different logos.
 - Profiles use community_profiles with avatars in a private bucket served via signed URLs, keeping social data separate from private journal data.
+- The selected shader is suppressed while plain light mode is active, but remains saved for dark mode so the light canvas stays clean without discarding the user's background choice.
